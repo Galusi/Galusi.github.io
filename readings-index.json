@@ -1,0 +1,47 @@
+{
+  "updatedAt": "2026-12-20",
+  "readings": [
+    {
+      "id": "anthropic-agent-memory",
+      "issue": "01",
+      "category": "AI AGENT / MEMORY",
+      "titleEn": "The components of agent memory",
+      "titleZh": "Agent 记忆的核心组件：原文逐节双语精读与工程批注",
+      "author": "Lance Martin · Anthropic Research",
+      "publishedDate": "2026-03-24",
+      "addedDate": "2026-12-20",
+      "readTime": "18 MIN",
+      "summary": "Anthropic 工程研究长文完整英文原文 + 逐段中文精译 + 边栏工程批注。系统拆解文件化记忆、Salience 筛选、CL-Bench 学习闭环、提示词边界以及 Dreaming 离线整理的五大能力与开放难题。",
+      "tags": [
+        "Agent Memory",
+        "Anthropic",
+        "Dreaming",
+        "LLM Wiki",
+        "Context Engineering"
+      ],
+      "sourceUrl": "https://www.anthropic.com/research/components-of-agent-memory",
+      "sectionCount": 11
+    },
+    {
+      "id": "attention-is-all-you-need",
+      "issue": "02",
+      "category": "FOUNDATION / TRANSFORMER",
+      "titleEn": "Attention Is All You Need",
+      "titleZh": "Transformer 开山之作：完整原文 + 2026 演进对照精读",
+      "author": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit et al. · Google Brain & Research",
+      "publishedDate": "2017-06-12",
+      "addedDate": "2026-12-20",
+      "readTime": "25 MIN",
+      "summary": "保留 arXiv:1706.03762 全部 8 节完整英文原文、官方架构图与核心公式表格，但站在 2026 年视角逐节标注「必精读 / 速读 / 历史可略过」，并在边栏逐一对照哪些设计已过时（Post-LN、Sinusoidal、MHA、ReLU）以及现代 LLM 换成了什么。",
+      "tags": [
+        "Transformer",
+        "Attention",
+        "LLM Foundation",
+        "2026演进对照",
+        "必读经典"
+      ],
+      "sourceUrl": "https://arxiv.org/abs/1706.03762",
+      "sectionCount": 8
+    }
+  ]
+}

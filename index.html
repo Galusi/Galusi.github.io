@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ALUSI LAB — Modern Research Studio</title>
+  <meta name="description" content="ALUSI LAB — 交互物理实验台、零上传本地极客工具箱、开源技术拆解志与双语精读馆。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Floating Glass Pill Navigation -->
+  <div class="nav-dock-wrap">
+    <header class="nav-pill">
+      <a href="#top" class="brand" aria-label="ALUSI LAB Home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">ALUSI LAB</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#lab">实验室</a>
+        <a href="#toolkit">工具箱</a>
+        <a href="#notes">拆解志</a>
+        <a href="#radar">雷达</a>
+        <a href="/read" class="nav-link-accent">精读馆</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="cmd-trigger" class="pill-btn" type="button" title="快捷键 / 或 ⌘K">
+          <span class="mono key-cap">⌘K</span>
+          <span class="hide-sm">搜索</span>
+        </button>
+        <button id="theme-toggle" class="pill-btn theme-btn" type="button" aria-label="切换浅色/深色主题">
+          <span class="theme-dot" aria-hidden="true"></span>
+          <span id="theme-label" class="mono">INK</span>
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <div class="page-frame">
+    <main id="top">
+      <!-- Bento Grid Hero: Research Intro + Interactive Physics Studio -->
+      <section id="lab" class="section hero-bento">
+        <!-- Main Bento Tile (7 cols) -->
+        <div class="bento-tile bento-hero-copy">
+          <div class="hero-copy-top">
+            <h1 class="hero-title">
+              把想法拆成<br />可把玩的系统。
+            </h1>
+            <p class="hero-lead">
+              一座克制的数字研究实验台：这里不放简历，只保留令人着迷的物理场模拟、完全在浏览器本地运行的口袋工具，以及从开源世界提炼出的双语精读与技术拆解志。
+            </p>
+            <div class="hero-cta-row">
+              <a href="/read" class="cta-pill primary">
+                <span>进入双语精读馆</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.75M11.5 4.5V10.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+              <a href="#toolkit" class="cta-pill ghost">打开口袋工具箱</a>
+            </div>
+          </div>
+
+          <dl class="hero-status-bar">
+            <div class="status-chip">
+              <dt class="chip-key mono">RUNTIME</dt>
+              <dd class="chip-val mono">
+                <span class="live-dot" aria-hidden="true"></span>
+                EDGE STATIC
+              </dd>
+            </div>
+            <div class="status-chip">
+              <dt class="chip-key mono">PRIVACY</dt>
+              <dd class="chip-val mono">0 TRACKERS</dd>
+            </div>
+            <div class="status-chip">
+              <dt class="chip-key mono">CLOCK (CST)</dt>
+              <dd id="live-clock" class="chip-val mono">--:--:--</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Interactive Physics Canvas Bento Tile (5 cols) -->
+        <div class="bento-tile bento-canvas-tile">
+          <div class="plate-header">
+            <div class="plate-title-wrap">
+              <strong id="canvas-mode-title" class="mono plate-mode-name">DIPOLE FIELD</strong>
+              <span id="canvas-hint" class="plate-hint">移动光标扰动 · 点击放置磁极</span>
+            </div>
+            <div class="plate-aux">
+              <button id="canvas-preset" class="ghost-mini-btn" type="button">重置</button>
+              <button id="canvas-clear" class="ghost-mini-btn" type="button">清空</button>
+            </div>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="lab-canvas" aria-label="交互式物理实验画布"></canvas>
+          </div>
+
+          <div class="plate-controls">
+            <div class="mode-tabs" role="tablist" aria-label="实验模式">
+              <button class="mode-btn active" data-mode="field" role="tab" aria-selected="true" type="button">磁力场</button>
+              <button class="mode-btn" data-mode="wave" role="tab" aria-selected="false" type="button">涟漪波</button>
+              <button class="mode-btn" data-mode="life" role="tab" aria-selected="false" type="button">生命游戏</button>
+              <button class="mode-btn" data-mode="bo" role="tab" aria-selected="false" type="button">贝叶斯寻优</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pocket Toolkit -->
+      <section id="toolkit" class="section">
+        <div class="section-head">
+          <div class="section-head-main">
+            <h2 class="section-title">纯前端极客工具箱</h2>
+            <p class="section-note">所有计算 100% 在本地浏览器完成，零数据上传，即开即用。</p>
+          </div>
+        </div>
+
+        <div class="toolkit-shell">
+          <div class="tool-tabs-wrap">
+            <div class="tool-tabs" role="tablist" aria-label="选择工具">
+              <button class="tool-tab active" data-tool="json" role="tab" type="button">JSON 格式化</button>
+              <button class="tool-tab" data-tool="codec" role="tab" type="button">编解码 &amp; 时间戳</button>
+              <button class="tool-tab" data-tool="markdown" role="tab" type="button">Markdown 预览</button>
+              <button class="tool-tab" data-tool="focus" role="tab" type="button">专注钟 &amp; 白噪音</button>
+              <button class="tool-tab" data-tool="calc" role="tab" type="button">电性能速算</button>
+            </div>
+          </div>
+
+          <!-- Tool 1: JSON -->
+          <div class="tool-panel active" id="tool-json">
+            <div class="tool-bar">
+              <div class="tool-btn-group">
+                <button id="json-format" class="action-btn primary" type="button">格式化 (2 空格)</button>
+                <button id="json-minify" class="action-btn" type="button">压缩为单行</button>
+                <button id="json-sample" class="action-btn" type="button">填入示例</button>
+                <button id="json-copy" class="action-btn" type="button">复制结果</button>
+              </div>
+              <span id="json-status" class="mono status-badge">READY</span>
+            </div>
+            <textarea id="json-input" class="code-area mono" spellcheck="false" placeholder='粘贴 JSON 内容，例如 {"lab":"alusi","mode":"research"}'></textarea>
+          </div>
+
+          <!-- Tool 2: Codec & Timestamp -->
+          <div class="tool-panel" id="tool-codec">
+            <div class="split-grid">
+              <div class="subcard">
+                <div class="subcard-head">
+                  <span class="mono subcard-label">BASE64 / URL (UTF-8)</span>
+                  <button id="codec-swap" class="text-btn" type="button">交换输入输出</button>
+                </div>
+                <textarea id="codec-src" class="code-area small mono" placeholder="输入原文或密文..."></textarea>
+                <div class="tool-btn-group compact">
+                  <button id="b64-enc" class="action-btn primary" type="button">Base64 编码</button>
+                  <button id="b64-dec" class="action-btn" type="button">Base64 解码</button>
+                  <button id="url-enc" class="action-btn" type="button">URL 编码</button>
+                  <button id="url-dec" class="action-btn" type="button">URL 解码</button>
+                </div>
+                <textarea id="codec-out" class="code-area small mono" readonly placeholder="输出结果..."></textarea>
+              </div>
+
+              <div class="subcard">
+                <div class="subcard-head">
+                  <span class="mono subcard-label">UNIX TIMESTAMP ⇄ CST</span>
+                  <button id="ts-now-btn" class="text-btn" type="button">刷新当前</button>
+                </div>
+                <div class="ts-live">
+                  <div class="ts-live-item">
+                    <span class="label">当前秒级</span>
+                    <button id="ts-sec-now" class="copy-chip mono" type="button" title="点击复制">--</button>
+                  </div>
+                  <div class="ts-live-item">
+                    <span class="label">当前毫秒</span>
+                    <button id="ts-ms-now" class="copy-chip mono" type="button" title="点击复制">--</button>
+                  </div>
+                </div>
+                <label class="field-label" for="ts-input">输入时间戳（秒或毫秒）或日期时间</label>
+                <div class="inline-row">
+                  <input id="ts-input" class="text-input mono" type="text" placeholder="例如 1797686400 或 2026-12-19 21:00:00" />
+                  <button id="ts-convert" class="action-btn primary" type="button">转换</button>
+                </div>
+                <div id="ts-result" class="result-box mono">等待输入…</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tool 3: Markdown -->
+          <div class="tool-panel" id="tool-markdown">
+            <div class="tool-bar">
+              <span class="mono status-badge">实时排版预览</span>
+              <div class="tool-btn-group">
+                <button id="md-copy-html" class="action-btn" type="button">复制 HTML</button>
+              </div>
+            </div>
+            <div class="split-grid">
+              <textarea id="md-src" class="code-area mono" spellcheck="false">## 实验记录模板
+
+> 一句话总结今天验证的核心结论。
+
+- 支持 **粗体**、*斜体*、`行内代码` 与 [外部链接](https://alusi.cn)
+- 纯本地即时渲染，适合随手草拟短笔记
+
+```python
+def energy_wh(ah: float, voltage: float) -> float:
+    return round(ah * voltage, 2)
+```</textarea>
+              <div id="md-preview" class="prose md-preview-box"></div>
+            </div>
+          </div>
+
+          <!-- Tool 4: Pomodoro & White Noise -->
+          <div class="tool-panel" id="tool-focus">
+            <div class="focus-grid">
+              <div class="focus-timer-box">
+                <div class="mono subcard-label">FOCUS TIMER</div>
+                <div id="pomo-display" class="pomo-clock mono">25:00</div>
+                <div class="tool-btn-group">
+                  <button id="pomo-start" class="action-btn primary" type="button">开始专注</button>
+                  <button id="pomo-reset" class="action-btn" type="button">重置</button>
+                  <button class="action-btn pomo-preset" data-min="25" type="button">25m</button>
+                  <button class="action-btn pomo-preset" data-min="50" type="button">50m</button>
+                  <button class="action-btn pomo-preset" data-min="5" type="button">5m 休息</button>
+                </div>
+              </div>
+
+              <div class="focus-noise-box">
+                <div class="mono subcard-label">SYNTHESIZED AMBIENT NOISE · WEB AUDIO</div>
+                <p class="noise-desc">
+                  纯浏览器算法实时合成柔和粉红噪音，无任何音频文件下载，帮助屏蔽环境杂音。
+                </p>
+                <div class="inline-row noise-row">
+                  <button id="noise-toggle" class="action-btn" type="button">开启柔和雨噪</button>
+                  <label class="volume-wrap mono">
+                    <span>VOL</span>
+                    <input id="noise-vol" type="range" min="0" max="100" value="35" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tool 5: Electrical & Energy Quick Calc -->
+          <div class="tool-panel" id="tool-calc">
+            <div class="split-grid">
+              <div class="subcard">
+                <div class="subcard-head">
+                  <span class="mono subcard-label">ENERGY &amp; C-RATE</span>
+                  <span class="mono formula-chip">Wh = Ah × V</span>
+                </div>
+                <div class="calc-fields">
+                  <label class="field-label">标称容量 (Ah)
+                    <input id="calc-ah" class="text-input mono" type="number" step="any" value="100" />
+                  </label>
+                  <label class="field-label">标称电压 (V)
+                    <input id="calc-v" class="text-input mono" type="number" step="any" value="3.2" />
+                  </label>
+                  <label class="field-label">充放电倍率 (C-rate)
+                    <input id="calc-c" class="text-input mono" type="number" step="any" value="1" />
+                  </label>
+                  <label class="field-label">电芯重量 (kg，可选算比能量)
+                    <input id="calc-kg" class="text-input mono" type="number" step="any" value="1.8" />
+                  </label>
+                </div>
+                <div id="calc-battery-out" class="result-box mono"></div>
+              </div>
+
+              <div class="subcard">
+                <div class="subcard-head">
+                  <span class="mono subcard-label">OHM &amp; POWER</span>
+                  <span class="mono formula-chip">P = U·I = I²·R</span>
+                </div>
+                <div class="calc-fields">
+                  <label class="field-label">电流 I (A)
+                    <input id="ohm-i" class="text-input mono" type="number" step="any" value="50" />
+                  </label>
+                  <label class="field-label">内阻 / 负载 R (mΩ)
+                    <input id="ohm-r" class="text-input mono" type="number" step="any" value="0.5" />
+                  </label>
+                </div>
+                <div id="calc-ohm-out" class="result-box mono"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lab Notes / Technical Journal & Deep Reading Shelf -->
+      <section id="notes" class="section">
+        <div class="section-head">
+          <div class="section-head-main">
+            <h2 class="section-title">开源与技术拆解志</h2>
+            <p class="section-note">长篇英文原文双语精读，以及一线工程源码与机制拆解。</p>
+          </div>
+          <div class="notes-head-actions">
+            <div id="note-filters" class="filter-pills">
+              <button class="filter-pill active" data-cat="ALL" type="button">全部</button>
+            </div>
+            <a href="/read" class="action-btn primary action-link">进入全屏精读馆</a>
+          </div>
+        </div>
+
+        <div id="reading-shelf" class="reading-shelf" hidden></div>
+
+        <div id="notes-list" class="journal-list" aria-live="polite">
+          <div class="journal-empty mono">LOADING JOURNAL…</div>
+        </div>
+      </section>
+
+      <!-- Daily GitHub Radar -->
+      <section id="radar" class="section">
+        <div class="section-head">
+          <div class="section-head-main">
+            <h2 class="section-title">每日 GitHub 热门雷达</h2>
+            <span id="radar-updated" class="section-note mono">每日 11:00 自动更新</span>
+          </div>
+          <div class="radar-meta-wrap">
+            <div id="radar-dates" class="filter-pills mono"></div>
+          </div>
+        </div>
+
+        <div id="radar-grid" class="radar-grid" aria-live="polite">
+          <div class="journal-empty mono">LOADING RADAR…</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Studio Colophon -->
+    <footer class="colophon">
+      <div class="colophon-brand">
+        <span class="brand-mark small" aria-hidden="true"></span>
+        <span>ALUSI LAB</span>
+        <span class="colophon-sep">·</span>
+        <span class="mono">alusi.cn</span>
+      </div>
+      <div class="colophon-meta mono">MODERN RESEARCH STUDIO · CLOUDFLARE EDGE</div>
+      <div class="colophon-kbd">按 <kbd class="mono">/</kbd> 或 <kbd class="mono">⌘K</kbd> 唤起快捷面板</div>
+    </footer>
+  </div>
+
+  <!-- Command Palette -->
+  <div id="cmd-modal" class="modal-backdrop" hidden>
+    <div class="cmd-box" role="dialog" aria-modal="true" aria-label="快捷命令面板">
+      <div class="cmd-input-row">
+        <svg class="cmd-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <input id="cmd-input" class="cmd-input" type="text" placeholder="搜索命令、工具或文章：磁力场 / 贝叶斯 / JSON / 番茄钟 / 主题…" autocomplete="off" />
+        <kbd class="mono cmd-esc">ESC</kbd>
+      </div>
+      <div id="cmd-list" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <script src="/lab-canvas.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

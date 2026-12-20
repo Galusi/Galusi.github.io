@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>精读馆 · DEEP READER — ALUSI LAB</title>
+  <meta name="description" content="ALUSI LAB 全屏双语精读馆：英文原文、逐段中文精译与边栏工程批注。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/read.css" />
+</head>
+<body class="read-body">
+  <div id="read-progress" class="read-progress" aria-hidden="true"></div>
+
+  <!-- Frosted Sticky Top Reader Bar -->
+  <header class="read-topbar">
+    <div class="read-topbar-left">
+      <a href="/" class="brand" title="返回 ALUSI LAB 主页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">ALUSI LAB</span>
+      </a>
+      <span class="topbar-sep" aria-hidden="true">/</span>
+      <button id="sidebar-toggle" class="pill-btn" type="button" aria-expanded="false" title="打开目录与预设书架 (快捷键 S)">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2.5 4.25H13.5M2.5 8H13.5M2.5 11.75H9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span>书架与目录</span>
+      </button>
+      <span id="topbar-doc-title" class="topbar-doc-title hide-md">DEEP READER</span>
+    </div>
+
+    <div class="read-topbar-controls">
+      <div class="seg-group" role="group" aria-label="语言显示模式">
+        <button class="seg-btn active" data-lang="bilingual" type="button">双语</button>
+        <button class="seg-btn" data-lang="en" type="button" title="仅看英文原文，点击任意段落可单独展开译文">原文</button>
+        <button class="seg-btn" data-lang="zh" type="button">译文</button>
+      </div>
+
+      <button id="notes-toggle" class="pill-btn active" type="button" title="显示或隐藏右侧伴读批注 (快捷键 N)">
+        <span>批注</span>
+        <span id="notes-toggle-state" class="mono toggle-state">ON</span>
+      </button>
+
+      <div class="seg-group mono hide-sm" role="group" aria-label="字号调节">
+        <button id="font-dec" class="seg-btn" type="button" title="缩小字号">A-</button>
+        <button id="font-inc" class="seg-btn" type="button" title="放大字号">A+</button>
+      </div>
+
+      <button id="theme-toggle" class="pill-btn theme-btn" type="button" aria-label="切换浅色/深色主题">
+        <span class="theme-dot" aria-hidden="true"></span>
+        <span id="theme-label" class="mono">INK</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Slide-out Collapsible Sidebar (Library + Outline) -->
+  <aside id="read-sidebar" class="read-sidebar" aria-label="预设书架与文章目录" hidden>
+    <div class="sidebar-head">
+      <div class="sidebar-tabs" role="tablist">
+        <button class="sidebar-tab active" data-tab="outline" role="tab" type="button">文章目录</button>
+        <button class="sidebar-tab" data-tab="library" role="tab" type="button">预设书架</button>
+      </div>
+      <button id="sidebar-close" class="text-btn mono" type="button">ESC 关闭</button>
+    </div>
+
+    <div id="sidebar-outline" class="sidebar-pane active">
+      <nav id="toc-list" class="toc-list" aria-label="章节导航"></nav>
+    </div>
+
+    <div id="sidebar-library" class="sidebar-pane">
+      <div class="lib-section-label mono">DEEP READINGS · 原文精读库</div>
+      <div id="reading-library-list" class="lib-list"></div>
+      <div class="lib-section-label mono" style="margin-top: 24px;">LAB JOURNAL · 短篇技术拆解</div>
+      <div id="journal-library-list" class="lib-list"></div>
+    </div>
+  </aside>
+  <div id="sidebar-scrim" class="sidebar-scrim" hidden></div>
+
+  <!-- Full-Viewport Main Reading Canvas -->
+  <div class="read-shell">
+    <aside id="rail-toc" class="rail-toc" aria-label="宽屏常驻章节目录" hidden></aside>
+
+    <main id="read-canvas" class="read-canvas">
+      <div id="resume-banner" class="resume-banner" hidden>
+        <span id="resume-text">已恢复至上次阅读进度</span>
+        <div class="resume-actions">
+          <button id="resume-top" class="text-btn" type="button">从头开始</button>
+          <button id="resume-dismiss" class="text-btn" type="button">知道了</button>
+        </div>
+      </div>
+
+      <div id="read-loading" class="read-loading mono">LOADING ARTICLE…</div>
+
+      <article id="read-article" class="read-article" hidden>
+        <!-- Research Monograph Header -->
+        <header class="art-header">
+          <div class="art-kicker-row mono">
+            <span id="art-kicker" class="art-kicker-pill">DEEP READING · NO.01</span>
+            <span id="art-meta-right" class="art-meta-right"></span>
+          </div>
+          <h1 id="art-title-en" class="art-title-en"></h1>
+          <p id="art-title-zh" class="art-title-zh"></p>
+          <p id="art-summary" class="art-summary"></p>
+          <div class="art-meta-bar">
+            <div id="art-tags" class="art-tags mono"></div>
+            <div class="art-links">
+              <a id="art-source-link" class="source-pill" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                <span>阅读官方原文</span>
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.75M11.5 4.5V10.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <!-- Reading Hint Strip (shown in English-only mode) -->
+        <div id="en-hint-bar" class="en-hint-bar" hidden>
+          当前为「纯英文原文」沉浸模式 · 点击任意英文段落右下角的「译」按钮可单独展开该段中文对照
+        </div>
+
+        <!-- Executive Brief / Overview Callout Card -->
+        <section id="art-overview" class="overview-card" hidden>
+          <div class="overview-head">
+            <div>
+              <div class="mono overview-kicker">BEFORE YOU READ · 读前导览</div>
+              <h2 class="overview-title">先看全局坐标，再沉入英文原文</h2>
+            </div>
+            <button id="overview-toggle" class="pill-btn" type="button">收起导览</button>
+          </div>
+          <div id="overview-body" class="overview-body">
+            <div class="overview-grid">
+              <div class="overview-box">
+                <div class="mono overview-label">CORE THESIS · 核心命题</div>
+                <p id="ov-thesis"></p>
+              </div>
+              <div class="overview-box">
+                <div class="mono overview-label">WHY IT MATTERS · 为什么值得精读</div>
+                <p id="ov-why"></p>
+              </div>
+            </div>
+            <div class="overview-highlights">
+              <div class="mono overview-label">KEY TAKEAWAYS &amp; METRICS · 关键坐标</div>
+              <ul id="ov-highlights"></ul>
+            </div>
+            <div class="overview-refs">
+              <div class="mono overview-label">PRIMARY REFERENCES · 原文一手延伸链接</div>
+              <div id="ov-refs" class="ref-chips mono"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Annotated Bilingual Sections -->
+        <div id="art-sections" class="art-sections"></div>
+
+        <!-- Plain Note Container (for Lab Journal short articles opened in full-screen) -->
+        <div id="art-plain" class="prose art-plain" hidden></div>
+
+        <!-- Acknowledgments -->
+        <section id="art-ack" class="art-ack" hidden>
+          <div class="mono overview-label">ACKNOWLEDGMENTS · 原文致谢</div>
+          <p id="ack-en" class="para-en"></p>
+          <p id="ack-zh" class="para-zh"></p>
+        </section>
+
+        <!-- Bottom Navigation -->
+        <footer class="read-footer">
+          <a href="/" class="text-btn">返回 ALUSI LAB</a>
+          <div class="read-footer-hint">快捷键：<kbd class="mono">S</kbd> 书架目录 · <kbd class="mono">N</kbd> 开关批注 · <kbd class="mono">B</kbd> 双语/原文</div>
+          <button id="back-top-btn" class="text-btn" type="button">回到顶部</button>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="img-lightbox" class="img-lightbox" hidden role="dialog" aria-modal="true" aria-label="图表放大预览">
+    <div class="lightbox-inner">
+      <div class="lightbox-top mono">
+        <span id="lightbox-label">FIG. 1</span>
+        <div class="lightbox-actions">
+          <button id="lightbox-prev" class="pill-btn" type="button" title="上一张 (←)">上一张</button>
+          <button id="lightbox-next" class="pill-btn" type="button" title="下一张 (→)">下一张</button>
+          <button id="lightbox-close" class="pill-btn" type="button">ESC 关闭</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
+      <div id="lightbox-cap" class="lightbox-cap"></div>
+    </div>
+  </div>
+
+  <script src="/read.js"></script>
+</body>
+</html>
