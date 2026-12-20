@@ -1,0 +1,73 @@
+{
+  "id": "py-02",
+  "track": "python",
+  "num": "02",
+  "title": "列表、元组、字典与集合",
+  "subtitle": "90% 的 Python 数据处理本质都是在用这 4 个容器。搞懂它们底层的「顺序数组 vs 哈希表」区别，代码性能能差出上百倍。",
+  "duration": "8 MIN",
+  "objectives": [
+    "一眼分清 list / tuple / dict / set 的适用场景与可变性",
+    "掌握高频切片 syntax（arr[-1]、arr[::-1]）",
+    "用实测理解：为什么查重/成员判断一定要用 set（O(1)）而不是 list（O(n)）"
+  ],
+  "sections": [
+    {
+      "heading": "1. 四大容器速查表",
+      "body": [
+        "不要死背定义，直接按**「有序吗？能改吗？怎么查找？」**三个维度记住它们："
+      ],
+      "table": {
+        "headers": ["容器", "写法", "有序 / 可改", "查找复杂度", "典型用途"],
+        "rows": [
+          ["list 列表", "[1, 2, 3]", "有序 · 可改", "O(n) 从头扫", "按顺序存样本、时间序列、批量记录"],
+          ["tuple 元组", "(1, 2, 3)", "有序 · 不可改", "O(n)", "固定坐标 (x, y)、函数返回多值、作字典键"],
+          ["dict 字典", "{\"lr\": 0.01}", "保插入序 · 可改", "O(1) 哈希直达", "配置参数、特征名→数值映射、频次统计"],
+          ["set 集合", "{1, 2, 3}", "无序 · 去重", "O(1) 哈希直达", "快速去重、交并差集、黑/白名单秒查"]
+        ]
+      }
+    },
+    {
+      "heading": "2. 动手实测：O(n) 列表扫描 vs O(1) 集合哈希直达",
+      "body": [
+        "假设你在清洗数据时有 20,000 个已知异常 ID，需要检查一批新 ID 是否命中。用 `list` 每次都要从头挨个比对；换成 `set`，Python 会直接用哈希函数算地址一步定位。点「▶ 运行」亲眼看耗时差距："
+      ],
+      "code": {
+        "id": "py02-bench",
+        "title": "实测 list vs set 查找速度 + 切片与字典统计",
+        "starter": "import time\n\nn = 12000\nbad_list = list(range(n))\nbad_set = set(bad_list)\ntargets = [n - 1, n - 2, n + 100] * 30\n\nt0 = time.ticks_ms()\nhits1 = sum(1 for x in targets if x in bad_list)\nt1 = time.ticks_ms()\nhits2 = sum(1 for x in targets if x in bad_set)\nt2 = time.ticks_ms()\n\nprint(f\"list 查找耗时: {time.ticks_diff(t1, t0)} ms (命中 {hits1})\")\nprint(f\"set  查找耗时: {time.ticks_diff(t2, t1)} ms (命中 {hits2})\")\n\n# 高频切片复习\nscores = [72, 85, 91, 68, 95]\nprint(\"最后一个:\", scores[-1], \"| 前3个:\", scores[:3], \"| 倒序:\", scores[::-1])"
+      }
+    },
+    {
+      "heading": "3. 小练习：用字典统计缺陷类型频次",
+      "body": [
+        "给定一批检测标签 `labels = [\"scratch\", \"bubble\", \"scratch\", \"burr\", \"scratch\", \"bubble\"]`，用字典 `counts` 统计每种缺陷各出现了几次（提示：`counts[k] = counts.get(k, 0) + 1`）。"
+      ],
+      "code": {
+        "id": "py02-ex",
+        "title": "动手挑战：字典频次统计",
+        "starter": "labels = [\"scratch\", \"bubble\", \"scratch\", \"burr\", \"scratch\", \"bubble\"]\ncounts = {}\n\n# TODO: 遍历 labels，统计每种标签的出现次数存入 counts\nfor lb in labels:\n    pass\n\nprint(counts)",
+        "test": "assert counts == {'scratch': 3, 'bubble': 2, 'burr': 1}, f'结果不符: {counts}'\nprint('PASS: 频次统计完全正确！')",
+        "solution": "labels = [\"scratch\", \"bubble\", \"scratch\", \"burr\", \"scratch\", \"bubble\"]\ncounts = {}\nfor lb in labels:\n    counts[lb] = counts.get(lb, 0) + 1\nprint(counts)"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "q": "以下哪种写法会在拷贝列表时踩「浅引用」坑（修改 b 连带改坏 a）？",
+      "options": ["b = a.copy()", "b = list(a)", "b = a[:]", "b = a"],
+      "answer": 3,
+      "explain": "b = a 只是给同一个列表对象多贴了一张便利贴；a.copy() / list(a) / a[:] 才会创建新列表。"
+    },
+    {
+      "q": "为什么字典的 key 可以是 tuple (x, y)，却不能是 list [x, y]？",
+      "options": [
+        "tuple 更短",
+        "字典底层靠哈希值定位，只有不可变对象才可哈希（hashable）",
+        "list 不能存数字",
+        "Python 历史遗留限制"
+      ],
+      "answer": 1,
+      "explain": "如果键放进哈希表后内容还能被修改，它的哈希地址就会变，字典就再也找不到它了，因此键必须不可变。"
+    }
+  ]
+}

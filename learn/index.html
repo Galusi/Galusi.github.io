@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>互动课堂 · ACADEMY — ALUSI LAB</title>
+  <meta name="description" content="ALUSI LAB 互动学习课堂：Python 工程速通课 + 机器学习到大模型全链路串讲，内置浏览器真 Python 3 + NumPy 沙盒与算法实验画布。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/learn.css" />
+</head>
+<body class="learn-body">
+  <header class="learn-topbar">
+    <div class="lt-left">
+      <a href="/" class="brand" title="返回 ALUSI LAB 主页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">ALUSI LAB</span>
+      </a>
+      <span class="sep" aria-hidden="true">/</span>
+      <button id="drawer-toggle" class="pill-btn mobile-only" type="button">课程目录</button>
+      <span class="page-tag mono">ACADEMY · 互动课堂</span>
+    </div>
+
+    <div class="lt-right">
+      <span id="py-engine-pill" class="engine-pill mono" title="自托管 MicroPython + NumPy (WASM)，零外链离线运行">
+        <span class="engine-dot" aria-hidden="true"></span>
+        <span id="py-engine-text">PYTHON WASM</span>
+      </span>
+      <span id="progress-pill" class="pill-btn mono" title="已掌握课程进度">进度 0/6</span>
+      <a href="/read/" class="pill-btn hide-sm">精读馆</a>
+      <a href="/" class="pill-btn hide-sm">实验台</a>
+      <button id="theme-toggle" class="pill-btn mono" type="button">
+        <span id="theme-label">INK</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="learn-shell">
+    <!-- Left Course Syllabus Rail -->
+    <aside id="syllabus-rail" class="syllabus-rail" aria-label="系统课程大纲">
+      <div class="rail-head">
+        <div class="mono rail-kicker">STRUCTURED TRACKS</div>
+        <div class="track-switch" role="tablist">
+          <button class="track-tab active" data-track="all" type="button">全部</button>
+          <button class="track-tab" data-track="python" type="button">Python</button>
+          <button class="track-tab" data-track="ml" type="button">ML &amp; AI</button>
+        </div>
+      </div>
+      <nav id="syllabus-nav" class="syllabus-nav"></nav>
+    </aside>
+    <div id="rail-scrim" class="rail-scrim" hidden></div>
+
+    <!-- Main Interactive Lesson Stage -->
+    <main class="lesson-stage">
+      <div id="lesson-loading" class="lesson-loading mono">LOADING ACADEMY…</div>
+
+      <article id="lesson-article" class="lesson-article" hidden>
+        <header class="lesson-header">
+          <div class="lh-meta-row mono">
+            <span id="lh-kicker" class="kicker-pill">TRACK · LESSON 01</span>
+            <span id="lh-duration" class="lh-duration">8 MIN</span>
+          </div>
+          <h1 id="lh-title" class="lh-title"></h1>
+          <p id="lh-subtitle" class="lh-subtitle"></p>
+          <div id="lh-objectives" class="lh-objectives" hidden>
+            <div class="mono obj-label">WHAT YOU WILL MASTER · 本节你将真正搞懂</div>
+            <ul id="lh-obj-list"></ul>
+          </div>
+        </header>
+
+        <div id="lesson-sections" class="lesson-sections"></div>
+
+        <!-- Quiz Section -->
+        <section id="lesson-quiz" class="quiz-card" hidden>
+          <div class="mono quiz-kicker">QUICK CHECK · 2 分钟直觉自测</div>
+          <h2 class="quiz-heading">确认你真的吃透了底层机理</h2>
+          <div id="quiz-items" class="quiz-items"></div>
+        </section>
+
+        <!-- Bottom Mastery & Next Lesson Bar -->
+        <footer class="lesson-footer">
+          <button id="master-btn" class="action-btn primary" type="button">✓ 标记本节已掌握</button>
+          <div class="lesson-nav-btns">
+            <button id="prev-lesson-btn" class="action-btn" type="button" hidden>← 上一课</button>
+            <button id="next-lesson-btn" class="action-btn primary" type="button" hidden>下一课 →</button>
+          </div>
+        </footer>
+      </article>
+
+      <!-- Coming Soon / Roadmap Preview Card -->
+      <section id="soon-card" class="soon-card" hidden>
+        <div class="mono kicker-pill">ROADMAP · 规划中章节</div>
+        <h1 id="soon-title" class="lh-title" style="margin-top:12px;"></h1>
+        <p id="soon-summary" class="lh-subtitle"></p>
+        <div class="soon-note">
+          这一节已在你的系统路线图里占位。等刷完当前已上线的 6 节核心课后，直接对 Antigravity 说一句「<b>把互动课堂的这一节展开上线</b>」，就会按同样的「人话机理 + 交互实验 + 真 Python 沙盒」标准补充进来。
+        </div>
+        <div style="margin-top:18px;">
+          <button id="back-ready-btn" class="action-btn primary" type="button">回到已上线课程</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/learn.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+  "id": "py-01",
+  "track": "python",
+  "num": "01",
+  "title": "变量、动态类型与字符串",
+  "subtitle": "写下第一行真正可运行的 Python 代码，顺便建立「变量只是贴在对象上的便利贴」这一核心内存直觉。",
+  "duration": "6 MIN",
+  "objectives": [
+    "理解 Python 动态类型：变量本身没有类型，它指向的对象才有类型",
+    "分清 4 种最常用基础类型：int、float、str、bool",
+    "熟练用 f-string 写出清爽的工程日志与数值格式化"
+  ],
+  "sections": [
+    {
+      "heading": "1. 一句话核心直觉：变量是「便利贴」，不是「盒子」",
+      "body": [
+        "学过 C/C++ 的人常把变量想成固定大小的铁盒子（比如 `int x = 10`），盒子里只能放整数。但在 Python 里，**变量只是贴在数据对象上的名字标签**——你可以先把它贴在整数 `10` 上，下一行撕下来贴到字符串 `\"hello\"` 上，完全合法。",
+        "这叫**动态类型（Dynamic Typing）**：写实验脚本、做数据分析时开发速度极快；代价是如果拼错了类型（比如把字符串和数字直接相加），要等到代码真正执行到那一行才会报错。"
+      ],
+      "callout": {
+        "kind": "tip",
+        "title": "工程避坑：浮点数精度与 // 整除",
+        "text": "Python 里 `/` 永远返回小数（`5 / 2 == 2.5`），想要整除请用 `//`（`5 // 2 == 2`）；比较两个小数不要直接写 `0.1 + 0.2 == 0.3`（二进制浮点误差会得到 `False`），而要用 `abs(a - b) < 1e-9`。"
+      }
+    },
+    {
+      "heading": "2. 动手跑一段：类型检查与 f-string 格式化",
+      "body": [
+        "下面这个代码框里跑的是**真正的 Python 3**（直接在你的浏览器里运行，不联网也能跑）。你可以任意修改里面的数值，点击「▶ 运行」或按 `⌘/Ctrl + Enter` 立刻看到输出。"
+      ],
+      "code": {
+        "id": "py01-demo",
+        "title": "基础类型、动态绑定与 f-string 精度控制",
+        "starter": "model_name = \"ResNet-18\"\nepochs = 50\nacc = 0.96428\nis_converged = acc > 0.95\n\nprint(type(model_name), type(epochs), type(acc), type(is_converged))\n# f-string 支持直接在冒号后写格式化：.2% 表示保留2位小数的百分比\nprint(f\"[{model_name}] 训练 {epochs} 轮 | 准确率={acc:.2%} | 收敛={is_converged}\")\n\n# 看看经典的浮点误差\nprint(\"0.1 + 0.2 == 0.3 ?\", 0.1 + 0.2 == 0.3)\nprint(\"实际值:\", repr(0.1 + 0.2))\nprint(\"安全比较:\", abs((0.1 + 0.2) - 0.3) < 1e-9)"
+      }
+    },
+    {
+      "heading": "3. 小练习：写一个温度/指标摘要格式化器",
+      "body": [
+        "试着完成下面的小任务：已知 `loss = 0.03456`、`step = 1200`，请把变量 `msg` 赋值为 `\"step=1200, loss=0.035\"`（注意 `loss` 保留 3 位小数），点击「验证答案」看是否通过。"
+      ],
+      "code": {
+        "id": "py01-ex",
+        "title": "动手挑战：用 f-string 格式化日志",
+        "starter": "step = 1200\nloss = 0.03456\n\n# TODO: 用 f-string 补全下面这一行，让 msg 等于 \"step=1200, loss=0.035\"\nmsg = f\"step={step}, loss={loss}\"\n\nprint(msg)",
+        "test": "assert msg == 'step=1200, loss=0.035', f'期望 step=1200, loss=0.035，但得到 {msg}'\nprint('PASS: 格式完全正确！')",
+        "solution": "step = 1200\nloss = 0.03456\nmsg = f\"step={step}, loss={loss:.3f}\"\nprint(msg)"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "q": "在 Python 3 中，表达式 7 / 2 和 7 // 2 的结果分别是？",
+      "options": ["3 和 3", "3.5 和 3", "3.5 和 3.5", "3 和 3.5"],
+      "answer": 1,
+      "explain": "Python 3 中单斜杠 / 始终执行真除法返回 float (3.5)；双斜杠 // 执行向下取整的整除 (3)。"
+    },
+    {
+      "q": "为什么工程代码里不建议直接写 a == b 判断两个浮点数是否相等？",
+      "options": [
+        "Python 语法不允许用 == 比较 float",
+        "IEEE 754 二进制无法精确表示 0.1 等十进制小数，可能产生 1e-17 级尾数误差",
+        "float 比较速度太慢",
+        "== 只比较整数部分"
+      ],
+      "answer": 1,
+      "explain": "如刚才亲手跑出来的 0.1 + 0.2 = 0.30000000000000004，工程里应使用 abs(a - b) < 1e-9 或 math.isclose(a, b)。"
+    }
+  ]
+}

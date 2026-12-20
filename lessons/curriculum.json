@@ -1,0 +1,41 @@
+{
+  "updatedAt": "2026-12-20",
+  "tracks": [
+    {
+      "id": "python",
+      "badge": "TRACK A · PYTHON",
+      "title": "Python 工程速通课",
+      "subtitle": "从零基础直达数据科学、算法手写与日常自动化脚本，内置浏览器真 Python 3 + NumPy 运行沙盒。",
+      "lessons": [
+        { "id": "py-01", "num": "01", "title": "变量、动态类型与字符串", "duration": "6 MIN", "status": "ready", "summary": "理解 Python 为什么不用声明类型、对象引用直觉、以及 f-string 高效格式化。" },
+        { "id": "py-02", "num": "02", "title": "列表、元组、字典与集合", "duration": "8 MIN", "status": "ready", "summary": "四大数据结构选型心法：亲手实测为什么 set 哈希查找比 list 快百倍。" },
+        { "id": "py-03", "num": "03", "title": "流程控制与列表推导式", "duration": "7 MIN", "status": "ready", "summary": "用 enumerate、zip、列表/字典推导式写出干净地道的 Pythonic 数据处理代码。" },
+        { "id": "py-04", "num": "04", "title": "函数、作用域与 *args / **kwargs", "duration": "7 MIN", "status": "soon", "summary": "彻底看懂开源库 API 签名与闭包、Lambda 排序。" },
+        { "id": "py-05", "num": "05", "title": "类与面向对象：看懂 PyTorch / sklearn 写法", "duration": "9 MIN", "status": "soon", "summary": "为什么机器学习库都是 fit/predict 和继承 nn.Module？一次讲透。" },
+        { "id": "py-06", "num": "06", "title": "文件读写、JSON 与异常处理", "duration": "6 MIN", "status": "soon", "summary": "写可靠工程脚本必备：with 上下文管理、JSON 序列化与防御式 try/except。" },
+        { "id": "py-07", "num": "07", "title": "迭代器、生成器与装饰器", "duration": "8 MIN", "status": "soon", "summary": "处理 GB 级大文件不爆内存的 yield 机制与 @装饰器本质。" },
+        { "id": "py-08", "num": "08", "title": "NumPy 向量化思维入门", "duration": "8 MIN", "status": "soon", "summary": "告别慢速 Python for 循环，掌握广播机制与矩阵批量计算。" }
+      ]
+    },
+    {
+      "id": "ml",
+      "badge": "TRACK B · ML & AI",
+      "title": "机器学习 → 大模型全链路串讲",
+      "subtitle": "拒绝催眠式公式堆砌：每一课都用「人话机理 + 内嵌互动实验 + 手写 20 行 Python 源码」打通底层直觉。",
+      "lessons": [
+        { "id": "ml-01", "num": "01", "title": "AI 世界观：特征、模型、损失与过拟合", "duration": "7 MIN", "status": "soon", "summary": "建立全局坐标系：有监督/无监督区别、训练与泛化的本质矛盾。" },
+        { "id": "ml-02", "num": "02", "title": "梯度下降与优化器（SGD → Momentum → Adam）", "duration": "10 MIN", "status": "ready", "summary": "为什么 SGD 在山谷里锯齿震荡？动量惯性与 Adam 自适应学习率到底改了什么。" },
+        { "id": "ml-03", "num": "03", "title": "线性模型、逻辑回归与 L1/L2 正则化", "duration": "8 MIN", "status": "soon", "summary": "最简单却最抗打的基线模型，以及正则化防过拟合的几何直觉。" },
+        { "id": "ml-04", "num": "04", "title": "无监督聚类（K-Means / DBSCAN / 层次聚类）", "duration": "10 MIN", "status": "ready", "summary": "没标签怎么分群？看懂 K-Means 线性边界的硬伤、DBSCAN 密度扩张与标准化铁律。" },
+        { "id": "ml-05", "num": "05", "title": "树模型之王（GBDT / XGBoost）与 SHAP 归因", "duration": "10 MIN", "status": "soon", "summary": "为什么表格数据首选树模型？以及如何用 SHAP 做单因子与多因子耦合解释。" },
+        { "id": "ml-06", "num": "06", "title": "数据归一化、降维（PCA / UMAP）与评估指标", "duration": "9 MIN", "status": "soon", "summary": "高维数据可视化与 Precision / Recall / F1 / ROC-AUC 实战选型。" },
+        { "id": "ml-07", "num": "07", "title": "贝叶斯优化（高斯过程 GP + 采集函数 UCB）", "duration": "11 MIN", "status": "ready", "summary": "每次实验都很贵怎么找最优参数？彻底讲透不确定性阴影带与探索-开发权衡。" },
+        { "id": "ml-08", "num": "08", "title": "神经网络、反向传播与残差连接", "duration": "9 MIN", "status": "soon", "summary": "链式求导、梯度消失、以及 ResNet 一根跳线如何拯救深层网络。" },
+        { "id": "ml-09", "num": "09", "title": "卷积网络（CNN）与计算机视觉检测范式", "duration": "10 MIN", "status": "soon", "summary": "感受野、特征金字塔、以及工业缺陷检测里漏检率与误报率的博弈。" },
+        { "id": "ml-10", "num": "10", "title": "Transformer 与自注意力机制", "duration": "22 MIN", "status": "reading", "href": "/read/?id=attention-is-all-you-need", "summary": "已上线精读馆 NO.01：原论文双语精读 + 2026 演进对照 + 点词学词。" },
+        { "id": "ml-11", "num": "11", "title": "大模型全流程：预训练、SFT、RLHF 与推理加速", "duration": "10 MIN", "status": "soon", "summary": "Next-Token 预测如何涌现推理能力，以及 KV Cache / 温度采样的底层机制。" },
+        { "id": "ml-12", "num": "12", "title": "AI Agent 工程与记忆架构", "duration": "18 MIN", "status": "reading", "href": "/read/?id=anthropic-agent-memory", "summary": "已上线精读馆 NO.02：Anthropic 四层记忆体系、Salience 与 Dreaming 精读。" }
+      ]
+    }
+  ]
+}

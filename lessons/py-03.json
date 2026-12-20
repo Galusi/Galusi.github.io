@@ -1,0 +1,59 @@
+{
+  "id": "py-03",
+  "track": "python",
+  "num": "03",
+  "title": "流程控制与列表推导式",
+  "subtitle": "告别 C 风格的下标循环 `for i in range(len(arr))`，学会用 `enumerate`、`zip` 和推导式写出既短又清晰的数据清洗代码。",
+  "duration": "7 MIN",
+  "objectives": [
+    "掌握最常用的 3 个 Pythonic 迭代利器：enumerate、zip、items()",
+    "熟练用列表推导式与字典推导式一行完成过滤 + 变换",
+    "学会用 lambda 配合 sorted() 按自定义字段排序"
+  ],
+  "sections": [
+    {
+      "heading": "1. 三招让你的循环瞬间变地道",
+      "body": [
+        "刚转 Python 最容易写出 `for i in range(len(xs)): print(i, xs[i])`。Python 社区推崇**直接遍历元素本身**，需要序号时包一层 `enumerate(xs)`，需要并行遍历两个列表时用 `zip(xs, ys)`。",
+        "而**列表推导式（List Comprehension）**的读法非常自然：`[要保留的结果 for 元素 in 数据 if 过滤条件]`，在数据预处理、特征提取里几乎每天都会用到。"
+      ],
+      "code": {
+        "id": "py03-demo",
+        "title": "enumerate / zip / 列表推导式 / 按字段排序",
+        "starter": "names = [\"ModelA\", \"ModelB\", \"ModelC\", \"ModelD\"]\nf1_scores = [0.84, 0.93, 0.78, 0.91]\n\n# 1. zip 配对 + 列表推导式筛选 F1 >= 0.85 的候选模型\ncandidates = [(n, s) for n, s in zip(names, f1_scores) if s >= 0.85]\n\n# 2. 按分数从高到低排序（lambda 取出每项的第 1 个元素 s）\nranked = sorted(candidates, key=lambda item: item[1], reverse=True)\n\n# 3. enumerate 输出排名（start=1 从 1 开始编号）\nfor rank, (name, score) in enumerate(ranked, start=1):\n    print(f\"第 {rank} 名: {name} (F1={score:.2f})\")\n\n# 4. 字典推导式：快速做 0-1 归一化\nlo, hi = min(f1_scores), max(f1_scores)\nnorm_map = {n: round((s - lo) / (hi - lo), 3) for n, s in zip(names, f1_scores)}\nprint(\"归一化映射:\", norm_map)"
+      }
+    },
+    {
+      "heading": "2. 小练习：用推导式清洗并平方正数",
+      "body": [
+        "给定一组传感器读数 `raw = [-3, 0, 2, -1, 4, 5]`，请用一行列表推导式把其中**大于 0 的数取平方**，存入 `pos_sq`（应得到 `[4, 16, 25]`）。"
+      ],
+      "code": {
+        "id": "py03-ex",
+        "title": "动手挑战：过滤并变换",
+        "starter": "raw = [-3, 0, 2, -1, 4, 5]\n\n# TODO: 用列表推导式过滤 x > 0 并计算 x ** 2\npos_sq = []\n\nprint(pos_sq)",
+        "test": "assert pos_sq == [4, 16, 25], f'期望 [4, 16, 25]，但得到 {pos_sq}'\nprint('PASS: 简洁又准确！')",
+        "solution": "raw = [-3, 0, 2, -1, 4, 5]\npos_sq = [x ** 2 for x in raw if x > 0]\nprint(pos_sq)"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "q": "表达式 [x * 2 for x in range(5) if x % 2 == 1] 的结果是？",
+      "options": ["[0, 2, 4, 6, 8]", "[2, 6]", "[0, 4, 8]", "[1, 3]"],
+      "answer": 1,
+      "explain": "range(5) 产生 0,1,2,3,4；满足奇数 x % 2 == 1 的是 1 和 3；乘 2 后得到 [2, 6]。"
+    },
+    {
+      "q": "同时遍历两个等长列表 xs 和 ys，最推荐的写法是？",
+      "options": [
+        "for i in range(len(xs)): ...",
+        "for x, y in zip(xs, ys): ...",
+        "for x in xs: for y in ys: ...",
+        "while xs: ..."
+      ],
+      "answer": 1,
+      "explain": "zip(xs, ys) 直接按位置成对打包，可读性最好且避免下标越界错误。"
+    }
+  ]
+}

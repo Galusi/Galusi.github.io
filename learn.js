@@ -1,0 +1,773 @@
+import { loadMicroPython } from "/py/micropython.mjs";
+
+// 1. Theme Sync
+const themeBtn = document.getElementById("theme-toggle");
+const themeLabel = document.getElementById("theme-label");
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  localStorage.setItem("alusi-theme", t);
+  if (themeLabel) themeLabel.textContent = t === "ink" ? "PAPER" : "INK";
+}
+setTheme(localStorage.getItem("alusi-theme") || "paper");
+themeBtn?.addEventListener("click", () => {
+  setTheme(document.documentElement.getAttribute("data-theme") === "ink" ? "paper" : "ink");
+});
+
+// 2. Self-Hosted MicroPython + NumPy (ulab) Runtime
+const pyPill = document.getElementById("py-engine-pill");
+const pyText = document.getElementById("py-engine-text");
+let mpInstance = null;
+let mpPromise = null;
+let activeStdout = [];
+let activeStderr = [];
+
+async function ensurePython() {
+  if (mpInstance) return mpInstance;
+  if (!mpPromise) {
+    if (pyText) pyText.textContent = "加载 PYTHON…";
+    mpPromise = loadMicroPython({
+      url: "/py/micropython-ulab.wasm",
+      stdout: (line) => activeStdout.push(line),
+      stderr: (line) => activeStderr.push(line),
+    })
+      .then((mp) => {
+        mp.runPython(`
+import sys
+from ulab import numpy as _np
+sys.modules["numpy"] = _np
+`);
+        mpInstance = mp;
+        pyPill?.classList.add("ready");
+        if (pyText) pyText.textContent = "PYTHON 3 + NUMPY READY";
+        return mp;
+      })
+      .catch((e) => {
+        mpPromise = null;
+        if (pyText) pyText.textContent = "PYTHON 加载失败";
+        throw e;
+      });
+  }
+  return mpPromise;
+}
+
+// Preload gently in background after paint
+setTimeout(() => {
+  ensurePython().catch(() => {});
+}, 350);
+
+async function runPythonCode(code) {
+  const mp = await ensurePython();
+  activeStdout = [];
+  activeStderr = [];
+  try {
+    // Isolate per-run namespace to avoid leaking variables across lessons
+    const wrapped = `
+_ns = {}
+exec(${JSON.stringify(code)}, _ns, _ns)
+`;
+    mp.runPython(wrapped);
+    return { ok: activeStderr.length === 0, out: activeStdout.join("\n"), err: activeStderr.join("\n") };
+  } catch (e) {
+    const msg = activeStderr.length ? activeStderr.join("\n") : String(e.message || e);
+    return { ok: false, out: activeStdout.join("\n"), err: msg };
+  }
+}
+
+// 3. Mastery Progress Store
+const DONE_KEY = "alusi-learn-done";
+function loadDone() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+let doneSet = loadDone();
+function saveDone() {
+  localStorage.setItem(DONE_KEY, JSON.stringify([...doneSet]));
+}
+
+// 4. Curriculum & Lesson State
+let curriculum = null;
+let readyLessons = [];
+let currentLessonId = null;
+let trackFilter = "all";
+let activeWidgetCleanups = [];
+
+const railEl = document.getElementById("syllabus-rail");
+const scrimEl = document.getElementById("rail-scrim");
+const navEl = document.getElementById("syllabus-nav");
+const progressPill = document.getElementById("progress-pill");
+const loadingEl = document.getElementById("lesson-loading");
+const articleEl = document.getElementById("lesson-article");
+const soonEl = document.getElementById("soon-card");
+
+document.getElementById("drawer-toggle")?.addEventListener("click", () => {
+  railEl.classList.toggle("open");
+  scrimEl.hidden = !railEl.classList.contains("open");
+});
+scrimEl?.addEventListener("click", () => {
+  railEl.classList.remove("open");
+  scrimEl.hidden = true;
+});
+
+document.querySelectorAll(".track-tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    trackFilter = btn.dataset.track;
+    document.querySelectorAll(".track-tab").forEach((b) => b.classList.toggle("active", b === btn));
+    renderSyllabus();
+  });
+});
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatInline(s) {
+  return escapeHtml(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+}
+
+function updateProgressUI() {
+  const readyCount = readyLessons.length;
+  const doneCount = readyLessons.filter((l) => doneSet.has(l.id)).length;
+  if (progressPill) progressPill.textContent = `已掌握 ${doneCount}/${readyCount}`;
+  const mBtn = document.getElementById("master-btn");
+  if (mBtn && currentLessonId) {
+    const isDone = doneSet.has(currentLessonId);
+    mBtn.classList.toggle("done", isDone);
+    mBtn.textContent = isDone ? "★ 已掌握（点击撤销）" : "✓ 标记本节已掌握";
+  }
+}
+
+function renderSyllabus() {
+  if (!curriculum || !navEl) return;
+  const tracks = curriculum.tracks.filter((t) => trackFilter === "all" || t.id === trackFilter);
+  navEl.innerHTML = tracks
+    .map(
+      (tr) => `
+      <div class="track-group">
+        <div class="track-group-head">
+          <div class="mono track-badge">${escapeHtml(tr.badge)}</div>
+          <div class="track-title">${escapeHtml(tr.title)}</div>
+        </div>
+        ${tr.lessons
+          .map((ls) => {
+            const isActive = ls.id === currentLessonId;
+            const isDone = doneSet.has(ls.id);
+            const tagHtml = isDone
+              ? '<span class="syl-tag done">已掌握</span>'
+              : ls.status === "reading"
+              ? '<span class="syl-tag link">精读馆 ↗</span>'
+              : ls.status === "soon"
+              ? '<span class="syl-tag">路线图</span>'
+              : "";
+            if (ls.status === "reading" && ls.href) {
+              return `
+                <a class="syl-item" href="${escapeHtml(ls.href)}">
+                  <span class="syl-num mono">${escapeHtml(ls.num)}</span>
+                  <div class="syl-text">
+                    <div class="syl-name">${escapeHtml(ls.title)}</div>
+                    <div class="syl-meta mono">${escapeHtml(ls.duration)} ${tagHtml}</div>
+                  </div>
+                </a>
+              `;
+            }
+            return `
+              <button class="syl-item${isActive ? " active" : ""}${ls.status === "soon" ? " soon" : ""}" data-lesson-id="${escapeHtml(ls.id)}" type="button">
+                <span class="syl-num mono">${escapeHtml(ls.num)}</span>
+                <div class="syl-text">
+                  <div class="syl-name">${escapeHtml(ls.title)}</div>
+                  <div class="syl-meta mono">${escapeHtml(ls.duration)} ${tagHtml}</div>
+                </div>
+              </button>
+            `;
+          })
+          .join("")}
+      </div>
+    `
+    )
+    .join("");
+
+  navEl.querySelectorAll("[data-lesson-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openLesson(btn.dataset.lessonId, true);
+      railEl.classList.remove("open");
+      scrimEl.hidden = true;
+    });
+  });
+}
+
+// 5. Embedded Interactive Mini-Widgets for ML Lessons (opt / cluster / bo)
+function mountInlineWidget(container, type) {
+  const wrap = document.createElement("div");
+  wrap.className = "widget-box";
+  const bar = document.createElement("div");
+  bar.className = "widget-bar";
+  const cWrap = document.createElement("div");
+  cWrap.className = "widget-canvas-wrap";
+  const cv = document.createElement("canvas");
+  cWrap.appendChild(cv);
+  const foot = document.createElement("div");
+  foot.className = "widget-foot";
+  const met = document.createElement("span");
+  met.className = "mono widget-metrics";
+  const cap = document.createElement("span");
+  foot.append(met, cap);
+  wrap.append(bar, cWrap, foot);
+  container.appendChild(wrap);
+
+  const g = cv.getContext("2d");
+  let W = 500;
+  let H = 290;
+  let rafId = 0;
+
+  function resize() {
+    const r = cWrap.getBoundingClientRect();
+    W = Math.max(260, Math.round(r.width));
+    H = Math.max(220, Math.round(r.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  const ro = new ResizeObserver(resize);
+  ro.observe(cWrap);
+
+  const pal = () => {
+    const dark = document.documentElement.getAttribute("data-theme") === "ink";
+    return {
+      dark,
+      bg: dark ? "#0d121d" : "#f4f7ff",
+      grid: dark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)",
+      muted: dark ? "#94a3b8" : "#64748b",
+      accent: dark ? "#60a5fa" : "#2563eb",
+      accentSoft: dark ? "rgba(96,165,250,0.22)" : "rgba(37,99,235,0.16)",
+      emerald: dark ? "#34d399" : "#059669",
+      amber: dark ? "#fbbf24" : "#d97706",
+      rose: dark ? "#fb7185" : "#e11d48",
+    };
+  };
+
+  if (type === "opt") {
+    let kind = "valley";
+    let step = 0;
+    let running = true;
+    let runners = [];
+    const lands = {
+      valley: { f: (x, y) => 0.14 * (x - 0.68) ** 2 + 2.6 * y * y, grad: (x, y) => [0.28 * (x - 0.68), 5.2 * y], min: [0.68, 0], start: [-0.78, 0.56] },
+      saddle: { f: (x, y) => 0.9 * x * x - 1.25 * y * y + 0.95 * y ** 4 + 0.5, grad: (x, y) => [1.8 * x, -2.5 * y + 3.8 * y ** 3], min: [0, 0.78], start: [-0.62, 0.06] },
+      double: {
+        f(x, y) { return 0.32 * (x * x + y * y) - 1.1 * Math.exp(-((x + 0.45) ** 2 + (y - 0.2) ** 2) * 3.8) - 1.9 * Math.exp(-((x - 0.62) ** 2 + (y + 0.25) ** 2) * 2.8) + 2; },
+        grad(x, y) { const e = 1e-4; return [(this.f(x + e, y) - this.f(x - e, y)) / (2 * e), (this.f(x, y + e) - this.f(x, y - e)) / (2 * e)]; },
+        min: [0.62, -0.25], start: [-0.72, 0.35],
+      },
+    };
+    const spawn = (x0, y0) => {
+      const l = lands[kind];
+      const sx = x0 ?? l.start[0], sy = y0 ?? l.start[1];
+      step = 0; running = true;
+      runners = [
+        { id: "SGD", color: "#e11d48", x: sx, y: sy, vx: 0, vy: 0, mx: 0, my: 0, sx: 0, sy: 0, tr: [[sx, sy]] },
+        { id: "Mom", color: "#d97706", x: sx, y: sy, vx: 0, vy: 0, mx: 0, my: 0, sx: 0, sy: 0, tr: [[sx, sy]] },
+        { id: "Adam", color: "#2563eb", x: sx, y: sy, vx: 0, vy: 0, mx: 0, my: 0, sx: 0, sy: 0, tr: [[sx, sy]] },
+      ];
+    };
+    bar.innerHTML = `<div class="widget-btns"><button class="w-btn active" data-k="valley">狭长山谷</button><button class="w-btn" data-k="saddle">鞍点地形</button><button class="w-btn" data-k="double">双峰陷阱</button></div><div class="mono" style="font-size:11px;color:var(--ink-muted)"><span style="color:#e11d48">● SGD</span> · <span style="color:#d97706">● Momentum</span> · <span style="color:#2563eb">● Adam</span></div>`;
+    bar.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => {
+      kind = b.dataset.k;
+      bar.querySelectorAll("[data-k]").forEach((x) => x.classList.toggle("active", x === b));
+      spawn();
+    }));
+    cv.addEventListener("pointerdown", (e) => {
+      const r = cv.getBoundingClientRect();
+      spawn(((e.clientX - r.left) / W) * 2 - 1, ((e.clientY - r.top) / H) * 2 - 1);
+    });
+    cap.textContent = "点击地形任意点重放三球赛跑";
+    spawn();
+
+    const loop = () => {
+      const P = pal();
+      const l = lands[kind];
+      g.fillStyle = P.bg;
+      g.fillRect(0, 0, W, H);
+      // Draw fast analytical contour grid
+      const cells = 38;
+      const cw = W / cells, ch = H / cells;
+      for (let iy = 0; iy < cells; iy++) {
+        for (let ix = 0; ix < cells; ix++) {
+          const v = l.f(((ix + 0.5) / cells) * 2 - 1, ((iy + 0.5) / cells) * 2 - 1);
+          const norm = Math.min(1, Math.sqrt(Math.max(0, v) / 3.2));
+          g.fillStyle = P.dark ? `rgba(96,165,250,${0.03 + (1 - norm) * 0.22})` : `rgba(37,99,235,${0.02 + (1 - norm) * 0.16})`;
+          g.fillRect(ix * cw, iy * ch, cw + 0.5, ch + 0.5);
+        }
+      }
+      if (running && step < 120) {
+        step++;
+        for (const r of runners) {
+          const [gx, gy] = l.grad(r.x, r.y);
+          if (r.id === "SGD") { const lr = kind === "valley" ? 0.34 : 0.08; r.x -= lr * gx; r.y -= lr * gy; }
+          else if (r.id === "Mom") { const lr = kind === "valley" ? 0.12 : 0.06; r.vx = 0.86 * r.vx + gx; r.vy = 0.86 * r.vy + gy; r.x -= lr * r.vx; r.y -= lr * r.vy; }
+          else {
+            r.mx = 0.9 * r.mx + 0.1 * gx; r.my = 0.9 * r.my + 0.1 * gy;
+            r.sx = 0.999 * r.sx + 0.001 * gx * gx; r.sy = 0.999 * r.sy + 0.001 * gy * gy;
+            r.x -= (0.055 * (r.mx / (1 - 0.9 ** step))) / (Math.sqrt(r.sx / (1 - 0.999 ** step)) + 1e-8);
+            r.y -= (0.055 * (r.my / (1 - 0.9 ** step))) / (Math.sqrt(r.sy / (1 - 0.999 ** step)) + 1e-8);
+          }
+          r.x = Math.max(-0.98, Math.min(0.98, r.x)); r.y = Math.max(-0.98, Math.min(0.98, r.y));
+          r.tr.push([r.x, r.y]);
+        }
+        met.textContent = `Step ${step} | Loss: ${runners.map((r) => `${r.id} ${l.f(r.x, r.y).toFixed(2)}`).join(" · ")}`;
+      }
+      const toP = (x, y) => [((x + 1) / 2) * W, ((y + 1) / 2) * H];
+      const [mx, my] = toP(l.min[0], l.min[1]);
+      g.strokeStyle = P.emerald; g.lineWidth = 2; g.beginPath(); g.arc(mx, my, 7, 0, Math.PI * 2); g.stroke();
+      for (const r of runners) {
+        g.strokeStyle = r.color; g.lineWidth = 2.4; g.beginPath();
+        r.tr.forEach(([tx, ty], i) => { const [px, py] = toP(tx, ty); i ? g.lineTo(px, py) : g.moveTo(px, py); });
+        g.stroke();
+        const [bx, by] = toP(r.x, r.y);
+        g.fillStyle = r.color; g.beginPath(); g.arc(bx, by, 5.5, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#fff"; g.lineWidth = 1.6; g.stroke();
+      }
+      rafId = requestAnimationFrame(loop);
+    };
+    rafId = requestAnimationFrame(loop);
+  } else if (type === "cluster") {
+    const COLS = ["#2563eb", "#e11d48", "#059669", "#d97706", "#7c3aed"];
+    let algo = "kmeans", preset = "moons", pts = [], cents = [], iter = 0, tick = 0, running = false;
+    const gen = () => {
+      pts = [];
+      const rn = () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.6;
+      if (preset === "moons") {
+        for (let i = 0; i < 42; i++) { const a = (i / 41) * Math.PI; pts.push({ x: 0.36 + Math.cos(a) * 0.24 + rn() * 0.03, y: 0.56 - Math.sin(a) * 0.24 + rn() * 0.03, c: -1 }); }
+        for (let i = 0; i < 42; i++) { const a = (i / 41) * Math.PI; pts.push({ x: 0.62 + Math.cos(a) * 0.24 + rn() * 0.03, y: 0.44 + Math.sin(a) * 0.24 + rn() * 0.03, c: -1 }); }
+        pts.push({ x: 0.14, y: 0.2, c: -1 }, { x: 0.87, y: 0.82, c: -1 });
+      } else if (preset === "rings") {
+        for (let i = 0; i < 34; i++) { const a = (i / 34) * Math.PI * 2; pts.push({ x: 0.5 + Math.cos(a) * 0.13 + rn() * 0.015, y: 0.5 + Math.sin(a) * 0.15 + rn() * 0.015, c: -1 }); }
+        for (let i = 0; i < 52; i++) { const a = (i / 52) * Math.PI * 2; pts.push({ x: 0.5 + Math.cos(a) * 0.33 + rn() * 0.02, y: 0.5 + Math.sin(a) * 0.35 + rn() * 0.02, c: -1 }); }
+      } else {
+        for (const [cx, cy] of [[0.26, 0.32], [0.72, 0.34], [0.5, 0.74]])
+          for (let i = 0; i < 28; i++) pts.push({ x: cx + rn() * 0.1, y: cy + rn() * 0.1, c: -1 });
+      }
+      runAlgo();
+    };
+    const runAlgo = () => {
+      iter = 0; tick = 0; pts.forEach((p) => (p.c = -1));
+      if (algo === "kmeans") {
+        const k = preset === "blobs" ? 3 : 2;
+        cents = Array.from({ length: k }, (_, i) => ({ x: 0.3 + i * 0.25, y: 0.4 + (i % 2) * 0.2 }));
+        running = true;
+      } else {
+        cents = []; running = false;
+        const eps = preset === "rings" ? 0.095 : 0.115;
+        const vis = new Uint8Array(pts.length);
+        let cid = 0;
+        const nb = (idx) => pts.map((p, j) => (Math.hypot(pts[idx].x - p.x, pts[idx].y - p.y) <= eps ? j : -1)).filter((j) => j >= 0);
+        for (let i = 0; i < pts.length; i++) {
+          if (vis[i]) continue; vis[i] = 1;
+          const n1 = nb(i);
+          if (n1.length < 4) { pts[i].c = -2; continue; }
+          pts[i].c = cid; const q = [...n1];
+          while (q.length) {
+            const j = q.shift();
+            if (!vis[j]) { vis[j] = 1; const n2 = nb(j); if (n2.length >= 4) n2.forEach((x) => !vis[x] && q.push(x)); }
+            if (pts[j].c < 0) pts[j].c = cid;
+          }
+          cid++;
+        }
+        met.textContent = `DBSCAN · 发现 ${cid} 簇 · 噪点 ${pts.filter((p) => p.c === -2).length}`;
+      }
+    };
+    bar.innerHTML = `<div class="widget-btns"><button class="w-btn active" data-a="kmeans">K-Means</button><button class="w-btn" data-a="dbscan">DBSCAN</button></div><div class="widget-btns"><button class="w-btn active" data-p="moons">双月牙</button><button class="w-btn" data-p="rings">同心圆</button><button class="w-btn" data-p="blobs">多簇</button></div>`;
+    bar.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => {
+      algo = b.dataset.a;
+      bar.querySelectorAll("[data-a]").forEach((x) => x.classList.toggle("active", x === b));
+      runAlgo();
+    }));
+    bar.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => {
+      preset = b.dataset.p;
+      bar.querySelectorAll("[data-p]").forEach((x) => x.classList.toggle("active", x === b));
+      gen();
+    }));
+    cv.addEventListener("pointerdown", (e) => {
+      const r = cv.getBoundingClientRect();
+      pts.push({ x: (e.clientX - r.left) / W, y: (e.clientY - r.top) / H, c: -1 });
+      runAlgo();
+    });
+    cap.textContent = "点击画布自由加点 · 切到 DBSCAN 对比双月牙切分";
+    gen();
+
+    const loop = () => {
+      const P = pal();
+      g.fillStyle = P.bg; g.fillRect(0, 0, W, H);
+      if (running && algo === "kmeans") {
+        tick++;
+        if (tick % 14 === 0) {
+          pts.forEach((p) => {
+            let best = 0, bd = 1e9;
+            cents.forEach((c, i) => { const d = (p.x - c.x) ** 2 + (p.y - c.y) ** 2; if (d < bd) { bd = d; best = i; } });
+            p.c = best;
+          });
+          cents.forEach((c, i) => {
+            const sub = pts.filter((p) => p.c === i);
+            if (sub.length) { c.x = sub.reduce((a, p) => a + p.x, 0) / sub.length; c.y = sub.reduce((a, p) => a + p.y, 0) / sub.length; }
+          });
+          iter++;
+          met.textContent = `K-Means (K=${cents.length}) · 迭代 ${iter} 轮`;
+          if (iter >= 10) running = false;
+        }
+      }
+      pts.forEach((p) => {
+        if (p.c === -2) { g.strokeStyle = P.muted; g.lineWidth = 1.6; g.beginPath(); g.arc(p.x * W, p.y * H, 4.5, 0, Math.PI * 2); g.stroke(); }
+        else { g.fillStyle = p.c >= 0 ? COLS[p.c % COLS.length] : P.muted; g.beginPath(); g.arc(p.x * W, p.y * H, 4.5, 0, Math.PI * 2); g.fill(); }
+      });
+      if (algo === "kmeans") {
+        cents.forEach((c, i) => {
+          g.strokeStyle = COLS[i % COLS.length]; g.lineWidth = 2.6;
+          g.beginPath(); g.moveTo(c.x * W - 7, c.y * H); g.lineTo(c.x * W + 7, c.y * H); g.moveTo(c.x * W, c.y * H - 7); g.lineTo(c.x * W, c.y * H + 7); g.stroke();
+        });
+      }
+      rafId = requestAnimationFrame(loop);
+    };
+    rafId = requestAnimationFrame(loop);
+  } else if (type === "bo") {
+    let kappa = 2.0, seed = 0, nextX = 0.5;
+    const f = (x) => 0.48 + (0.55 * Math.sin((x * 3.1 + 0.2 + seed * 0.7) * Math.PI) + 0.38 * Math.cos((x * 5.2 - 0.4 + seed * 1.1) * Math.PI) + 0.32 * Math.exp(-((x - 0.72) ** 2) / 0.014)) * 0.34;
+    let obs = [{ x: 0.16, y: f(0.16) }, { x: 0.84, y: f(0.84) }];
+    const solve = (A, b) => {
+      const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+      for (let i = 0; i < n; i++) {
+        let mr = i; for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[mr][i])) mr = r;
+        [M[i], M[mr]] = [M[mr], M[i]];
+        const piv = M[i][i] || 1e-9;
+        for (let j = i; j <= n; j++) M[i][j] /= piv;
+        for (let r = 0; r < n; r++) if (r !== i) { const fac = M[r][i]; for (let j = i; j <= n; j++) M[r][j] -= fac * M[i][j]; }
+      }
+      return M.map((r) => r[n]);
+    };
+    const renderBO = () => {
+      const P = pal();
+      g.fillStyle = P.bg; g.fillRect(0, 0, W, H);
+      const n = obs.length, ls = 0.12, k = (a, b) => Math.exp(-((a - b) ** 2) / (2 * ls * ls));
+      const xs = Array.from({ length: 100 }, (_, i) => i / 99);
+      const K = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => k(obs[i].x, obs[j].x) + (i === j ? 1e-4 : 0)));
+      const alpha = solve(K, obs.map((o) => o.y - 0.5));
+      const mean = [], std = [], ucb = [];
+      let bestI = 0, bestU = -1e9;
+      xs.forEach((x, idx) => {
+        const kv = obs.map((o) => k(x, o.x));
+        const mu = 0.5 + kv.reduce((s, v, i) => s + v * alpha[i], 0);
+        const vv = solve(K, kv);
+        const sd = Math.sqrt(Math.max(1e-5, 1 - kv.reduce((s, v, i) => s + v * vv[i], 0))) * 0.34;
+        const u = mu + kappa * sd;
+        mean.push(mu); std.push(sd); ucb.push(u);
+        if (u > bestU) { bestU = u; bestI = idx; }
+      });
+      nextX = xs[bestI];
+      const pad = 18, split = H * 0.68;
+      const toX = (x) => pad + x * (W - pad * 2);
+      const toY = (y) => 16 + (1 - Math.max(-0.1, Math.min(1.15, y))) * (split - 16);
+      g.fillStyle = P.accentSoft; g.beginPath();
+      xs.forEach((x, i) => (i ? g.lineTo(toX(x), toY(mean[i] + 1.8 * std[i])) : g.moveTo(toX(x), toY(mean[i] + 1.8 * std[i]))));
+      for (let i = xs.length - 1; i >= 0; i--) g.lineTo(toX(xs[i]), toY(mean[i] - 1.8 * std[i]));
+      g.closePath(); g.fill();
+      g.save(); g.strokeStyle = P.muted; g.setLineDash([4, 4]); g.beginPath();
+      xs.forEach((x, i) => (i ? g.lineTo(toX(x), toY(f(x))) : g.moveTo(toX(x), toY(f(x))))); g.stroke(); g.restore();
+      g.strokeStyle = P.accent; g.lineWidth = 2.3; g.beginPath();
+      xs.forEach((x, i) => (i ? g.lineTo(toX(x), toY(mean[i])) : g.moveTo(toX(x), toY(mean[i])))); g.stroke();
+      const nx = toX(nextX);
+      g.save(); g.strokeStyle = P.amber; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(nx, 14); g.lineTo(nx, H - 14); g.stroke(); g.restore();
+      obs.forEach((o, i) => {
+        g.fillStyle = i === obs.length - 1 ? P.emerald : P.accent;
+        g.beginPath(); g.arc(toX(o.x), toY(o.y), 5, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#fff"; g.lineWidth = 1.6; g.stroke();
+      });
+      const minU = Math.min(...ucb), spanU = Math.max(1e-4, Math.max(...ucb) - minU);
+      const toA = (v) => H - 14 - ((v - minU) / spanU) * (H - split - 28);
+      g.strokeStyle = P.amber; g.lineWidth = 1.8; g.beginPath();
+      xs.forEach((x, i) => (i ? g.lineTo(toX(x), toA(ucb[i])) : g.moveTo(toX(x), toA(ucb[i])))); g.stroke();
+      met.textContent = `已采 ${obs.length} 点 · 最优 ${Math.max(...obs.map((o) => o.y)).toFixed(3)} · 建议 x=${nextX.toFixed(2)} (κ=${kappa.toFixed(1)})`;
+    };
+    bar.innerHTML = `<div class="widget-btns"><button class="w-btn active" id="w-bo-step">采样 +1</button><button class="w-btn" id="w-bo-rst">重置</button></div><label class="mono" style="font-size:11.5px;color:var(--ink-muted);display:flex;align-items:center;gap:6px"><span>探索 κ</span><input id="w-bo-k" type="range" min="0.4" max="4.0" step="0.1" value="2.0" style="width:90px;accent-color:var(--accent)"><span id="w-bo-kv">2.0</span></label>`;
+    bar.querySelector("#w-bo-step").addEventListener("click", () => { if (obs.length < 20) { obs.push({ x: nextX, y: f(nextX) }); renderBO(); } });
+    bar.querySelector("#w-bo-rst").addEventListener("click", () => { seed = (seed + 1) % 5; obs = [{ x: 0.16, y: f(0.16) }, { x: 0.84, y: f(0.84) }]; renderBO(); });
+    const sl = bar.querySelector("#w-bo-k"), sv = bar.querySelector("#w-bo-kv");
+    sl.addEventListener("input", () => { kappa = Number(sl.value); sv.textContent = kappa.toFixed(1); renderBO(); });
+    cv.addEventListener("pointerdown", (e) => {
+      if (obs.length >= 20) return;
+      const r = cv.getBoundingClientRect();
+      const x = Math.max(0.02, Math.min(0.98, (e.clientX - r.left - 18) / (W - 36)));
+      obs.push({ x, y: f(x) });
+      renderBO();
+    });
+    cap.textContent = "点击画布任意 x 手动采样 · 拖动 κ 看橙色峰移动";
+    renderBO();
+  }
+
+  activeWidgetCleanups.push(() => {
+    if (rafId) cancelAnimationFrame(rafId);
+    ro.disconnect();
+  });
+}
+
+// 6. Render Lesson Page
+function cleanupWidgets() {
+  activeWidgetCleanups.forEach((fn) => fn());
+  activeWidgetCleanups = [];
+}
+
+function renderLessonDoc(doc) {
+  cleanupWidgets();
+  loadingEl.hidden = true;
+  soonEl.hidden = true;
+  articleEl.hidden = false;
+
+  const trackLabel = doc.track === "python" ? "TRACK A · PYTHON" : "TRACK B · ML & AI";
+  document.title = `${doc.title} · 互动课堂 — ALUSI LAB`;
+  document.getElementById("lh-kicker").textContent = `${trackLabel} · LESSON ${doc.num}`;
+  document.getElementById("lh-duration").textContent = doc.duration || "8 MIN";
+  document.getElementById("lh-title").textContent = doc.title;
+  document.getElementById("lh-subtitle").textContent = doc.subtitle || "";
+
+  const objBox = document.getElementById("lh-objectives");
+  const objList = document.getElementById("lh-obj-list");
+  if (doc.objectives?.length) {
+    objBox.hidden = false;
+    objList.innerHTML = doc.objectives.map((o) => `<li>${escapeHtml(o)}</li>`).join("");
+  } else {
+    objBox.hidden = true;
+  }
+
+  const secRoot = document.getElementById("lesson-sections");
+  secRoot.innerHTML = "";
+
+  for (const sec of doc.sections || []) {
+    const el = document.createElement("section");
+    el.className = "l-sec";
+    let html = `<h2>${escapeHtml(sec.heading)}</h2>`;
+    for (const p of sec.body || []) html += `<p>${formatInline(p)}</p>`;
+    if (sec.formula) {
+      html += `<div class="formula-box"><div class="formula-label mono">${escapeHtml(sec.formula.label || "FORMULA")}</div><div class="formula-text">${escapeHtml(sec.formula.text)}</div></div>`;
+    }
+    if (sec.table) {
+      const th = (sec.table.headers || []).map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+      const tb = (sec.table.rows || []).map((r) => `<tr>${r.map((c) => `<td>${formatInline(c)}</td>`).join("")}</tr>`).join("");
+      html += `<div class="tbl-wrap"><table class="l-table"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div>`;
+    }
+    el.innerHTML = html;
+
+    if (sec.widget) {
+      mountInlineWidget(el, sec.widget.type);
+    }
+
+    if (sec.code) {
+      const pyBox = document.createElement("div");
+      pyBox.className = "py-box";
+      const hasTest = Boolean(sec.code.test);
+      const hasSol = Boolean(sec.code.solution);
+      pyBox.innerHTML = `
+        <div class="py-head">
+          <span class="py-title mono">🐍 ${escapeHtml(sec.code.title || "Python 沙盒")}</span>
+          <div class="py-actions">
+            <button class="py-btn run" type="button">▶ 运行</button>
+            ${hasTest ? '<button class="py-btn check" type="button">✓ 验证答案</button>' : ""}
+            ${hasSol ? '<button class="py-btn sol" type="button">参考答案</button>' : ""}
+            <button class="py-btn rst" type="button">重置</button>
+          </div>
+        </div>
+        <textarea class="py-editor" spellcheck="false"></textarea>
+        <div class="py-out-wrap">
+          <div class="py-out-label mono">OUTPUT (REAL PYTHON 3 · WASM)</div>
+          <pre class="py-out idle">点击「▶ 运行」或按 ⌘/Ctrl + Enter 立即执行…</pre>
+        </div>
+      `;
+      const ed = pyBox.querySelector(".py-editor");
+      const outEl = pyBox.querySelector(".py-out");
+      const runBtn = pyBox.querySelector(".py-btn.run");
+      const checkBtn = pyBox.querySelector(".py-btn.check");
+      const solBtn = pyBox.querySelector(".py-btn.sol");
+      const rstBtn = pyBox.querySelector(".py-btn.rst");
+      ed.value = sec.code.starter || "";
+      // Auto-fit textarea height cleanly
+      ed.style.height = `${Math.min(360, Math.max(150, (ed.value.split("\n").length + 2) * 21.5))}px`;
+
+      const execRunner = async (appendTest = false) => {
+        runBtn.disabled = true;
+        if (checkBtn) checkBtn.disabled = true;
+        outEl.className = "py-out idle";
+        outEl.textContent = "正在运行 Python…";
+        try {
+          const src = appendTest ? `${ed.value}\n${sec.code.test}` : ed.value;
+          const res = await runPythonCode(src);
+          if (res.ok) {
+            outEl.className = "py-out";
+            outEl.textContent = res.out || "（执行完成，无标准输出）";
+          } else {
+            outEl.className = "py-out err";
+            outEl.textContent = (res.out ? res.out + "\n\n" : "") + res.err;
+          }
+        } catch (e) {
+          outEl.className = "py-out err";
+          outEl.textContent = "Python 引擎初始化失败：" + String(e);
+        } finally {
+          runBtn.disabled = false;
+          if (checkBtn) checkBtn.disabled = false;
+        }
+      };
+
+      runBtn.addEventListener("click", () => execRunner(false));
+      checkBtn?.addEventListener("click", () => execRunner(true));
+      solBtn?.addEventListener("click", () => {
+        ed.value = sec.code.solution;
+      });
+      rstBtn.addEventListener("click", () => {
+        ed.value = sec.code.starter || "";
+        outEl.className = "py-out idle";
+        outEl.textContent = "已重置代码";
+      });
+      ed.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          e.preventDefault();
+          execRunner(false);
+        } else if (e.key === "Tab") {
+          e.preventDefault();
+          const s = ed.selectionStart;
+          ed.value = ed.value.slice(0, s) + "    " + ed.value.slice(ed.selectionEnd);
+          ed.selectionStart = ed.selectionEnd = s + 4;
+        }
+      });
+
+      el.appendChild(pyBox);
+    }
+
+    if (sec.callout) {
+      const cb = document.createElement("div");
+      cb.className = "callout-box" + (sec.callout.kind === "tip" ? " tip" : "");
+      cb.innerHTML = `<div class="callout-title">${escapeHtml(sec.callout.title)}</div><div class="callout-body">${formatInline(sec.callout.text)}</div>`;
+      el.appendChild(cb);
+    }
+
+    secRoot.appendChild(el);
+  }
+
+  // Quiz
+  const quizBox = document.getElementById("lesson-quiz");
+  const quizItems = document.getElementById("quiz-items");
+  if (doc.quiz?.length) {
+    quizBox.hidden = false;
+    quizItems.innerHTML = "";
+    doc.quiz.forEach((q, qi) => {
+      const qEl = document.createElement("div");
+      qEl.className = "quiz-q";
+      qEl.innerHTML = `
+        <div class="quiz-q-title">Q${qi + 1}. ${escapeHtml(q.q)}</div>
+        <div class="quiz-opts">${q.options.map((opt, oi) => `<button class="quiz-opt" data-oi="${oi}" type="button">${String.fromCharCode(65 + oi)}. ${escapeHtml(opt)}</button>`).join("")}</div>
+        <div class="quiz-explain" hidden></div>
+      `;
+      const exp = qEl.querySelector(".quiz-explain");
+      qEl.querySelectorAll(".quiz-opt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = Number(btn.dataset.oi);
+          qEl.querySelectorAll(".quiz-opt").forEach((b) => {
+            const idx = Number(b.dataset.oi);
+            b.classList.remove("correct", "wrong");
+            if (idx === q.answer) b.classList.add("correct");
+            else if (idx === picked) b.classList.add("wrong");
+          });
+          exp.hidden = false;
+          exp.textContent = (picked === q.answer ? "✓ 回答正确！ " : "✗ 再想一下：") + q.explain;
+        });
+      });
+      quizItems.appendChild(qEl);
+    });
+  } else {
+    quizBox.hidden = true;
+  }
+
+  // Prev / Next Ready Lesson buttons
+  const idx = readyLessons.findIndex((l) => l.id === doc.id);
+  const prevBtn = document.getElementById("prev-lesson-btn");
+  const nextBtn = document.getElementById("next-lesson-btn");
+  if (idx > 0) {
+    prevBtn.hidden = false;
+    prevBtn.onclick = () => openLesson(readyLessons[idx - 1].id, true);
+  } else prevBtn.hidden = true;
+  if (idx >= 0 && idx < readyLessons.length - 1) {
+    nextBtn.hidden = false;
+    nextBtn.onclick = () => openLesson(readyLessons[idx + 1].id, true);
+  } else nextBtn.hidden = true;
+
+  updateProgressUI();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+document.getElementById("master-btn")?.addEventListener("click", () => {
+  if (!currentLessonId) return;
+  if (doneSet.has(currentLessonId)) doneSet.delete(currentLessonId);
+  else doneSet.add(currentLessonId);
+  saveDone();
+  updateProgressUI();
+  renderSyllabus();
+});
+
+document.getElementById("back-ready-btn")?.addEventListener("click", () => {
+  if (readyLessons.length) openLesson(readyLessons[0].id, true);
+});
+
+async function openLesson(id, pushUrl = false) {
+  currentLessonId = id;
+  if (pushUrl) {
+    const u = new URL(location.href);
+    u.searchParams.set("id", id);
+    history.replaceState(null, "", u.toString());
+  }
+  renderSyllabus();
+
+  const meta = curriculum.tracks.flatMap((t) => t.lessons).find((l) => l.id === id);
+  if (meta && meta.status === "soon") {
+    cleanupWidgets();
+    loadingEl.hidden = true;
+    articleEl.hidden = true;
+    soonEl.hidden = false;
+    document.getElementById("soon-title").textContent = `${meta.num}. ${meta.title}`;
+    document.getElementById("soon-summary").textContent = meta.summary || "";
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return;
+  }
+
+  loadingEl.hidden = false;
+  articleEl.hidden = true;
+  soonEl.hidden = true;
+  try {
+    const resp = await fetch(`/lessons/${encodeURIComponent(id)}.json`);
+    if (!resp.ok) throw new Error("Not found");
+    const doc = await resp.json();
+    renderLessonDoc(doc);
+  } catch {
+    loadingEl.textContent = "未能加载该章节，请从左侧大纲重新选择。";
+  }
+}
+
+// 7. Bootstrap
+fetch("/lessons/curriculum.json")
+  .then((r) => r.json())
+  .then((data) => {
+    curriculum = data;
+    readyLessons = curriculum.tracks.flatMap((t) => t.lessons).filter((l) => l.status === "ready");
+    updateProgressUI();
+    const reqId = new URLSearchParams(location.search).get("id");
+    const firstId = reqId && curriculum.tracks.some((t) => t.lessons.some((l) => l.id === reqId))
+      ? reqId
+      : "ml-04"; // Open K-Means/DBSCAN or py-01 cleanly (default py-01 if no param? Let's default py-01!)
+    openLesson(reqId ? firstId : "py-01", false);
+  })
+  .catch(() => {
+    loadingEl.textContent = "课程大纲加载失败，请刷新重试。";
+  });
