@@ -52,7 +52,7 @@
               把想法拆成<br />可把玩的系统。
             </h1>
             <p class="hero-lead">
-              一座克制的数字研究实验台：这里不放简历，只保留令人着迷的物理场模拟、完全在浏览器本地运行的口袋工具，以及从开源世界提炼出的双语精读与技术拆解志。
+              一座克制的数字研究实验台：这里不放简历，只保留可把玩的算法与 AI 交互沙盒、完全在浏览器本地运行的口袋工具，以及从开源世界提炼出的双语精读与技术拆解志。
             </p>
             <div class="hero-cta-row">
               <a href="/read" class="cta-pill primary">
@@ -84,32 +84,44 @@
           </dl>
         </div>
 
-        <!-- Interactive Physics Canvas Bento Tile (5 cols) -->
-        <div class="bento-tile bento-canvas-tile">
+        <!-- Interactive Algorithm & AI Lab Bento Tile (5 cols) -->
+        <div id="lab-tile" class="bento-tile bento-canvas-tile">
           <div class="plate-header">
             <div class="plate-title-wrap">
-              <strong id="canvas-mode-title" class="mono plate-mode-name">DIPOLE FIELD</strong>
-              <span id="canvas-hint" class="plate-hint">移动光标扰动 · 点击放置磁极</span>
+              <strong id="canvas-mode-title" class="mono plate-mode-name">A* PATHFINDING</strong>
+              <span id="canvas-hint" class="plate-hint">拖动画墙或移动起终点 · 点击算法对比探索效率</span>
             </div>
             <div class="plate-aux">
-              <button id="canvas-preset" class="ghost-mini-btn" type="button">重置</button>
+              <button id="canvas-run" class="ghost-mini-btn accent" type="button">运行</button>
+              <button id="canvas-preset" class="ghost-mini-btn" type="button">随机</button>
               <button id="canvas-clear" class="ghost-mini-btn" type="button">清空</button>
+              <button id="canvas-expand" class="ghost-mini-btn mono" type="button" title="放大全屏把玩 (ESC 退出)">⤢</button>
             </div>
           </div>
 
+          <div id="canvas-subbar" class="plate-subbar"></div>
+
           <div class="canvas-stage">
-            <canvas id="lab-canvas" aria-label="交互式物理实验画布"></canvas>
+            <canvas id="lab-canvas" aria-label="交互式算法与 AI 实验画布"></canvas>
+          </div>
+
+          <div id="canvas-insight" class="plate-insight">
+            <span id="canvas-metrics" class="mono insight-metrics">READY</span>
+            <span id="canvas-takeaway" class="insight-takeaway">启发式 f=g+h 直奔终点，大幅减少盲目探索</span>
           </div>
 
           <div class="plate-controls">
             <div class="mode-tabs" role="tablist" aria-label="实验模式">
-              <button class="mode-btn active" data-mode="field" role="tab" aria-selected="true" type="button">磁力场</button>
-              <button class="mode-btn" data-mode="wave" role="tab" aria-selected="false" type="button">涟漪波</button>
-              <button class="mode-btn" data-mode="life" role="tab" aria-selected="false" type="button">生命游戏</button>
-              <button class="mode-btn" data-mode="bo" role="tab" aria-selected="false" type="button">贝叶斯寻优</button>
+              <button class="mode-btn active" data-mode="path" role="tab" aria-selected="true" type="button">寻路</button>
+              <button class="mode-btn" data-mode="sort" role="tab" aria-selected="false" type="button">排序</button>
+              <button class="mode-btn" data-mode="attn" role="tab" aria-selected="false" type="button">注意力</button>
+              <button class="mode-btn" data-mode="opt" role="tab" aria-selected="false" type="button">优化器</button>
+              <button class="mode-btn" data-mode="cluster" role="tab" aria-selected="false" type="button">聚类</button>
+              <button class="mode-btn" data-mode="bo" role="tab" aria-selected="false" type="button">贝叶斯</button>
             </div>
           </div>
         </div>
+        <div id="lab-scrim" class="lab-scrim" hidden></div>
       </section>
 
       <!-- Pocket Toolkit -->
