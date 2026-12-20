@@ -1,1 +1,97 @@
-{"updatedAt":"2026-12-20T03:02:21.591Z","issues":[{"date":"2026-12-20","title":"GitHub 精选 · 2026-12-20","items":[{"repo":"mksglu/context-mode","url":"https://github.com/mksglu/context-mode","stars":"42.9k","gain":"本周 +5,515","category":"AI AGENT / 效率工具","summary":"本地沙箱与 SQLite FTS5 检索插件，将长工具输出隔离在上下文窗口之外（节省约 99% 上下文体积），支持 Claude Code、Codex、Gemini CLI 等主流编码 Agent，零遥测隐私安全。"},{"repo":"magnitudedev/magnitude","url":"https://github.com/magnitudedev/magnitude","stars":"23.0k","gain":"本周 +4,755","category":"LOCAL LLM / RUST","summary":"Rust 编写的开源本地推理引擎，支持将模型权重跨 GPU、内存与 SSD 协同调度，兼容 Intel、AMD 与纯 CPU 运行环境，非常适合非 Apple Silicon 设备的本地大模型折腾。"},{"repo":"open-edge-platform/anomalib","url":"https://github.com/open-edge-platform/anomalib","stars":"6.5k","gain":"日均 +3.5","category":"工业视觉 / 缺陷检测","summary":"聚焦无监督工业视觉异常与缺陷检测的 PyTorch 开源库，内置 EfficientAd、PatchCore 等 SOTA 算法与超参调优，支持无缝导出 OpenVINO 边缘产线部署，直接契合极片与焊点缺陷检测场景。"},{"repo":"langbot-app/LangBot","url":"https://github.com/langbot-app/LangBot","stars":"26.1k","gain":"本周 +2,531","category":"AI AGENT / 聊天生态","summary":"支持企微、飞书、钉钉、QQ、Telegram 等多端对话的开源 Agent 平台，内置工作流与知识库插件体系，并已集成 DeepSeek、Dify、n8n、Ollama 及 OpenClaw，方便把私有 Agent 接入日常 IM。"},{"repo":"immich-app/immich","url":"https://github.com/immich-app/immich","stars":"122.4k","gain":"今日 +165","category":"HOMELAB / 自托管","summary":"高性能开源自托管相册与视频管理方案，支持手机端自动备份、AI 人脸与语义检索，非常适合部署在树莓派 5（8GB + NVMe）作为私有云家庭媒体中枢。"}]},{"date":"2026-12-19","title":"GitHub 精选 · 2026-12-19","items":[{"repo":"NVIDIA/physicsnemo","url":"https://github.com/NVIDIA/physicsnemo","stars":"4.0k","gain":"今日 +305","category":"PHYSICS AI / 科学计算","summary":"NVIDIA 开源的物理信息 AI（Physics-AI）建模与部署框架，将物理机理方程与深度学习结合，非常契合电芯机理+数据双驱动研发思路。"},{"repo":"google-gemini/gemini-skills","url":"https://github.com/google-gemini/gemini-skills","stars":"6.8k","gain":"今日 +464","category":"AI AGENT","summary":"Google 官方开源的 Gemini API、SDK 与 Agent 交互技能集，可直接参考其规范化 Skill 写法与工具调用最佳实践。"},{"repo":"fastrepl/anarlog","url":"https://github.com/fastrepl/anarlog","stars":"10.8k","gain":"今日 +598","category":"效率工具 / RUST","summary":"基于 Rust/GPUI 与本地 SQLite 的开源离线 AI 会议与笔记工具，不插机器人、支持自带模型 Key，本地隐私架构值得借鉴。"},{"repo":"0x4m4/hexstrike-ai","url":"https://github.com/0x4m4/hexstrike-ai","stars":"15.4k","gain":"今日 +654","category":"安全 / MCP","summary":"将 150+ 安全审计与漏洞分析工具封装为 MCP Server 的 Agent 框架，演示了高复杂度命令行工具链如何安全接入大模型。"},{"repo":"HiveForensics-AI/knolo-core","url":"https://github.com/HiveForensics-AI/knolo-core","stars":"301","gain":"今日 +12","category":"知识库 / MCP","summary":"免向量数据库、确定性本地优先的 Agent 知识镜像框架，支持通过 MCP 挂载并追溯引用来源，是 LLM Wiki 方向的有趣新思路。"}]}]}
+{
+  "updatedAt": "2026-12-20T03:02:21.591Z",
+  "issues": [
+    {
+      "date": "2026-12-20",
+      "title": "GitHub 精选 · 2026-12-20",
+      "items": [
+        {
+          "repo": "mksglu/context-mode",
+          "url": "https://github.com/mksglu/context-mode",
+          "stars": "42.9k",
+          "gain": "本周 +5,515",
+          "category": "AI AGENT / 效率工具",
+          "summary": "本地沙箱与 SQLite FTS5 检索插件，将长工具输出隔离在上下文窗口之外（节省约 99% 上下文体积），支持 Claude Code、Codex、Gemini CLI 等主流编码 Agent，零遥测隐私安全。"
+        },
+        {
+          "repo": "magnitudedev/magnitude",
+          "url": "https://github.com/magnitudedev/magnitude",
+          "stars": "23.0k",
+          "gain": "本周 +4,755",
+          "category": "LOCAL LLM / RUST",
+          "summary": "Rust 编写的开源本地推理引擎，支持将模型权重跨 GPU、内存与 SSD 协同调度，兼容 Intel、AMD 与纯 CPU 运行环境，非常适合非 Apple Silicon 设备的本地大模型折腾。"
+        },
+        {
+          "repo": "open-edge-platform/anomalib",
+          "url": "https://github.com/open-edge-platform/anomalib",
+          "stars": "6.5k",
+          "gain": "日均 +3.5",
+          "category": "工业视觉 / 缺陷检测",
+          "summary": "聚焦无监督工业视觉异常与缺陷检测的 PyTorch 开源库，内置 EfficientAd、PatchCore 等 SOTA 算法与超参调优，支持无缝导出 OpenVINO 边缘产线部署，直接契合极片与焊点缺陷检测场景。"
+        },
+        {
+          "repo": "langbot-app/LangBot",
+          "url": "https://github.com/langbot-app/LangBot",
+          "stars": "26.1k",
+          "gain": "本周 +2,531",
+          "category": "AI AGENT / 聊天生态",
+          "summary": "支持企微、飞书、钉钉、QQ、Telegram 等多端对话的开源 Agent 平台，内置工作流与知识库插件体系，并已集成 DeepSeek、Dify、n8n、Ollama 及 OpenClaw，方便把私有 Agent 接入日常 IM。"
+        },
+        {
+          "repo": "immich-app/immich",
+          "url": "https://github.com/immich-app/immich",
+          "stars": "122.4k",
+          "gain": "今日 +165",
+          "category": "HOMELAB / 自托管",
+          "summary": "高性能开源自托管相册与视频管理方案，支持手机端自动备份、AI 人脸与语义检索，非常适合部署在树莓派 5（8GB + NVMe）作为私有云家庭媒体中枢。"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "title": "GitHub 精选 · 2026-12-19",
+      "items": [
+        {
+          "repo": "NVIDIA/physicsnemo",
+          "url": "https://github.com/NVIDIA/physicsnemo",
+          "stars": "4.0k",
+          "gain": "今日 +305",
+          "category": "PHYSICS AI / 科学计算",
+          "summary": "NVIDIA 开源的物理信息 AI（Physics-AI）建模与部署框架，将物理机理方程与深度学习结合，非常契合电芯机理+数据双驱动研发思路。"
+        },
+        {
+          "repo": "google-gemini/gemini-skills",
+          "url": "https://github.com/google-gemini/gemini-skills",
+          "stars": "6.8k",
+          "gain": "今日 +464",
+          "category": "AI AGENT",
+          "summary": "Google 官方开源的 Gemini API、SDK 与 Agent 交互技能集，可直接参考其规范化 Skill 写法与工具调用最佳实践。"
+        },
+        {
+          "repo": "fastrepl/anarlog",
+          "url": "https://github.com/fastrepl/anarlog",
+          "stars": "10.8k",
+          "gain": "今日 +598",
+          "category": "效率工具 / RUST",
+          "summary": "基于 Rust/GPUI 与本地 SQLite 的开源离线 AI 会议与笔记工具，不插机器人、支持自带模型 Key，本地隐私架构值得借鉴。"
+        },
+        {
+          "repo": "0x4m4/hexstrike-ai",
+          "url": "https://github.com/0x4m4/hexstrike-ai",
+          "stars": "15.4k",
+          "gain": "今日 +654",
+          "category": "安全 / MCP",
+          "summary": "将 150+ 安全审计与漏洞分析工具封装为 MCP Server 的 Agent 框架，演示了高复杂度命令行工具链如何安全接入大模型。"
+        },
+        {
+          "repo": "HiveForensics-AI/knolo-core",
+          "url": "https://github.com/HiveForensics-AI/knolo-core",
+          "stars": "301",
+          "gain": "今日 +12",
+          "category": "知识库 / MCP",
+          "summary": "免向量数据库、确定性本地优先的 Agent 知识镜像框架，支持通过 MCP 挂载并追溯引用来源，是 LLM Wiki 方向的有趣新思路。"
+        }
+      ]
+    }
+  ]
+}

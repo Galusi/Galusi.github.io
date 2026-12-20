@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PAD — ALUSI LAB</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .pad-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 24px 72px;
+    }
+    .pad-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-pill);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-nav);
+      margin-bottom: 32px;
+    }
+    .pad-nav-left,
+    .pad-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pad-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+    .pad-brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    .pad-nav-meta {
+      font-size: 11.5px;
+      color: var(--ink-subtle);
+      padding-left: 8px;
+      border-left: 1px solid var(--border-strong);
+    }
+    .pad-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.16s var(--ease-out), background 0.16s var(--ease-out), color 0.16s var(--ease-out);
+    }
+    .pad-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--surface-hover);
+    }
+    .pad-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-ctrl);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s var(--ease-out);
+    }
+    .pad-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--surface-hover);
+    }
+    .pad-btn.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .pad-btn.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: var(--accent-ink);
+    }
+    .pad-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    /* Gate Card */
+    .gate-card {
+      max-width: 470px;
+      margin: 56px auto;
+      padding: 32px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-tile);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+    .gate-kicker {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .gate-title {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .gate-desc {
+      margin: 0 0 22px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+    .gate-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .pad-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-ctrl);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .pad-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 14px;
+      cursor: pointer;
+    }
+    .gate-help {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+    }
+    .gate-help summary {
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .gate-help a {
+      color: var(--accent);
+    }
+
+    /* Workspace Header & Toolbar */
+    .pad-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .pad-head h1 {
+      margin: 4px 0 0;
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .pad-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+    .pad-toolbar-left,
+    .pad-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pad-filter {
+      width: 210px;
+      padding: 7px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-ctrl);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .pad-filter:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    /* Draft Cards Grid */
+    .draft-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .draft-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
+    }
+    .draft-card.pinned {
+      border-color: var(--accent);
+    }
+    .draft-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .draft-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+    .dirty-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .draft-card.dirty .dirty-dot {
+      opacity: 1;
+    }
+    .draft-title-input {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      font-weight: 600;
+      padding: 4px 7px;
+      outline: none;
+    }
+    .draft-title-input:hover,
+    .draft-title-input:focus {
+      border-color: var(--border-strong);
+      background: var(--bg);
+    }
+    .draft-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .mini-btn {
+      padding: 4px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-pill);
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mini-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .mini-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .mini-btn.danger:hover {
+      border-color: var(--err-text);
+      color: var(--err-text);
+      background: var(--err-bg);
+    }
+    .draft-editor {
+      width: 100%;
+      min-height: 225px;
+      padding: 14px 16px;
+      border: none;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13.5px;
+      line-height: 1.65;
+      resize: vertical;
+      outline: none;
+      flex: 1;
+    }
+    .draft-editor:focus {
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+    .draft-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .draft-card-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .draft-card-btns .pad-btn {
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+    .draft-meta {
+      font-size: 11px;
+      color: var(--ink-subtle);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .status-badge.ok {
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      border-color: transparent;
+    }
+    .status-badge.err {
+      color: var(--err-text);
+      background: var(--err-bg);
+      border-color: transparent;
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--r-card);
+      color: var(--ink-muted);
+      font-size: 13px;
+      background: var(--surface);
+    }
+    .mono {
+      font-family: var(--font-mono);
+    }
+    @media (max-width: 860px) {
+      .pad-shell {
+        padding: 14px 14px 56px;
+      }
+      .pad-nav-meta {
+        display: none;
+      }
+      .draft-grid {
+        grid-template-columns: 1fr;
+      }
+      .pad-filter {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="pad-shell">
+    <header class="pad-nav">
+      <div class="pad-nav-left">
+        <a href="/" class="pad-brand">
+          <span class="pad-brand-dot" aria-hidden="true"></span>
+          <span>ALUSI LAB</span>
+        </a>
+        <span class="pad-nav-meta mono">LAB NOTES · DRAFT WORKSPACE</span>
+      </div>
+
+      <div class="pad-nav-right">
+        <a href="/" class="pad-pill mono">← 返回主页</a>
+        <a href="/read/" class="pad-pill mono">精读馆</a>
+        <button id="lock-btn" class="pad-pill mono" type="button" hidden>锁定</button>
+        <button id="theme-toggle" class="pad-pill mono" type="button">
+          <span id="theme-label">INK</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Access Gate -->
+      <section id="gate-view" class="gate-card">
+        <div class="gate-kicker mono">PRIVATE GIST SYNC</div>
+        <h1 class="gate-title">实验草稿本</h1>
+        <p class="gate-desc">输入仅限 <code>gist</code> 权限的访问密钥，即可在任意终端同步你的私密草稿区块（页面本身不存储任何数据）。</p>
+        <div class="gate-row">
+          <input id="key-input" class="pad-input mono" type="password" placeholder="粘贴 GitHub Gist Token…" autocomplete="current-password" />
+          <button id="unlock-btn" class="pad-btn primary" type="button">打开</button>
+        </div>
+        <label class="checkbox-row mono">
+          <input id="remember-key" type="checkbox" checked />
+          <span>在此设备保持登录（公共/共享终端请取消）</span>
+        </label>
+        <div id="gate-err" class="status-badge err mono" style="margin-top:12px;" hidden></div>
+
+        <details class="gate-help">
+          <summary>首次使用：1 分钟生成专用 Gist 密钥</summary>
+          <p style="margin:8px 0 0;">
+            1. 打开 <a href="https://github.com/settings/tokens/new?scopes=gist&description=ALUSI-Draft-Pad" target="_blank" rel="noopener noreferrer">GitHub Token 创建页</a>（仅勾选 <code>gist</code> 一项，不勾选仓库权限）；<br />
+            2. 选择有效期（如 90 天）并点击 Generate token，复制生成的密钥粘贴到上方即可自动匹配你的私密草稿。
+          </p>
+        </details>
+      </section>
+
+      <!-- Multi-Box Draft Workspace -->
+      <section id="draft-view" hidden>
+        <div class="pad-head">
+          <div>
+            <div class="gate-kicker mono">ALUSI LAB · SCRATCHPAD</div>
+            <h1>草稿工作台</h1>
+          </div>
+          <span id="global-status" class="status-badge mono">READY</span>
+        </div>
+
+        <div class="pad-toolbar">
+          <div class="pad-toolbar-left">
+            <button id="add-box-btn" class="pad-btn primary" type="button">+ 新增文本框</button>
+            <button id="save-all-btn" class="pad-btn" type="button">全部保存</button>
+            <button id="refresh-btn" class="pad-btn" type="button">刷新</button>
+          </div>
+          <div class="pad-toolbar-right">
+            <input id="filter-input" class="pad-filter mono" type="text" placeholder="筛选标题或内容…" />
+            <span id="box-count" class="draft-meta mono">0 区块</span>
+          </div>
+        </div>
+
+        <div id="draft-grid" class="draft-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      // Theme sync with ALUSI LAB homepage
+      const themeBtn = document.getElementById("theme-toggle");
+      const themeLabel = document.getElementById("theme-label");
+      function setTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        localStorage.setItem("alusi-theme", t);
+        themeLabel.textContent = t === "ink" ? "PAPER" : "INK";
+      }
+      setTheme(localStorage.getItem("alusi-theme") || "paper");
+      themeBtn.addEventListener("click", () => {
+        setTheme(document.documentElement.getAttribute("data-theme") === "ink" ? "paper" : "ink");
+      });
+
+      const STORAGE_TOKEN = "alusi-pad-token";
+      const STORAGE_GIST_ID = "alusi-pad-gist-id";
+      const GIST_FILENAME = "alusi-draft-boxes.json";
+      const GIST_DESCRIPTION = "ALUSI LAB — Workspace Draft Notes";
+      const API_BASE = "https://api.github.com";
+
+      let token = localStorage.getItem(STORAGE_TOKEN) || sessionStorage.getItem(STORAGE_TOKEN) || "";
+      let gistId = localStorage.getItem(STORAGE_GIST_ID) || sessionStorage.getItem(STORAGE_GIST_ID) || "";
+      let boxes = [];
+      let dirtyIds = new Set();
+      let filterText = "";
+      let busy = false;
+
+      const gateView = document.getElementById("gate-view");
+      const draftView = document.getElementById("draft-view");
+      const lockBtn = document.getElementById("lock-btn");
+      const keyInput = document.getElementById("key-input");
+      const rememberBox = document.getElementById("remember-key");
+      const gateErr = document.getElementById("gate-err");
+      const gridEl = document.getElementById("draft-grid");
+      const statusEl = document.getElementById("global-status");
+      const countEl = document.getElementById("box-count");
+      const filterInput = document.getElementById("filter-input");
+      const unlockBtn = document.getElementById("unlock-btn");
+
+      function setStatus(msg, cls = "") {
+        statusEl.textContent = msg;
+        statusEl.className = "status-badge mono" + (cls ? " " + cls : "");
+      }
+
+      function showGateErr(msg) {
+        if (!msg) {
+          gateErr.hidden = true;
+          gateErr.textContent = "";
+          return;
+        }
+        gateErr.hidden = false;
+        gateErr.textContent = msg;
+      }
+
+      function makeId() {
+        return "d_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      }
+
+      function fmtTime(iso) {
+        if (!iso) return "未保存";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "未保存";
+        return new Intl.DateTimeFormat("zh-CN", {
+          timeZone: "Asia/Shanghai",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(d);
+      }
+
+      function sortBoxes(list) {
+        return [...list].sort((a, b) => {
+          if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+          const ta = a.updatedAt ? Date.parse(a.updatedAt) : 0;
+          const tb = b.updatedAt ? Date.parse(b.updatedAt) : 0;
+          return tb - ta;
+        });
+      }
+
+      function persistAuth() {
+        const store = rememberBox.checked ? localStorage : sessionStorage;
+        const other = rememberBox.checked ? sessionStorage : localStorage;
+        other.removeItem(STORAGE_TOKEN);
+        other.removeItem(STORAGE_GIST_ID);
+        store.setItem(STORAGE_TOKEN, token);
+        if (gistId) store.setItem(STORAGE_GIST_ID, gistId);
+      }
+
+      async function ghFetch(path, method = "GET", body = null) {
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        };
+        const opts = { method, headers, cache: "no-store" };
+        if (body !== null) {
+          headers["Content-Type"] = "application/json";
+          opts.body = JSON.stringify(body);
+        }
+        const resp = await fetch(API_BASE + path, opts);
+        let data = null;
+        try {
+          data = await resp.json();
+        } catch {
+          data = null;
+        }
+        return { status: resp.status, ok: resp.ok, data };
+      }
+
+      async function resolveGistId() {
+        if (gistId) {
+          const check = await ghFetch(`/gists/${encodeURIComponent(gistId)}`);
+          if (check.status === 401 || check.status === 403) return { authErr: check.status, data: check.data };
+          if (check.ok && check.data && check.data.files && check.data.files[GIST_FILENAME]) {
+            return { gist: check.data };
+          }
+          gistId = "";
+        }
+
+        const list = await ghFetch("/gists?per_page=100");
+        if (list.status === 401 || list.status === 403) return { authErr: list.status, data: list.data };
+        if (!list.ok || !Array.isArray(list.data)) {
+          return { err: (list.data && list.data.message) || `HTTP ${list.status}` };
+        }
+
+        const found = list.data.find((g) => g && g.files && Object.prototype.hasOwnProperty.call(g.files, GIST_FILENAME));
+        if (found) {
+          gistId = found.id;
+          const detail = await ghFetch(`/gists/${encodeURIComponent(gistId)}`);
+          if (!detail.ok) return { err: (detail.data && detail.data.message) || `HTTP ${detail.status}` };
+          return { gist: detail.data };
+        }
+
+        // First-time auto-init Secret Gist
+        const now = new Date().toISOString();
+        const initialPayload = {
+          updatedAt: now,
+          boxes: [
+            {
+              id: "d_welcome_01",
+              title: "草稿 01",
+              content: "",
+              pinned: true,
+              updatedAt: now,
+            },
+          ],
+        };
+        const created = await ghFetch("/gists", "POST", {
+          description: GIST_DESCRIPTION,
+          public: false,
+          files: {
+            [GIST_FILENAME]: {
+              content: JSON.stringify(initialPayload, null, 2) + "\n",
+            },
+          },
+        });
+        if (created.status === 401 || created.status === 403) return { authErr: created.status, data: created.data };
+        if (!created.ok || !created.data) {
+          return { err: (created.data && created.data.message) || `创建私密 Gist 失败 (${created.status})` };
+        }
+        gistId = created.data.id;
+        return { gist: created.data };
+      }
+
+      async function parseBoxesFromGist(gist) {
+        const fileObj = gist && gist.files && gist.files[GIST_FILENAME];
+        if (!fileObj) return [];
+        let raw = fileObj.content || "";
+        if (fileObj.truncated && fileObj.raw_url) {
+          const rawResp = await fetch(fileObj.raw_url, { cache: "no-store" });
+          if (rawResp.ok) raw = await rawResp.text();
+        }
+        if (!raw.trim()) return [];
+        const parsed = JSON.parse(raw);
+        return sortBoxes(Array.isArray(parsed.boxes) ? parsed.boxes : []);
+      }
+
+      async function writeBoxesToGist(nextBoxes) {
+        const sorted = sortBoxes(nextBoxes);
+        const payload = {
+          updatedAt: new Date().toISOString(),
+          boxes: sorted,
+        };
+        const res = await ghFetch(`/gists/${encodeURIComponent(gistId)}`, "PATCH", {
+          files: {
+            [GIST_FILENAME]: {
+              content: JSON.stringify(payload, null, 2) + "\n",
+            },
+          },
+        });
+        if (res.status === 401 || res.status === 403) {
+          lockOut("访问密钥失效或权限不足，请重新输入");
+          return null;
+        }
+        if (!res.ok) {
+          setStatus("保存失败: " + ((res.data && res.data.message) || res.status), "err");
+          return null;
+        }
+        return sorted;
+      }
+
+      function showApp() {
+        gateView.hidden = true;
+        draftView.hidden = false;
+        lockBtn.hidden = false;
+      }
+
+      function lockOut(msg = "") {
+        token = "";
+        gistId = "";
+        boxes = [];
+        dirtyIds.clear();
+        localStorage.removeItem(STORAGE_TOKEN);
+        localStorage.removeItem(STORAGE_GIST_ID);
+        sessionStorage.removeItem(STORAGE_TOKEN);
+        sessionStorage.removeItem(STORAGE_GIST_ID);
+        draftView.hidden = true;
+        lockBtn.hidden = true;
+        gateView.hidden = false;
+        keyInput.value = "";
+        showGateErr(msg);
+      }
+
+      function renderGrid() {
+        const q = filterText.trim().toLowerCase();
+        const visible = q
+          ? boxes.filter((b) => (b.title || "").toLowerCase().includes(q) || (b.content || "").toLowerCase().includes(q))
+          : boxes;
+
+        countEl.textContent = `${boxes.length} 区块`;
+        gridEl.innerHTML = "";
+
+        if (!visible.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state mono";
+          empty.textContent = q ? "没有匹配的草稿区块" : "暂无文本框，点击上方「+ 新增文本框」创建";
+          gridEl.appendChild(empty);
+          return;
+        }
+
+        for (const box of visible) {
+          const card = document.createElement("article");
+          card.className = "draft-card" + (box.pinned ? " pinned" : "") + (dirtyIds.has(box.id) ? " dirty" : "");
+          card.dataset.id = box.id;
+
+          const head = document.createElement("div");
+          head.className = "draft-card-head";
+
+          const titleWrap = document.createElement("div");
+          titleWrap.className = "draft-title-wrap";
+
+          const dot = document.createElement("span");
+          dot.className = "dirty-dot";
+          dot.title = "有未保存修改";
+
+          const titleInput = document.createElement("input");
+          titleInput.type = "text";
+          titleInput.className = "draft-title-input";
+          titleInput.value = box.title || "";
+          titleInput.maxLength = 60;
+          titleInput.placeholder = "未命名草稿";
+          titleInput.addEventListener("input", () => {
+            box.title = titleInput.value;
+            dirtyIds.add(box.id);
+            card.classList.add("dirty");
+          });
+
+          titleWrap.append(dot, titleInput);
+
+          const headActions = document.createElement("div");
+          headActions.className = "draft-head-actions mono";
+
+          const pinBtn = document.createElement("button");
+          pinBtn.type = "button";
+          pinBtn.className = "mini-btn" + (box.pinned ? " active" : "");
+          pinBtn.textContent = box.pinned ? "已置顶" : "置顶";
+          pinBtn.addEventListener("click", async () => {
+            box.pinned = !box.pinned;
+            await saveSingleBox(box);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "mini-btn danger";
+          delBtn.textContent = "删除";
+          delBtn.addEventListener("click", async () => {
+            if (box.content && !confirm(`确定删除「${box.title || "此草稿"}」吗？`)) return;
+            await deleteBox(box.id);
+          });
+
+          headActions.append(pinBtn, delBtn);
+          head.append(titleWrap, headActions);
+
+          const textarea = document.createElement("textarea");
+          textarea.className = "draft-editor mono";
+          textarea.spellcheck = false;
+          textarea.value = box.content || "";
+          textarea.placeholder = "输入笔记、链接、代码片段或临时文本…（⌘S / Ctrl+S 保存）";
+          textarea.addEventListener("input", () => {
+            box.content = textarea.value;
+            dirtyIds.add(box.id);
+            card.classList.add("dirty");
+            meta.textContent = `${box.content.length} 字 · 待保存`;
+          });
+
+          const foot = document.createElement("div");
+          foot.className = "draft-card-foot";
+
+          const btns = document.createElement("div");
+          btns.className = "draft-card-btns";
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "pad-btn primary";
+          saveBtn.textContent = "保存";
+          saveBtn.addEventListener("click", () => saveSingleBox(box));
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "pad-btn";
+          copyBtn.textContent = "复制";
+          copyBtn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(box.content || "");
+              setStatus(`已复制「${box.title || "草稿"}」`, "ok");
+            } catch {
+              textarea.select();
+              document.execCommand("copy");
+              setStatus(`已复制「${box.title || "草稿"}」`, "ok");
+            }
+          });
+
+          const clearBtn = document.createElement("button");
+          clearBtn.type = "button";
+          clearBtn.className = "pad-btn";
+          clearBtn.textContent = "清空";
+          clearBtn.addEventListener("click", async () => {
+            if (!box.content) return;
+            box.content = "";
+            textarea.value = "";
+            await saveSingleBox(box);
+          });
+
+          btns.append(saveBtn, copyBtn, clearBtn);
+
+          const meta = document.createElement("span");
+          meta.className = "draft-meta mono";
+          meta.textContent = `${(box.content || "").length} 字 · ${dirtyIds.has(box.id) ? "待保存" : fmtTime(box.updatedAt)}`;
+
+          foot.append(btns, meta);
+          card.append(head, textarea, foot);
+          gridEl.appendChild(card);
+        }
+      }
+
+      async function loadAll() {
+        setStatus("SYNCING…");
+        const resolved = await resolveGistId();
+        if (resolved.authErr) {
+          const msg = resolved.authErr === 403
+            ? "密钥缺少 gist 权限，请确认已勾选 Gist 读写权限"
+            : "访问密钥无效或已过期，请重新输入";
+          lockOut(msg);
+          return false;
+        }
+        if (resolved.err || !resolved.gist) {
+          setStatus("加载失败: " + (resolved.err || "未知错误"), "err");
+          showGateErr("连接 GitHub API 失败: " + (resolved.err || "请检查网络"));
+          return false;
+        }
+        try {
+          boxes = await parseBoxesFromGist(resolved.gist);
+        } catch (e) {
+          setStatus("草稿 JSON 解析失败", "err");
+          return false;
+        }
+        dirtyIds.clear();
+        renderGrid();
+        setStatus("已同步私密 Gist", "ok");
+        return true;
+      }
+
+      // Conflict-safe single-box save (re-reads remote list and merges only this box)
+      async function saveSingleBox(box) {
+        if (busy) return;
+        busy = true;
+        setStatus(`正在保存「${box.title || "草稿"}」…`);
+        try {
+          const remote = await resolveGistId();
+          let base = boxes;
+          if (remote.gist) {
+            try {
+              base = await parseBoxesFromGist(remote.gist);
+            } catch {
+              base = boxes;
+            }
+          }
+          // Preserve any other local dirty boxes so they aren't lost on refresh
+          const localDirtyMap = new Map(boxes.filter((b) => dirtyIds.has(b.id) && b.id !== box.id).map((b) => [b.id, b]));
+          const updatedBox = {
+            ...box,
+            title: (box.title || "").slice(0, 60) || "未命名草稿",
+            updatedAt: new Date().toISOString(),
+          };
+          const merged = base.filter((b) => b.id !== updatedBox.id);
+          merged.unshift(updatedBox);
+
+          const saved = await writeBoxesToGist(merged);
+          if (saved) {
+            boxes = saved.map((b) => localDirtyMap.get(b.id) || b);
+            for (const [id, dbox] of localDirtyMap.entries()) {
+              if (!boxes.some((b) => b.id === id)) boxes.push(dbox);
+            }
+            dirtyIds.delete(updatedBox.id);
+            renderGrid();
+            setStatus(`已保存「${updatedBox.title}」`, "ok");
+          }
+        } finally {
+          busy = false;
+        }
+      }
+
+      async function saveAllBoxes() {
+        if (busy) return;
+        busy = true;
+        setStatus("正在保存全部区块…");
+        try {
+          const now = new Date().toISOString();
+          const next = boxes.map((b) => ({
+            ...b,
+            title: (b.title || "").slice(0, 60) || "未命名草稿",
+            updatedAt: dirtyIds.has(b.id) || !b.updatedAt ? now : b.updatedAt,
+          }));
+          const saved = await writeBoxesToGist(next);
+          if (saved) {
+            boxes = saved;
+            dirtyIds.clear();
+            renderGrid();
+            setStatus(`全部 ${boxes.length} 个区块已保存`, "ok");
+          }
+        } finally {
+          busy = false;
+        }
+      }
+
+      async function deleteBox(id) {
+        if (busy) return;
+        busy = true;
+        setStatus("删除中…");
+        try {
+          const remote = await resolveGistId();
+          let base = boxes;
+          if (remote.gist) {
+            try {
+              base = await parseBoxesFromGist(remote.gist);
+            } catch {
+              base = boxes;
+            }
+          }
+          const next = base.filter((b) => b.id !== id);
+          const saved = await writeBoxesToGist(next);
+          if (saved) {
+            boxes = saved;
+            dirtyIds.delete(id);
+            renderGrid();
+            setStatus("已删除区块", "ok");
+          }
+        } finally {
+          busy = false;
+        }
+      }
+
+      function addNewBox() {
+        const nextNum = String(boxes.length + 1).padStart(2, "0");
+        const newBox = {
+          id: makeId(),
+          title: `草稿 ${nextNum}`,
+          content: "",
+          pinned: false,
+          updatedAt: null,
+        };
+        boxes.unshift(newBox);
+        dirtyIds.add(newBox.id);
+        filterInput.value = "";
+        filterText = "";
+        renderGrid();
+        const editor = gridEl.querySelector(`[data-id="${newBox.id}"] textarea`);
+        if (editor) {
+          editor.scrollIntoView({ behavior: "smooth", block: "center" });
+          editor.focus();
+        }
+        setStatus(`已新增「${newBox.title}」（输入后点保存或按 ⌘S）`);
+      }
+
+      async function tryUnlock() {
+        const val = keyInput.value.trim();
+        if (!val) return;
+        token = val;
+        gistId = "";
+        unlockBtn.disabled = true;
+        showGateErr("正在验证并定位私密 Gist…");
+        try {
+          const ok = await loadAll();
+          if (ok) {
+            persistAuth();
+            showGateErr("");
+            showApp();
+          }
+        } finally {
+          unlockBtn.disabled = false;
+        }
+      }
+
+      unlockBtn.addEventListener("click", tryUnlock);
+      keyInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") tryUnlock();
+      });
+      lockBtn.addEventListener("click", () => lockOut("已锁定当前终端并清除本地密钥"));
+      document.getElementById("add-box-btn").addEventListener("click", addNewBox);
+      document.getElementById("save-all-btn").addEventListener("click", saveAllBoxes);
+      document.getElementById("refresh-btn").addEventListener("click", loadAll);
+      filterInput.addEventListener("input", () => {
+        filterText = filterInput.value;
+        renderGrid();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && !draftView.hidden) {
+          e.preventDefault();
+          saveAllBoxes();
+        }
+      });
+
+      if (token) {
+        loadAll().then((ok) => {
+          if (ok) {
+            if (gistId) {
+              if (localStorage.getItem(STORAGE_TOKEN)) localStorage.setItem(STORAGE_GIST_ID, gistId);
+              else sessionStorage.setItem(STORAGE_GIST_ID, gistId);
+            }
+            showApp();
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
