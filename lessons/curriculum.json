@@ -3,7 +3,8 @@
   "categories": [
     { "id": "all", "label": "全部课程" },
     { "id": "lang", "label": "编程与工具" },
-    { "id": "ai", "label": "机器学习与 AI" }
+    { "id": "ai", "label": "机器学习与 AI" },
+    { "id": "domain", "label": "物理与领域工程" }
   ],
   "tracks": [
     {
@@ -11,9 +12,9 @@
       "category": "lang",
       "badge": "COURSE 01 · PYTHON",
       "title": "Python 工程速通课",
-      "tagline": "为什么写 AI 和自动化几乎都用 Python？从把数据装进内存，一路练到看懂开源库源码与 NumPy 向量化。",
+      "tagline": "从把数据装进内存，一路练到数据结构、面向对象、生成器与 NumPy 向量化——所有 AI 与数据工程的通用语言底座。",
       "level": "零基础 → 工程可用",
-      "prereq": "无前置要求（AI 课程的通用语言底座）",
+      "prereq": "无前置要求",
       "stages": [
         {
           "name": "阶段一 · 数据怎么装、怎么查、怎么清洗",
@@ -43,11 +44,11 @@
     {
       "id": "ml",
       "category": "ai",
-      "badge": "COURSE 02 · ML TO AGENT",
-      "title": "机器学习 → 大模型全链路机理课",
-      "tagline": "按「遇到困境 → 发明机制」的因果顺序从头串讲：每节都先回答“为什么需要它”，再用互动实验与 20 行真 Python 跑通底层机理。",
-      "level": "机理直觉 → 工程选型",
-      "prereq": "建议搭配 Python 课（零代码基础也可直接先玩画布看机理）",
+      "badge": "COURSE 02 · ML & DL",
+      "title": "机器学习与深度学习机理课",
+      "tagline": "按「遇到现实困境 → 发明机制」的因果顺序从头串讲：从数据拟合、优化器、树模型、聚类、贝叶斯优化，一路走到 Transformer 接力棒。",
+      "level": "机理直觉 → 模型选型",
+      "prereq": "建议搭配 Course 01 Python（零基础也可直接玩画布）",
       "stages": [
         {
           "name": "阶段一 · 机器到底是怎么「学」的？",
@@ -60,9 +61,9 @@
         {
           "name": "阶段二 · 当现实不再是一条直线（非线性、无标签、高维坑）",
           "lessons": [
-            { "id": "ml-05", "num": "04", "title": "当现实世界不是一条直线：树模型（GBDT / XGBoost）与 SHAP 归因", "duration": "10 MIN", "status": "ready", "summary": "线性切不动非线性多因子耦合怎么办？逐棵拟合残差 + 博弈论特征归因。" },
+            { "id": "ml-05", "num": "04", "title": "当现实世界不是一条直线：树模型（GBDT / XGBoost）与 SHAP 归因", "duration": "11 MIN", "status": "ready", "summary": "线性切不动非线性多因子耦合怎么办？逐棵拟合残差 + 博弈论特征归因。" },
             { "id": "ml-04", "num": "05", "title": "根本没有标准答案怎么办：无监督聚类（K-Means / DBSCAN）", "duration": "10 MIN", "status": "ready", "summary": "无标签样本如何自动分群？看懂 K-Means 线性边界硬伤、DBSCAN 密度扩张与标准化铁律。" },
-            { "id": "ml-06", "num": "06", "title": "维度太高看不清、指标选错全白干：降维（PCA）与评估体系", "duration": "9 MIN", "status": "ready", "summary": "正交投影压缩高维特征 + 99:1 缺陷检测里漏检（Recall）与误报（Precision）的博弈。" }
+            { "id": "ml-06", "num": "06", "title": "维度太高看不清、指标选错全白干：降维（PCA）与评估体系", "duration": "10 MIN", "status": "ready", "summary": "正交投影压缩高维特征 + 99:1 缺陷检测里漏检（Recall）与误报（Precision）的博弈。" }
           ]
         },
         {
@@ -72,13 +73,71 @@
           ]
         },
         {
-          "name": "阶段四 · 人工提不出特征 → 深度学习、大模型与 Agent",
+          "name": "阶段四 · 人工提不出特征 → 深度学习与 Transformer 桥梁",
           "lessons": [
             { "id": "ml-08", "num": "08", "title": "人工提不出特征怎么办：神经网络、反向传播与残差连接", "duration": "10 MIN", "status": "ready", "summary": "多层非线性如何自动逐层学特征？反向传播分锅机理与 ResNet 跳线救场。" },
             { "id": "ml-09", "num": "09", "title": "图像像素太多全连接炸显存：卷积网络（CNN）与视觉检测范式", "duration": "10 MIN", "status": "ready", "summary": "局部感受野与权值共享如何看懂图片，对比分类、YOLO 检测与缺陷分割。" },
-            { "id": "ml-10", "num": "10", "title": "长句子一长就忘前文：Transformer 与自注意力机制", "duration": "22 MIN", "status": "reading", "href": "/read/?id=attention-is-all-you-need", "summary": "直连精读馆 NO.01：原论文双语精读 + 2026 演进对照 + 离线点词学词。" },
-            { "id": "ml-11", "num": "11", "title": "从「预测下一个词」到「会对话能推理」：大模型训练与推理全链路", "duration": "10 MIN", "status": "ready", "summary": "Pre-train → SFT → RLHF/GRPO 三阶段演进，以及 Temperature 采样与 KV Cache 加速机理。" },
-            { "id": "ml-12", "num": "12", "title": "让大模型长出手脚与长期记忆：AI Agent 与记忆架构", "duration": "18 MIN", "status": "reading", "href": "/read/?id=anthropic-agent-memory", "summary": "直连精读馆 NO.02：Anthropic 四层记忆体系、Salience 筛选与 Dreaming 整理。" }
+            { "id": "ml-10", "num": "10", "title": "长句子一长就忘前文：Transformer 与自注意力机制（通往大模型之桥）", "duration": "22 MIN", "status": "reading", "href": "/read/?id=attention-is-all-you-need", "summary": "直连精读馆 NO.01：原论文双语精读 + 2026 演进对照；学完顺畅衔接 Course 03 大模型与 Agent。" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "llm",
+      "category": "ai",
+      "badge": "COURSE 03 · LLM & AGENT",
+      "title": "大模型演进与 AI Agent 工程课",
+      "tagline": "接棒 Transformer：按 2017→2026 演进时间线与真实工程痛点，讲透 LLM 训练推理、RAG vs Karpathy LLM Wiki、MCP/Skills、Harness、记忆与 Eval。",
+      "level": "前沿演进 → Agent 实战",
+      "prereq": "建议先看 Course 02 第 10 课 Transformer 桥梁",
+      "stages": [
+        {
+          "name": "阶段一 · 大模型是怎么从 Transformer 走到今天的？",
+          "lessons": [
+            { "id": "llm-01", "num": "01", "title": "大模型 2017 → 2026 演进全景：从规模涌现到推理与 Agentic 时代", "duration": "9 MIN", "status": "ready", "summary": "一次串清四次代际拐点：GPT 涌现、ChatGPT 对齐、o1/R1 推理时计算与 Agentic 工程。" },
+            { "id": "llm-02", "num": "02", "title": "从「预测下一个词」到「会对话能推理」：训练三阶段与推理旋钮", "duration": "10 MIN", "status": "ready", "summary": "Pre-train → SFT → RLHF/GRPO 全链路，以及 Temperature / Top-P 与 KV Cache 加速机理。" }
+          ]
+        },
+        {
+          "name": "阶段二 · 知识外挂与工具调用",
+          "lessons": [
+            { "id": "llm-03", "num": "03", "title": "外部知识怎么喂给模型：RAG 向量检索 vs Karpathy LLM Wiki", "duration": "10 MIN", "status": "ready", "summary": "传统切片 RAG 为何频频断章取义？拆解 Karpathy LLM Wiki 编译式知识层与选型边界。" },
+            { "id": "llm-04", "num": "04", "title": "让模型长出手脚：Function Calling、Tool Use、MCP 与 Skills", "duration": "9 MIN", "status": "ready", "summary": "结构化函数调用原理、统一协议 MCP 如何解决 N×M 生态碎片，以及按需加载的 Skills。" }
+          ]
+        },
+        {
+          "name": "阶段三 · 可靠 Agent 开发、记忆与评测",
+          "lessons": [
+            { "id": "llm-05", "num": "05", "title": "Agent 怎么开发：从 ReAct 循环到 Harness Engineering", "duration": "10 MIN", "status": "ready", "summary": "为什么好 Agent 80% 功夫在 Harness（环境反馈、客观验证器、熔断与沙盒）而非玄学提示词。" },
+            { "id": "llm-06", "num": "06", "title": "Agent 长期记忆与 Dreaming 离线整理架构", "duration": "18 MIN", "status": "reading", "href": "/read/?id=anthropic-agent-memory", "summary": "直连精读馆 NO.02：Anthropic 四层记忆体系、Salience 筛选与 Dreaming 精读。" },
+            { "id": "llm-07", "num": "07", "title": "多 Agent 协作边界与 Eval 评测体系：如何防止越改越差", "duration": "10 MIN", "status": "ready", "summary": "单 Agent vs 多 Agent 拆分铁律，以及如何用自动化回归 Eval 量化评估每一次改动。" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "battery",
+      "category": "domain",
+      "badge": "COURSE 04 · ELECTROCHEMISTRY",
+      "title": "锂离子电池与电化学工程入门",
+      "tagline": "专为非电化学工科/AI 背景设计的公开教材级机理课：从摇椅式脱嵌、体系权衡、设计参数物理耦合，一路讲到通用制造工序与老化跳水机理。",
+      "level": "工科跨界 → 物理直觉",
+      "prereq": "无电化学前置，100% 公开教材与通用工程机理",
+      "stages": [
+        {
+          "name": "阶段一 · 底层电化学与材料体系",
+          "lessons": [
+            { "id": "bat-01", "num": "01", "title": "电池为什么能存电与放电：摇椅式锂离子脱嵌机理", "duration": "8 MIN", "status": "ready", "summary": "正负极/电解液/隔膜四大件分工、开路电压来源与法拉第定律理论比容量计算。" },
+            { "id": "bat-02", "num": "02", "title": "为什么没有「完美电池」：LFP 磷酸铁锂 vs NCM 三元体系权衡", "duration": "9 MIN", "status": "ready", "summary": "从橄榄石 vs 层状晶体结构看能量密度、热稳定、电压平台与低温性能的五边形取舍。" },
+            { "id": "bat-03", "num": "03", "title": "读懂电芯体检报告：容量、能量密度、C-rate、DCIR 与库仑效率", "duration": "9 MIN", "status": "ready", "summary": "欧姆极化压降如何吃掉快充可用能量，以及库仑效率 0.05% 差距在千次循环下的复利效应。" }
+          ]
+        },
+        {
+          "name": "阶段二 · 设计耦合、通用制造与老化失效",
+          "lessons": [
+            { "id": "bat-04", "num": "04", "title": "为什么改一个参数会牵动全身：电芯设计的物理耦合与 Trade-off", "duration": "11 MIN", "status": "ready", "summary": "内嵌交互物理滑块：直观体会面密度、压实密度、孔隙率、N/P 比与倍率/析锂风险的刚性耦合。" },
+            { "id": "bat-05", "num": "05", "title": "一块电芯是怎么造出来的：通用制造流程与极片缺陷物理后果", "duration": "10 MIN", "status": "ready", "summary": "公开通用前中后段工序全览，以及划痕、漏箔、毛刺、掉料如何导致局部电流集中与微短路。" },
+            { "id": "bat-06", "num": "06", "title": "电池为什么会老死与「跳水」：SEI 生长、析锂与 SOH 衰减膝点", "duration": "10 MIN", "status": "ready", "summary": "拆解 LLI/LAM 衰减机理、√N 温和衰退与析锂正反馈引发容量断崖式跳水（Knee Point）的物理根源。" }
           ]
         }
       ]

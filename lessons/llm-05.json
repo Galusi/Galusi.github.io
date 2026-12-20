@@ -1,0 +1,116 @@
+{
+  "id": "llm-05",
+  "track": "llm",
+  "num": "05",
+  "why": "有了工具之后，真实复杂任务几乎从不会靠一次调用就搞定——查报错要读源码，改代码要跑单测，单测挂了还要重新定位。怎么编排「思考 → 调工具 → 看反馈 → 纠错」的自主闭环，又为什么说 2026 年做靠谱 Agent 80% 的功夫其实在模型之外的 Harness Engineering？",
+  "title": "Agent 怎么开发：从 ReAct 循环到 Harness Engineering",
+  "subtitle": "从 30 行玩具 Demo 迈向生产级智能体：拆解 ReAct 思考-行动-观察最小内核与 Plan-and-Execute 分层编排，彻底讲透决定线上稳定性的 Harness Engineering 四大支柱——客观验证器、步数熔断、权限沙盒与上下文压缩。",
+  "duration": "13 MIN",
+  "objectives": [
+    "吃透 Agent 最核心的最小循环：While 驱动的 ReAct（Thought → Action → Observation）闭环，以及何时升级为 Plan-and-Execute",
+    "理解 2026 年核心工程理念 Harness Engineering：模型是马力，外壳支架（客观验证器、熔断防抖、沙盒隔离、上下文卫生）决定可靠性上限",
+    "用纯 Python 亲手跑通一个包含多步工具调用、报错自愈与最大步数熔断器的完整迷你 ReAct Agent"
+  ],
+  "sections": [
+    {
+      "heading": "1. 前因与困境：为什么 30 行 Agent Demo 很酷，一上生产就“发疯”？",
+      "body": [
+        "把大模型和几个工具用 `while` 循环一接，半小时就能拼出一个看着很炫的 Agent Demo。但只要丢进真实生产环境，四类经典翻车就会接踵而至：**① 死循环烧钱**——某个接口参数一直报错，模型像卡碟一样用同样参数连调 20 次；**② 自信假完成**——没跑测试就拍胸脯说“问题已完美修复”，甚至为了凑过检查把测试断言删了；**③ 上下文雪崩（Context Rot）**——连续调十几轮工具后，几万行杂乱日志填满历史消息，模型彻底忘掉最初需求；**④ 越权搞破坏**——把清理临时缓存的意图执行成了误删核心目录。",
+        "这些灾难暴露出一个残酷真相：**决定一个 Agent 靠不靠谱，选对底座模型只占 20%，剩下 80% 的胜负全在套在模型外面的工程支架——Harness Engineering（挽具工程）！**"
+      ]
+    },
+    {
+      "heading": "2. 底层机理：ReAct 闭环、Plan-and-Execute 与 Harness 四大支柱",
+      "body": [
+        "**最小内核 · ReAct（Reason + Act）闭环**：Agent 的本质并不神秘，就是一个由 LLM 决定下一步动作的 `while` 循环。每一轮把「任务目标 + 历史轨迹」送给模型：模型先输出 **Thought（思考）**评估当前缺什么信息，再输出 **Action（行动：调用某个工具，或声明 `FINISH` 给出最终回答）**；宿主执行工具后把真实结果作为 **Observation（观察）**追加回轨迹，进入下一轮。它把原本“蒙眼一气呵成”的开环预测，变成了能靠环境实时反馈修正航向的**闭环控制系统**。",
+        "**长程升级 · Plan-and-Execute（先规划，再逐项执行）**：当任务超过 10 步（比如跨多个模块重构项目、撰写多章节研报），纯 ReAct 容易“走一步算一步”陷入局部细节而偏航。**Plan-and-Execute** 把大脑拆成两拍：先由强推理模型产出一张显式任务清单（Plan / Checklist），再由执行循环逐条推进并打勾；只有遇到意料之外的阻塞时，才重新唤醒规划器动态调整后续步骤。",
+        "**生产生死线 · Harness Engineering（四大核心支架）**：如果把大模型比作马力强劲但偶尔受惊的烈马，**Harness** 就是套在它身上的挽具、缰绳与仪表盘：\n- **① 客观验证器（Deterministic Verifier）**：绝不轻信模型嘴上说“我做好了”，强制接入单元测试、编译器、Linter、数据校验脚本作为退出门禁——验证不过直接把报错回填，逼模型继续修。\n- **② 熔断与防抖（Circuit Breaker）**：硬编码 `max_steps`（最大步数）、`max_budget`（费用封顶）以及**重复动作指纹检测**（连续两次以相同参数踩同一个坑，立即注入纠偏指令或强制止损）。\n- **③ 沙盒与最小权限（Sandboxing）**：文件与命令执行隔离在受控容器/工作区，高危写操作交由人工确认。\n- **④ 上下文治理与压缩（Context Compaction）**：工具返回的万行日志先截断摘要再入历史；长程任务定期把已完成子步骤压缩为精简进度快照落盘，防止上下文膨胀稀释注意力。"
+      ],
+      "formula": {
+        "label": "Agent 轨迹状态转移 & 闭环纠偏价值",
+        "text": "History_{t+1} = History_t ⊕ (Thought_t, Action_t, Observation_t)   ｜   止损条件: Action = FINISH  ∨  t ≥ max_steps  ∨  repeat_err ≥ 2"
+      },
+      "table": {
+        "headers": [
+          "编排范式",
+          "控制流由谁决定",
+          "核心优势",
+          "最适合的场景"
+        ],
+        "rows": [
+          [
+            "固定 Workflow（代码编排）",
+            "工程师提前写死 DAG 路径",
+            "极度稳定、延迟和费用完全可预测",
+            "步骤固定的流水线（如抽字段 → 查库 → 填表）"
+          ],
+          [
+            "ReAct 单循环 Agent",
+            "模型按每步反馈动态选工具",
+            "灵活应对未知分支，能看报错自主纠偏",
+            "3~10 步探索性任务（查故障、算复合数据、调 API）"
+          ],
+          [
+            "Plan-and-Execute + Harness",
+            "先显式规划清单，再受约束逐项执行与验真",
+            "长程不迷航、可断点续跑、靠客观验证兜底",
+            "复杂软件工程修改、跨文档深度研究与长程交付"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "3. 适用边界与工程实战：能用简单编排就别硬上 Agent，以及 ACI 设计法则",
+      "body": [
+        "**第一铁律：先问能不能用 Workflow 搞定**：行业公认的最佳实践是**渐进加复杂度**——能用确定性脚本写死的别调 LLM；能用固定 3 步 Workflow 串起来的别给模型自由循环权限。每多给模型一分自主权，就需要多配十分的验证与监控成本。只有当分支路径无法穷举（比如排查未知报错或修改陌生代码库）时，才把方向盘交给 Agent 循环。",
+        "**优化 ACI（Agent-Computer Interface），就像当年优化人类 UI 一样**：很多时候 Agent 犯傻不是智商不够，而是工具吐给它的反馈太烂！比如一次搜索返回 500 条无分页 JSON、或者报错信息长达 300 行却把真正原因埋在最后一行。把工具返回默认精简、附上分页总览、把错误原因和可选项清晰摆在第一行，能立竿见影把任务成功率拉高一截。",
+        "**把长程工作状态写到外部文件，别只靠对话历史硬撑**：一旦任务超过十几步，让 Agent 把当前计划、已完成项和关键发现持续写入一份简短的 `progress.md` 或状态字典。即便中间触发上下文压缩，重新读一眼进度文件就能丝滑接力（跨会话的长期记忆设计见下一课）。"
+      ],
+      "callout": {
+        "kind": "tip",
+        "title": "任何 Agent 上线前必装的 4 道保险丝",
+        "text": "① **步数上限（`max_steps`）**：常规任务锁死 6~15 步，绝不写裸 `while True`；② **死循环指纹拦截**：记录 `(tool_name, args)` 签名，连续撞墙立刻触发熔断或强制换思路；③ **单次 Observation 截断**：超过阈值只保留首尾关键行并提示缩小查询范围；④ **完整 Trace 轨迹日志**：记录每一步 Thought/Action/Observation 与耗时，否则线上出 Bug 根本无从复盘。"
+      }
+    },
+    {
+      "heading": "4. 动手跑 Python：亲手跑通带报错自愈与步数熔断的迷你 ReAct Agent",
+      "body": [
+        "下面这段纯 Python 代码实现了一个透明可观测的迷你 **ReAct Agent + Harness 引擎**，连续跑两场实战演练：**演练 1** 要求精确计算「3 台 `gpu_h200` + 2 块 `ssd_4tb` 打 9 折总价」，模型第一步故意拼错商品名触发工具报错，随即看懂错误提示完成**自主纠偏**并调用计算器算出精确答案；**演练 2** 模拟一个失控卡死的策略，展示 **Harness 的重复失败检测 + `max_steps` 熔断器**如何果断刹车止损："
+      ],
+      "code": {
+        "id": "llm05-code",
+        "title": "纯 Python 迷你 ReAct Agent：多步查价算账 + 报错自愈 + Harness 熔断器",
+        "starter": "# 1. 定义真实工具集（含对 Agent 友好的可操作报错信息）\nCATALOG = {\"gpu_h200\": 32000, \"ssd_4tb\": 450, \"ram_128g\": 620}\n\ndef tool_lookup(item):\n    if item not in CATALOG:\n        return {\"ok\": False, \"error\": f\"未找到 '{item}'，合法商品名: {list(CATALOG.keys())}\"}\n    return {\"ok\": True, \"item\": item, \"price\": CATALOG[item]}\n\ndef tool_calc(expr):\n    allowed = set(\"0123456789+-*/.() \")\n    if not all(c in allowed for c in expr):\n        return {\"ok\": False, \"error\": \"非法表达式，仅允许四则运算数字\"}\n    return {\"ok\": True, \"value\": round(eval(expr), 2)}\n\nTOOLS = {\"lookup\": tool_lookup, \"calc\": tool_calc}\n\n# 2. Harness 执行引擎：ReAct 循环 + 重复动作检测 + max_steps 熔断\ndef run_react_agent(goal, policy_fn, max_steps=6):\n    history = []\n    last_sig = None\n    repeat_count = 0\n\n    for step in range(1, max_steps + 1):\n        thought, action, arg = policy_fn(goal, history)\n        print(f\"  [Step {step}] Thought: {thought}\")\n        if action == \"FINISH\":\n            print(f\"  [Step {step}] FINISH -> {arg}\")\n            return {\"status\": \"DONE\", \"steps\": step, \"answer\": arg}\n\n        sig = (action, str(arg))\n        if sig == last_sig:\n            repeat_count += 1\n            if repeat_count >= 2:\n                print(f\"  [HARNESS 熔断] 检测到重复无效调用 {sig}，强制止损退出！\")\n                return {\"status\": \"CIRCUIT_BROKEN_LOOP\", \"steps\": step}\n        else:\n            last_sig, repeat_count = sig, 1\n\n        obs = TOOLS[action](arg) if action in TOOLS else {\"ok\": False, \"error\": \"未知工具\"}\n        print(f\"  [Step {step}] Action: {action}({arg}) -> Obs: {obs}\")\n        history.append((action, arg, obs))\n\n    print(f\"  [HARNESS 熔断] 达到最大步数上限 max_steps={max_steps}，终止执行！\")\n    return {\"status\": \"MAX_STEPS_EXCEEDED\", \"steps\": max_steps}\n\n# 3. 策略 A：能读懂报错并自主纠偏的多步 ReAct 策略\ndef smart_policy(goal, history):\n    prices = {}\n    saw_typo_err = False\n    for act, arg, obs in history:\n        if act == \"lookup\" and obs.get(\"ok\"):\n            prices[obs[\"item\"]] = obs[\"price\"]\n        if act == \"lookup\" and not obs.get(\"ok\"):\n            saw_typo_err = True\n        if act == \"calc\" and obs.get(\"ok\"):\n            return (\"已拿到精确计算结果，可以交付答案\", \"FINISH\", f\"折后总价 = ${obs['value']}\")\n\n    if \"gpu_h200\" not in prices:\n        if not saw_typo_err:\n            return (\"先查 H200 单价（故意先猜一个简称测试自愈）\", \"lookup\", \"h200\")\n        return (\"工具提示合法名是 gpu_h200，修正参数重查\", \"lookup\", \"gpu_h200\")\n    if \"ssd_4tb\" not in prices:\n        return (\"再查 ssd_4tb 单价\", \"lookup\", \"ssd_4tb\")\n    expr = f\"(3 * {prices['gpu_h200']} + 2 * {prices['ssd_4tb']}) * 0.9\"\n    return (\"避免心算幻觉，调用计算器求折后总价\", \"calc\", expr)\n\n# 4. 策略 B：死磕报错参数的失控策略（测试熔断保护）\ndef stuck_policy(goal, history):\n    return (\"继续尝试查不存在的商品\", \"lookup\", \"gpu_9999\")\n\nprint(\"=== 演练 1：正常多步 ReAct + 报错自愈 ===\")\nres1 = run_react_agent(\"买 3 台 H200 和 2 块 4TB SSD 打 9 折总价多少？\", smart_policy, max_steps=6)\nprint(\"结果汇总:\", res1)\n\nprint(\"\\n=== 演练 2：失控死循环触发 Harness 熔断器 ===\")\nres2 = run_react_agent(\"查 gpu_9999 价格\", stuck_policy, max_steps=6)\nprint(\"结果汇总:\", res2)"
+      },
+      "callout": {
+        "kind": "info",
+        "title": "单次循环稳了，下一步解决跨会话记忆与多 Agent 评测",
+        "text": "这个 ReAct 循环退出后，它的 `history` 就清空了——明天再找它，它已经忘了你是谁、你偏好什么代码风格。接下来的 **llm-06** 深入 Anthropic 长期记忆体系，随后收官课 **llm-07** 讲透多 Agent 协作边界与自动化 Eval 评测流水线！"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "q": "为什么说 2026 年做出生产级靠谱 Agent，80% 的工程核心在于 Harness Engineering（挽具/支架工程）？",
+      "options": [
+        "因为 Harness Engineering 可以完全取代大语言模型，不需要任何推理算力",
+        "单靠模型本身容易出现死循环、自信撒谎假完成、上下文膨胀失忆或越权操作，必须依靠客观验证器、步数/费用熔断、沙盒权限边界与上下文压缩等外部支架来兜底可靠性",
+        "因为 Harness Engineering 能让模型参数量瞬间扩大十倍",
+        "因为 ReAct 循环不需要调用任何工具"
+      ],
+      "answer": 1,
+      "explain": "大模型是概率生成引擎，不可能靠一句提示词实现 100% 确定性安全与准度；把验证、熔断、沙盒和上下文治理做进确定性外壳代码（Harness），才是工业界把 Agent 跑稳的关键。"
+    },
+    {
+      "q": "面对一个业务流程完全固定（提取发票 → 查库存表 → 生成对账单）的场景，最合理的工程选型是？",
+      "options": [
+        "立刻搭建 5 个互相聊天的自主 Agent 自由发挥",
+        "优先采用确定性的代码编排（Workflow），只在每一步真正需要语义理解的节点调用 LLM，避免无谓的自主循环不确定性与成本放大",
+        "把 max_steps 设为无限大让模型自由探索",
+        "完全放弃 JSON Schema，改用自由文本正则抽取"
+      ],
+      "answer": 1,
+      "explain": "工程黄金原则是“最小必要自主权”：路径确定的任务用固定 Workflow 既快又稳还省钱；只有分支不可预知、需要动态试错的开放任务才上 ReAct Agent。"
+    }
+  ]
+}

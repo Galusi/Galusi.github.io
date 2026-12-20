@@ -1,0 +1,116 @@
+{
+  "id": "llm-04",
+  "track": "llm",
+  "num": "04",
+  "why": "纯文本大模型再博学也只能「嘴上说」，查不到实时订单、跑不了 SQL、也改不了本地代码。怎么通过 Function Calling 让模型安全可控地调用外部工具？当几十个模型遇上几十个工具时，为什么需要统一标准协议 MCP？以及如何用 Skills 按需加载专业操作规程而不撑爆 System Prompt？",
+  "title": "让模型长出手脚：Function Calling、Tool Use、MCP 与 Skills",
+  "subtitle": "打通大模型行动能力的完整三层架构：拆解 Function Calling 结构化 JSON 输出与宿主校验回填机理，看懂 MCP 如何把 N×M 胶水接口压缩成 N+M 统一协议，以及 Skills 如何通过渐进式披露按需装载领域 SOP。",
+  "duration": "12 MIN",
+  "objectives": [
+    "破除核心误区：理解大模型本身并不执行外部代码，Function Calling 的本质是输出受 JSON Schema 约束的结构化调用请求，由宿主验参、执行并把结果回填",
+    "理解 MCP（Model Context Protocol）如何充当 AI 世界的 USB-C 接口，将 N 个应用 × M 个工具的集成复杂度从 O(N×M) 降维到 O(N+M)",
+    "掌握 Skills 的渐进式披露（Progressive Disclosure）机理，学会区分“连接工具（MCP）”与“传授操作规程（Skills）”的分工边界"
+  ],
+  "sections": [
+    {
+      "heading": "1. 前因与困境：从“正则硬抠指令”到“N×M 接口地狱”与“Prompt 爆仓”",
+      "body": [
+        "大模型本质上是一个只输入 Token、只输出 Token 的概率函数——它既没有网络连接，也没有权限读写你的磁盘。早期工程师想让模型调接口，只能在 Prompt 里求它“查天气请严格回复 `WEATHER(北京)`”，然后用正则表达式硬抠。结果模型稍微发挥一下回复“好的！`WEATHER(北京)` 马上查”，解析器当场崩溃。",
+        "各大厂商随后推出 **Function Calling / Tool Use** 把调用协议标准化为 JSON，但规模一大立刻撞上两堵新墙：**① 连接墙（N×M 胶水地狱）**——假设你有 5 个 AI 客户端（IDE、聊天窗、自动化流水线……）想接 20 个外部服务（GitHub、数据库、日历、Slack……），各写各的私有适配代码就是 `5 × 20 = 100` 套重复胶水；**② 上下文墙（System Prompt 爆仓）**——当你把 60 个工具定义再加上十几份几千字的团队操作规范（如发版 SOP、代码审计规范、表格处理规范）一股脑全塞进 System Prompt 时，不仅每轮对话白烧海量 Token，模型还会注意力涣散、频繁调错工具！"
+      ]
+    },
+    {
+      "heading": "2. 底层机理：Tool Use 协议闭环 + MCP 统一标准 + Skills 渐进加载",
+      "body": [
+        "**第一层 · Function Calling / Tool Use（模型只下指令，宿主真干活）**：调用大模型 API 时，开发者把可用工具的 `name`、`description` 和参数约束 `JSON Schema` 一起放进请求元数据。经过专项微调并搭配**受限解码（Constrained Decoding）**，模型决定需要外部数据时，不再吐普通聊天文字，而是输出严格合法的调用请求：`{\"name\": \"get_price\", \"arguments\": {\"ticker\": \"NVDA\"}}`。接下来**宿主程序（Host）**接管控制权：检查工具是否在白名单、校验参数类型与范围、真正执行本地/远程函数，最后把结果（或清晰报错）打包成 `tool` 角色消息喂回给模型，由模型整合成人话回复用户。",
+        "**第二层 · MCP（Model Context Protocol：AI 时代的 USB-C）**：为了终结 N×M 适配噩梦，Anthropic 开源并迅速成为全行业事实标准的 **MCP** 定义了一套基于 JSON-RPC 的客户端-服务端协议。任何数据库、SaaS 或本地工具只需按规范实现一次 **MCP Server**，统一暴露三种标准原语：**Tools（可执行动作）**、**Resources（只读上下文数据）**和 **Prompts（可复用指令模板）**。所有兼容 MCP 的 AI 客户端都能直接发现并挂载它，生态集成工作量瞬间从 `O(N × M)` 收敛为 `O(N + M)`！",
+        "**第三层 · Skills（按需装载的“领域操作手册”）**：接通了 MCP 工具，就像给实习生配齐了电脑、Git 和数据库账号，但它依然不知道你们团队的办事规矩——“合代码前必须跑哪些测试？做数据分析按什么模板出图？”。**Skills** 把某项专业任务的 SOP、避坑清单和辅助脚本打包成一个轻量目录（核心是 `SKILL.md`），采用**三级渐进式披露（Progressive Disclosure）**：① 启动时只把所有 Skill 的名字和一句触发描述放进 Prompt（每个仅占约 30 Token）；② 只有当用户任务命中该技能时，模型才按需读取完整的 `SKILL.md` 规程；③ 真正需要时才执行或读取附属脚本与参考资料。既守住精干的上下文窗口，又能让通用模型随时切换成资深专才！"
+      ],
+      "formula": {
+        "label": "MCP 连接复杂度降维 & Agent 行动能力三层拼图",
+        "text": "适配工作量: O(N × M) ──MCP──▶ O(N + M)   ｜   行动栈 = Tool Use(调用原语) + MCP(标准连接) + Skills(按需规程)"
+      },
+      "table": {
+        "headers": [
+          "机制 / 层级",
+          "解决的核心问题",
+          "上下文占用策略",
+          "生活化类比"
+        ],
+        "rows": [
+          [
+            "Function Calling / Tool Use",
+            "让模型以稳定 JSON 格式发出工具调用意图",
+            "随挂载工具列表线性增长",
+            "学会按标准表单填写“领料申请单”"
+          ],
+          [
+            "MCP（协议层）",
+            "统一模型客户端与外部工具/数据源的通信协议",
+            "动态发现 Server 暴露的 Tools/Resources",
+            "所有外设统一的 USB-C 标准接口"
+          ],
+          [
+            "Skills（知识/规程层）",
+            "封装领域 SOP、最佳实践与配套脚本",
+            "渐进式披露：平时仅露摘要，命中再读全文",
+            "按岗位分类的《标准作业手册》，干哪活翻哪本"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "3. 适用边界与工程实战：写好工具接口与守住安全红线",
+      "body": [
+        "**把工具 Description 当成给模型看的 API 文档**：实测表明，模型频繁选错工具、填错参数，八成是因为工具描述含糊不清、参数命名随性（如 `arg1`, `type=1`）。明确写出“何时用、何时别用”、用枚举值（`enum`）锁死合法选项、给日期等字段标明格式（如 `YYYY-MM-DD`），比反复在 System Prompt 里念经管用十倍。",
+        "**报错信息必须“可操作（Actionable）”，严禁直接崩掉程序**：如果模型传错了参数（比如数量填了 `-5` 或字段拼错），宿主程序**绝不能抛出未捕获异常中断流程**，也不要只回一句模糊的 `Invalid Request`。应当把清晰原因与修正方向包装成标准错误 JSON 返回给模型——大模型看到精确报错后，下一轮通常能自动修正参数重试成功！",
+        "**安全铁律：绝不把权限边界托付给 Prompt 叮嘱**：必须将工具显式划分为**只读查询（Read-Only）**和**有副作用写操作（Mutating：删文件、发邮件、扣款、改库）**。白名单校验、参数范围检查、敏感操作人工二次确认（Human-in-the-Loop）必须全部硬编码在宿主运行时里，绝不能依赖“我在提示词里写了请勿删库”。"
+      ],
+      "callout": {
+        "kind": "tip",
+        "title": "MCP vs Skills 快速选型口诀",
+        "text": "问自己一个问题：**模型缺的是“能连接外部世界的接口”，还是“把现有工具用好的专业步骤”？** 缺接口、缺实时数据读写 → 封装 **MCP Server**；已有工具/终端，但想让模型严格按某套专业规范稳定产出 → 写成 **Skill（`SKILL.md`）**。两者合用威力最大！"
+      }
+    },
+    {
+      "heading": "4. 动手跑 Python：手写 JSON-Schema 工具注册表与安全分发器",
+      "body": [
+        "下面这段纯 Python 代码不依赖任何第三方框架，完整还原了一个生产级 **Tool Registry + Structured Dispatcher** 核心模块：为两个工具声明参数 Schema 与数值边界，并依次测试 4 个来自大模型的调用报文——正常执行、JSON 语法损坏、参数越界返回自愈提示、以及越权幻觉调用被白名单当场拦截："
+      ],
+      "code": {
+        "id": "llm04-code",
+        "title": "纯 Python 实现 JSON-Schema 工具注册表、参数校验与安全报错回填",
+        "starter": "import json\n\n# 1. 定义两个真实后端函数\ndef get_stock_price(ticker):\n    prices = {\"NVDA\": 138.5, \"AAPL\": 229.0, \"MSFT\": 418.2}\n    if ticker not in prices:\n        return {\"error\": f\"未知代码 {ticker}，当前仅支持: {list(prices.keys())}\"}\n    return {\"ticker\": ticker, \"price_usd\": prices[ticker]}\n\ndef calc_order_total(unit_price, qty, discount=1.0):\n    total = round(unit_price * qty * discount, 2)\n    return {\"unit_price\": unit_price, \"qty\": qty, \"discount\": discount, \"total_usd\": total}\n\n# 2. 工具注册表（附带 JSON Schema 校验规则）\nREGISTRY = {\n    \"get_stock_price\": {\n        \"fn\": get_stock_price,\n        \"required\": [\"ticker\"],\n        \"schema\": {\"ticker\": {\"type\": str}}\n    },\n    \"calc_order_total\": {\n        \"fn\": calc_order_total,\n        \"required\": [\"unit_price\", \"qty\"],\n        \"schema\": {\n            \"unit_price\": {\"type\": (int, float), \"min\": 0.01},\n            \"qty\": {\"type\": int, \"min\": 1, \"max\": 1000},\n            \"discount\": {\"type\": (int, float), \"min\": 0.1, \"max\": 1.0}\n        }\n    }\n}\n\n# 3. 安全分发器：解析 JSON -> 白名单校验 -> 参数类型与范围检查 -> 永不崩溃\ndef dispatch_tool_call(raw_json):\n    try:\n        call = json.loads(raw_json)\n    except Exception as e:\n        return {\"ok\": False, \"error\": f\"JSON 解析失败，请返回合法 JSON: {e}\"}\n\n    name = call.get(\"name\")\n    args = call.get(\"arguments\", {})\n    if name not in REGISTRY:\n        return {\"ok\": False, \"error\": f\"安全拦截：工具 '{name}' 不在白名单，可用工具: {list(REGISTRY.keys())}\"}\n    if not isinstance(args, dict):\n        return {\"ok\": False, \"error\": \"arguments 必须是 JSON 对象\"}\n\n    spec = REGISTRY[name]\n    for req in spec[\"required\"]:\n        if req not in args:\n            return {\"ok\": False, \"error\": f\"缺少必填参数 '{req}'，请补充后重试\"}\n    for k, val in args.items():\n        if k not in spec[\"schema\"]:\n            return {\"ok\": False, \"error\": f\"不认识的参数 '{k}'，请仅传 Schema 定义字段\"}\n        rule = spec[\"schema\"][k]\n        if isinstance(val, bool) or not isinstance(val, rule[\"type\"]):\n            return {\"ok\": False, \"error\": f\"参数 '{k}' 类型错误，收到 {type(val).__name__}\"}\n        if \"min\" in rule and val < rule[\"min\"]:\n            return {\"ok\": False, \"error\": f\"参数 '{k}' 越界({val})，必须 >= {rule['min']}\"}\n        if \"max\" in rule and val > rule[\"max\"]:\n            return {\"ok\": False, \"error\": f\"参数 '{k}' 越界({val})，必须 <= {rule['max']}\"}\n\n    return {\"ok\": True, \"tool\": name, \"result\": spec[\"fn\"](**args)}\n\n# 4. 模拟模型发出的 4 类真实工具调用请求\ntest_calls = [\n    (\"正常下单计算\", '{\"name\": \"calc_order_total\", \"arguments\": {\"unit_price\": 138.5, \"qty\": 10, \"discount\": 0.9}}'),\n    (\"JSON 语法残缺\", '{\"name\": \"get_stock_price\", \"arguments\": {\"ticker\": \"NVDA\"'),\n    (\"参数越界需自愈\", '{\"name\": \"calc_order_total\", \"arguments\": {\"unit_price\": 138.5, \"qty\": -5}}'),\n    (\"越权幻觉工具\", '{\"name\": \"drop_database\", \"arguments\": {\"table\": \"users\"}}')\n]\n\nprint(\"=== Function Calling 安全分发器测试 ===\")\nfor label, payload in test_calls:\n    res = dispatch_tool_call(payload)\n    print(f\"[{label}] -> {json.dumps(res)}\")"
+      },
+      "callout": {
+        "kind": "info",
+        "title": "一次调用解决不了复杂问题，下一节搭起自主循环！",
+        "text": "有了安全可靠的工具调用器，模型已经能迈出第一步。但真实任务往往需要连续调用五六步、看报错再调整策略。下一课 **llm-05** 我们亲手写出 **ReAct Agent 循环**，并拆解决定生产成败的 **Harness Engineering**。"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "q": "关于大模型 Function Calling / Tool Use 的底层机制，以下哪项描述是准确的？",
+      "options": [
+        "大模型会在 GPU 显存里直接执行 Python 或 SQL 代码并连接外部数据库",
+        "大模型只输出符合 JSON Schema 的结构化调用请求，由宿主程序负责校验参数、真正执行函数，再把执行结果或清晰报错回填给模型",
+        "只要用了 Function Calling，就不再需要任何权限校验与白名单",
+        "Function Calling 的作用是加速预训练阶段的反向传播"
+      ],
+      "answer": 1,
+      "explain": "模型永远只负责生成文本/结构化 Token，绝不直接触碰操作系统或网络；所有验参、鉴权、执行和异常处理都在宿主程序（Runtime）里完成。"
+    },
+    {
+      "q": "在现代 AI 工程架构里，MCP 与 Skills 各自扮演什么角色？",
+      "options": [
+        "两者完全等价，只是不同公司的命名方式",
+        "MCP 是用来微调模型权重的算法，Skills 是用来压缩 KV Cache 的显存技术",
+        "MCP 标准化了模型客户端与外部工具/数据源的连接协议（将 N×M 降维为 N+M）；Skills 通过渐进式披露按需加载领域操作规程（SOP）与脚本，避免撑爆 System Prompt",
+        "用了 Skills 以后就永远不再需要任何外部工具或 API"
+      ],
+      "answer": 2,
+      "explain": "MCP 管“外设怎么统一接进来（连接层）”，Skills 管“接进来之后按什么专业步骤干活（规程层）”，两者相辅相成。"
+    }
+  ]
+}

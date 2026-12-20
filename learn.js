@@ -642,6 +642,145 @@ function mountInlineWidget(container, type) {
     });
     cap.textContent = "点击画布任意 x 手动采样 · 拖动 κ 看橙色峰移动";
     renderBO();
+  } else if (type === "battery") {
+    // Interactive Electrode Design Trade-off & Discharge Polarization Simulator (100% textbook electrochemistry)
+    let compact = 2.9; // g/cm³ (typical range 2.2 - 3.6)
+    let crate = 1.0;   // C-rate (0.2C - 4.0C)
+    let npRatio = 1.10; // N/P ratio (0.95 - 1.25)
+
+    // Simplified textbook NCM-Graphite equilibrium OCV(soc) from 1.0 down to 0.0
+    const ocv = (soc) => {
+      const s = Math.max(0.005, Math.min(0.995, soc));
+      return 3.35 + 0.72 * s + 0.14 * Math.tanh((s - 0.12) * 14) - 0.09 * Math.exp(-s * 18) + 0.08 * Math.pow(s, 4);
+    };
+
+    bar.innerHTML = `
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;width:100%;" class="mono">
+        <label style="font-size:11.5px;color:var(--ink-muted);display:flex;align-items:center;gap:5px;">
+          <span>压实密度</span>
+          <input id="wb-comp" type="range" min="2.2" max="3.6" step="0.05" value="2.9" style="width:76px;accent-color:var(--accent)">
+          <span id="wb-comp-v">2.90</span>
+        </label>
+        <label style="font-size:11.5px;color:var(--ink-muted);display:flex;align-items:center;gap:5px;">
+          <span>倍率</span>
+          <input id="wb-cr" type="range" min="0.2" max="4.0" step="0.1" value="1.0" style="width:76px;accent-color:var(--accent)">
+          <span id="wb-cr-v">1.0C</span>
+        </label>
+        <label style="font-size:11.5px;color:var(--ink-muted);display:flex;align-items:center;gap:5px;">
+          <span>N/P比</span>
+          <input id="wb-np" type="range" min="0.95" max="1.25" step="0.01" value="1.10" style="width:76px;accent-color:var(--accent)">
+          <span id="wb-np-v">1.10</span>
+        </label>
+      </div>
+    `;
+
+    const renderBat = () => {
+      const P = pal();
+      g.fillStyle = P.bg;
+      g.fillRect(0, 0, W, H);
+
+      // Physics model: higher compaction -> lower porosity -> higher tortuosity -> higher ionic resistance & polarization
+      const porosity = Math.max(0.14, Math.min(0.46, 0.76 - compact * 0.165));
+      const tortuosity = Math.pow(porosity, -0.5); // Bruggeman
+      const rOhmic = 0.045 + 0.032 * Math.pow(tortuosity, 1.8); // effective normalized impedance (V per C)
+      const volEnergy = Math.round(520 * (compact / 2.9) * (1.10 / Math.max(1.0, npRatio)));
+      const platingMargin = (npRatio - 1.0) - (crate * 0.022) - Math.max(0, (compact - 3.0) * 0.07);
+      const platingRisk = platingMargin < 0 ? "高危析锂" : platingMargin < 0.045 ? "临界预警" : "安全裕度足";
+      const riskColor = platingMargin < 0 ? "#e11d48" : platingMargin < 0.045 ? "#d97706" : P.emerald;
+
+      const padL = 42, padR = 18, padT = 22, padB = 28;
+      const pw = W - padL - padR;
+      const ph = H - padT - padB;
+      const vMin = 2.75, vMax = 4.30;
+      const toX = (dod) => padL + dod * pw;
+      const toY = (v) => padT + ((vMax - v) / (vMax - vMin)) * ph;
+
+      // Grid & axes
+      g.strokeStyle = P.dark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
+      g.lineWidth = 1;
+      for (const v of [3.0, 3.4, 3.8, 4.2]) {
+        const py = toY(v);
+        g.beginPath(); g.moveTo(padL, py); g.lineTo(W - padR, py); g.stroke();
+        g.fillStyle = P.muted; g.font = '10px "JetBrains Mono", monospace'; g.textAlign = "right";
+        g.fillText(`${v.toFixed(1)}V`, padL - 6, py + 3);
+      }
+      // Cutoff line 2.85V
+      g.save();
+      g.strokeStyle = "#e11d48";
+      g.setLineDash([4, 4]);
+      g.beginPath(); g.moveTo(padL, toY(2.85)); g.lineTo(W - padR, toY(2.85)); g.stroke();
+      g.restore();
+
+      // 0.1C OCV Reference Curve (dashed)
+      g.save();
+      g.strokeStyle = P.muted;
+      g.setLineDash([4, 4]);
+      g.lineWidth = 1.6;
+      g.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const dod = i / 100;
+        const py = toY(ocv(1 - dod));
+        i ? g.lineTo(toX(dod), py) : g.moveTo(toX(dod), py);
+      }
+      g.stroke();
+      g.restore();
+
+      // Loaded Discharge Curve under (compact, crate)
+      let usableDod = 1.0;
+      g.strokeStyle = P.accent;
+      g.lineWidth = 2.6;
+      g.beginPath();
+      let started = false;
+      for (let i = 0; i <= 100; i++) {
+        const dod = i / 100;
+        const soc = 1 - dod;
+        // Diffusion overpotential rises steeply at low SOC and high compaction/C-rate
+        const diffDrop = crate * (0.018 / Math.max(0.08, porosity)) * Math.pow(dod, 3.2);
+        const vTerm = ocv(soc) - crate * rOhmic - diffDrop;
+        if (vTerm < 2.85) {
+          usableDod = dod;
+          break;
+        }
+        const px = toX(dod), py = toY(vTerm);
+        if (!started) { g.moveTo(px, py); started = true; }
+        else g.lineTo(px, py);
+      }
+      g.stroke();
+
+      // Vertical marker for usable capacity cutoff
+      if (usableDod < 0.995) {
+        g.save();
+        g.strokeStyle = P.amber;
+        g.setLineDash([3, 3]);
+        g.beginPath(); g.moveTo(toX(usableDod), padT); g.lineTo(toX(usableDod), H - padB); g.stroke();
+        g.restore();
+      }
+
+      // Legend & Status Pill inside Canvas
+      g.fillStyle = P.muted;
+      g.font = '600 10px "JetBrains Mono", monospace';
+      g.textAlign = "left";
+      g.fillText("虚线=0.1C开路电压  蓝线=实际放电曲线  红虚线=截止电压", padL, 13);
+      g.textAlign = "center";
+      g.fillText("放电深度 DoD (0% → 100%)", padL + pw / 2, H - 8);
+
+      // Risk Badge top-right
+      g.fillStyle = riskColor;
+      g.font = '700 11px "JetBrains Mono", monospace';
+      g.textAlign = "right";
+      g.fillText(`快充析锂评估: ${platingRisk}`, W - padR, padT + 14);
+
+      met.textContent = `孔隙率 ${(porosity * 100).toFixed(0)}% · 体积能量 ~${volEnergy} Wh/L · 可放容量 ${(usableDod * 100).toFixed(0)}% · ${platingRisk}`;
+    };
+
+    const cSl = bar.querySelector("#wb-comp"), cV = bar.querySelector("#wb-comp-v");
+    const rSl = bar.querySelector("#wb-cr"), rV = bar.querySelector("#wb-cr-v");
+    const nSl = bar.querySelector("#wb-np"), nV = bar.querySelector("#wb-np-v");
+    cSl.addEventListener("input", () => { compact = Number(cSl.value); cV.textContent = compact.toFixed(2); renderBat(); });
+    rSl.addEventListener("input", () => { crate = Number(rSl.value); rV.textContent = `${crate.toFixed(1)}C`; renderBat(); });
+    nSl.addEventListener("input", () => { npRatio = Number(nSl.value); nV.textContent = npRatio.toFixed(2); renderBat(); });
+    cap.textContent = "试着把压实拉高到 3.5 + 倍率拉到 3C，看极化掉压与析锂预警";
+    renderBat();
   }
 
   activeWidgetCleanups.push(() => {

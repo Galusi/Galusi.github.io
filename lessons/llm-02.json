@@ -1,0 +1,123 @@
+{
+  "id": "llm-02",
+  "track": "llm",
+  "num": "02",
+  "why": "上一节看清了大模型从 2017 到 2026 的演进全貌。但一个只会死背续写互联网文本的基座模型，怎么才能听懂人类指令、学会深度思考、并且在推理时算得又快又省？这节彻底拆解训练三阶段与推理底层旋钮。",
+  "title": "从「预测下一个词」到「会对话能推理」：大模型训练与推理全链路",
+  "subtitle": "把现代大模型拆成透明流水线：讲透 Pre-training 吃进世界知识、SFT 学会听指令、RLHF / GRPO 对齐偏好并激发深度推理链，再拆解推理阶段 Token 采样（Temperature / Top-P）与 KV Cache 省掉百倍重复计算的底层机理。",
+  "duration": "12 MIN",
+  "objectives": [
+    "打通现代 LLM 训练三阶段：Pre-training（灌知识）→ SFT（学对话与指令遵循）→ RLHF / GRPO（偏好对齐与激发推理链）",
+    "理解自回归生成与解码采样：词表 logits 如何经 Temperature 缩放与 Top-P 核采样变成下一个输出 Token",
+    "算清 KV Cache 如何把逐词生成的重复计算量压缩一整个数量级，以及由此引发的长上下文显存带宽瓶颈"
+  ],
+  "sections": [
+    {
+      "heading": "1. 前因与困境：有了 Transformer 骨架，为什么还不能直接对话和推理？",
+      "body": [
+        "第 10 课讲透了 Transformer 的自注意力架构，但它本身只是一个**尚未灌注知识的空壳**。当你把全网数万亿 Token 的文章与代码喂给它做完自监督预训练，得到的是一个**基座续写模型（Base Model）**——你输入「请帮我写一段 Python 快排」，它往往不会直接给代码，而是接着续写「请帮我写一段 Java 归并排序；请帮我写一段 C++ 堆排序……」因为它以为自己在补全一份考题清单！",
+        "要把一个“博学但答非所问的续写机”变成真正可用的 AI 助手，必须跨过**训练侧**和**推理侧**两道关：① **训练侧**要依次解决「灌知识 → 懂人话 → 守规矩且会深度思考」；② **推理侧**模型是每次吐 1 个 Token 再拼回输入循环往复的，如果每吐一个新词都要把前面几千个词的注意力从头算一遍，生成一段长回复会慢到无法忍受。"
+      ]
+    },
+    {
+      "heading": "2. 底层机理：训练三阶段全链路 + 采样控制与 KV Cache 加速",
+      "body": [
+        "**训练第一阶段 · Pre-training（预训练：Next-Token 自监督）**：不需要人类标答案，文本本身就是无穷无尽的老师——遮住后面所有词，逼模型用前 `t−1` 个 Token 预测第 `t` 个 Token（最小化交叉熵损失）。这一步吃掉整个项目 **95% 以上的算力**，把语言语法、代码逻辑、常识与世界知识全部压缩进数十亿到数千亿权重里。",
+        "**训练第二阶段 · SFT（有监督微调：少量高质量示范）**：用几万到几十万条精雕细琢的「用户指令 → 优质回答」对话做微调，把模型从“文档续写模式”切换成“问答助手模式”。SFT 的核心规律是**质量远大于数量**——它主要在**激活和塑形**预训练已经学到的能力，而不是靠微调死背新知识。",
+        "**训练第三阶段 · 后训练对齐与推理强化（RLHF / DPO / GRPO）**：光模仿示范回答有上限。**RLHF** 训练一个偏好奖励模型给回答打分，用强化学习（PPO）引导模型更有用、更诚实、不越安全红线（**DPO** 则省去独立奖励模型，直接从好/坏对比样本对里优化）。而到了推理大模型时代，针对数学、代码等**答案可自动验证**的任务，**GRPO（组相对策略优化）**让模型对同一道题生成一组候选解答、靠组内相对得分强化正确路径——模型由此自发涌现出**拆解步骤、反思回溯、自我验算**的长思维链（CoT）。",
+        "**推理侧两大核心齿轮**：\n- **Temperature 与 Top-P 采样**：模型对词表里每个词输出原始分 `logits`，除以温度 `T` 再过 Softmax 变成概率。`T` 越低（如 `0.1`），第一名概率拉向 100%，输出极稳但保守；`T` 越高（如 `1.3`），分布越扁平、更有创意但也容易胡言乱语。**Top-P（核采样）**则按概率从高到低累加，一凑够阈值 `p`（如 `0.9`）就把后面长尾离谱词一刀砍掉。\n- **KV Cache（键值缓存）**：因为因果注意力掩码保证「过去的词永远看不到未来的词」，前面所有历史 Token 在每一层算出的 `K` 和 `V` 向量是**一成不变**的！把历史 `K, V` 存在显存里，生成第 `t` 个词时只需算当前这 1 个新词的 `q_t, k_t, v_t` 并追加进缓存，直接把单步生成计算量从 `O(N²)` 压到 `O(N)`！"
+      ],
+      "formula": {
+        "label": "自回归交叉熵训练目标 & 带温度的 Softmax 采样",
+        "text": "L_LM = −Σ_t log P(x_t | x_<t)   ｜   P_T(i) = exp(z_i / T) / Σ_j exp(z_j / T)"
+      },
+      "table": {
+        "headers": [
+          "阶段 / 机制",
+          "核心训练/计算目标",
+          "数据形态与量级",
+          "带来的质变能力"
+        ],
+        "rows": [
+          [
+            "Pre-training 预训练",
+            "Next-Token 预测（交叉熵）",
+            "万亿级无标注网页/书籍/代码",
+            "装入世界知识、语言规律与代码基础"
+          ],
+          [
+            "SFT 监督微调",
+            "拟合高质量指令-回复示范",
+            "数万～数十万条精选对话",
+            "学会听懂人类指令、按指定格式作答"
+          ],
+          [
+            "RLHF / DPO 偏好对齐",
+            "最大化人类偏好分、防跑偏",
+            "人类或 AI 排序的「好 vs 坏」对比对",
+            "语气自然、懂拒答、减少有害与敷衍输出"
+          ],
+          [
+            "GRPO / RLVR 推理强化",
+            "以可验证对错作为奖励做强化学习",
+            "数学题/代码单测等可自动判分题目",
+            "自发涌现长思维链（CoT）、自我纠错与深度推理"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "3. 适用边界与工程实战：显存墙、两阶段延迟与幻觉兜底",
+      "body": [
+        "**KV Cache 是用「显存空间」换「计算时间」**：上下文一拉长（如 128K Token）或并发请求一多，KV Cache 会迅速吃光几十 GB 显存；更关键的是，**Decode（逐词吐字）阶段**每生成 1 个词就要把几十 GB 的模型权重 + KV Cache 从显存搬进计算单元算一次，计算量很小但搬运数据极庞大——因此推理速度卡在**显存带宽（Memory-Bound）**而非显卡算力！现代推理引擎靠 **GQA / MLA 压缩 KV 体积**、**vLLM PagedAttention 消除显存碎片**以及 **FP8/INT4 权重量化**来硬破显存墙。",
+        "**看懂首字延迟 vs 吐字速度**：你调用 API 感受到的两个指标对应完全不同的瓶颈——**TTFT（首字延迟）**由并行吞完整个 Prompt 的 **Prefill 阶段**决定（算力密集）；**TPOT（每字生成耗时）**由逐词读缓存的 **Decode 阶段**决定（带宽密集）。",
+        "**幻觉（Hallucination）为什么永远无法靠单纯扩参数归零？**：因为模型的底层本质始终是「基于概率续写最顺口的下一个词」，它脑子里并没有外接真值数据库。工程上必须用 **RAG 检索外部权威文档**、**Tool Use 调用代码解释器/计算器验算**，以及把长任务拆成带验证闭环的 **Agent 工作流**（见下一课 ml-12）来兜底。"
+      ],
+      "callout": {
+        "kind": "tip",
+        "title": "API 采样调参黄金法则",
+        "text": "① **写代码、抽 JSON、Agent 工具调用**：设 `temperature = 0 ~ 0.2`，压死随机性防止语法和字段格式崩坏；② **头脑风暴、文案创作**：设 `temperature = 0.7 ~ 0.9` 搭配 `top_p = 0.9`；③ **实践建议**：Temperature 和 Top-P 只需重点调一个，不要把两者同时调得过于极端。"
+      }
+    },
+    {
+      "heading": "4. 动手跑 Python：实测 Temperature / Top-P 改写词概率 + 算清 KV Cache 省多少倍算力",
+      "body": [
+        "下面这段 NumPy 代码直接跑两个大模型推理核心实验：① **实验 A**：给 6 个候选词的原始 `logits`，对比低温（`T=0.25`）、常温（`T=1.0`）、高温（`T=1.8`）以及 `Top-P = 0.90` 截断后每个词的抽中概率变化；② **实验 B**：计算一个 7B 规模模型在 512 字 Prompt 后连续生成 512 个新词时，**开 vs 不开 KV Cache** 的总计算量差距与显存占用："
+      ],
+      "code": {
+        "id": "ml11-code",
+        "title": "纯 NumPy 模拟 Temperature / Top-P 采样 + KV Cache 算力/显存账本",
+        "starter": "import numpy as np\n\n# === 实验 A：Temperature 缩放与 Top-P 核采样 ===\ntokens = [\"def\", \"class\", \"import\", \"return\", \"print\", \"banana\"]\nlogits = np.array([4.2, 3.1, 2.7, 1.4, 0.8, -1.5])\n\ndef softmax_temp(z, temp):\n    scaled = z / temp\n    shifted = scaled - float(np.max(scaled))   # 减去最大值防 exp 上溢\n    exps = np.exp(shifted)\n    return exps / float(np.sum(exps))\n\nprint(\"=== 实验 A：不同 Temperature 下的下一个词概率 ===\")\nfor T in (0.25, 1.0, 1.8):\n    probs = softmax_temp(logits, T)\n    line = \" | \".join(f\"{tok}:{float(probs[i])*100:5.1f}%\" for i, tok in enumerate(tokens))\n    print(f\"T={T:4.2f} -> {line}\")\n\n# 对 T=1.0 做 Top-P = 0.90 截断（按概率降序累加，砍掉长尾离谱词）\np_base = softmax_temp(logits, 1.0)\norder = sorted(range(len(tokens)), key=lambda i: float(p_base[i]), reverse=True)\ncum_p, kept = 0.0, []\nfor idx in order:\n    kept.append((tokens[idx], float(p_base[idx])))\n    cum_p += float(p_base[idx])\n    if cum_p >= 0.90:\n        break\nkept_str = \" | \".join(f\"{t}:{p / cum_p * 100:.1f}%\" for t, p in kept)\nprint(f\"\\nTop-P=0.90 (T=1.00) 重归一化候选池: {kept_str}\")\nprint(\"被一刀砍掉的尾部词:\", [tokens[i] for i in order[len(kept):]])\n\n# === 实验 B：KV Cache 算力节省 & 显存占用账本（参考 7B 模型）===\nprompt_len = 512\ngen_len = 512\nlayers = 32\nd_model = 4096\nbytes_fp16 = 2\n\n# 每步如果不缓存，需把历史所有 seq_len 个词的 QKV 投影全重算一遍；开启后每步只算 1 个新词\n# 粗略衡量逐词解码阶段 QKV+FFN 重算 token 总人次：\ntokens_no_cache = sum(prompt_len + t for t in range(1, gen_len + 1))\ntokens_with_cache = prompt_len + gen_len   # Prefill 一次 + 每步只算 1 个新词\nspeedup = tokens_no_cache / tokens_with_cache\n\n# 最终 KV Cache 显存 = 2(K和V) * layers * total_len * d_model * 2 bytes (FP16)\ntotal_len = prompt_len + gen_len\nkv_mb = (2 * layers * total_len * d_model * bytes_fp16) / (1024.0 * 1024.0)\n\nprint(\"\\n=== 实验 B：KV Cache 账本 (Prompt=512, 生成=512, 32层 d=4096) ===\")\nprint(f\"无 KV Cache 累计前向 Token 数: {tokens_no_cache:,}\")\nprint(f\"有 KV Cache 累计前向 Token 数: {tokens_with_cache:,}\")\nprint(f\"=> 省去重复计算倍率: 约 {speedup:.1f}x！\")\nprint(f\"=> 代价：单条请求 KV Cache 占用显存 ≈ {kv_mb:.1f} MB (并发 64 路即 {kv_mb*64/1024:.2f} GB)\")"
+      },
+      "callout": {
+        "kind": "info",
+        "title": "从单次推理迈向自主智能体",
+        "text": "到这里，你已经完整走通了「基础 ML → 优化器 → 树模型/贝叶斯优化 → 深度神经网络/CNN → Transformer → LLM 训练与推理」的整条现代 AI 底座！当一个会思考的大模型再接上外部工具、短期工作区与长期记忆系统，它就进化成了下一课 **ml-12：AI Agent 工程与记忆架构**。"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "q": "为什么推理大模型（如 DeepSeek-R1 等）在 SFT 之后，还要对数学和代码任务引入 GRPO 等可验证奖励的强化学习（RLVR）？",
+      "options": [
+        "因为 SFT 不能在 GPU 上运行",
+        "SFT 只能让模型机械模仿人类写好的有限范例，而可验证奖励的 RL 允许模型自主探索、靠最终对错反馈强化出自我验算与纠错的长推理链",
+        "GRPO 可以把模型权重全部删掉变成规则引擎",
+        "强化学习能让推理时完全不需要 KV Cache"
+      ],
+      "answer": 1,
+      "explain": "监督微调受限于人类示范的风格与天花板；在答案可客观判分的领域，RL 直接奖励「算对结果」，激励模型自己摸索出拆解、检查、回溯等更优思考策略。"
+    },
+    {
+      "q": "大模型自回归生成文本时，开启 KV Cache 的核心原理以及它带来的主要工程代价是？",
+      "options": [
+        "缓存整个互联网的网页内容，代价是网络变慢",
+        "缓存已生成历史 Token 在每层的 Key 和 Value 向量避免重复计算，代价是随着上下文长度和并发数增长会消耗大量 GPU 显存与带宽",
+        "把模型层数砍掉一半，代价是输出字数减半",
+        "随机丢弃一半注意力权重，代价是无法设置 Temperature"
+      ],
+      "answer": 1,
+      "explain": "因果掩码保证历史 Token 的 K/V 不受新词影响，缓存它们能把解码计算量降一个数量级，但本质是空间换时间，长上下文高并发下极易撞上显存容量与带宽墙。"
+    }
+  ]
+}
