@@ -1542,6 +1542,16 @@ html {
 /* ==========================================================================
    Vocabulary Click-to-Learn Mode, Lookup Popover & Vocab Notebook Drawer
    ========================================================================== */
+.vocab-popover[hidden],
+.vocab-drawer[hidden],
+.vd-sync-panel[hidden],
+.vp-ctx-box[hidden],
+.vp-lemma[hidden],
+.vp-phonetic[hidden],
+.vp-icon-btn[hidden] {
+  display: none !important;
+}
+
 .vocab-badge {
   display: inline-flex;
   align-items: center;
