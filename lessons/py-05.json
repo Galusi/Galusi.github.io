@@ -1,0 +1,88 @@
+{
+  "id": "py-05",
+  "track": "python",
+  "num": "05",
+  "why": "当脚本里的函数越来越多，均值、方差、权重、超参数这些状态不得不在十几个函数之间来回传参，既冗长又容易传串。把「数据（属性）」和「操作数据的函数（方法）」绑进同一个类里，正是 sklearn 的 fit/predict 与 PyTorch 的 nn.Module 背后的统一骨架。",
+  "title": "把数据和操作绑在一起：类、对象与 sklearn / PyTorch 写法",
+  "subtitle": "告别满天飞的散装参数：亲手写出一个迷你 sklearn 标准化器与 PyTorch 风格网络层，彻底看懂 self、__init__、继承与 __call__。",
+  "duration": "9 MIN",
+  "objectives": [
+    "理解类（蓝图）与对象（实例）的关系，看懂为什么每个方法第一个参数都是 self",
+    "掌握 sklearn 经典范式：__init__ 存超参数，fit() 学统计量并挂在 self 上，transform/predict() 复用状态",
+    "看懂 PyTorch 写法：继承父类并用 super().__init__() 复用基类逻辑，以及 __call__ 让对象像函数一样被调用"
+  ],
+  "sections": [
+    {
+      "heading": "1. 为什么 AI 框架清一色用类？拆解 sklearn 与 PyTorch 的共同套路",
+      "body": [
+        "假设你用训练集算出了特征均值和标准差，准备去标准化测试集。如果全用散装函数，你必须手动把 `mean`、`std` 作为返回值接住，再小心翼翼传给下一个函数；一旦同时训练 5 个模型，变量名立刻变成 `mean_1`、`mean_2`……灾难现场。",
+        "**类（Class）**就是把「这个对象记住的状态（属性）」和「它能干的活（方法）」打包进同一个外壳里。sklearn 用 `fit()` 把学到的参数存成 `self.mean_`（末尾下划线是 sklearn 约定：表示训练后才生成的属性），之后无论 `transform()` 多少次新数据都自动复用；而 PyTorch 的 `class MyNet(nn.Module)` 则是通过**继承**免费获得参数追踪与钩子管理，你只需要专心写 `__init__`（装零件）和 `forward`（前向计算）。"
+      ],
+      "table": {
+        "headers": ["面向对象概念", "代码写法", "sklearn / PyTorch 里的真实作用"],
+        "rows": [
+          ["类与实例", "`m = Linear(2.0)`", "类是图纸，`m1` 和 `m2` 是两份互不干扰的独立权重"],
+          ["`__init__` 构造器", "`def __init__(self, lr):`", "创建对象时自动执行，保存超参数或初始化网络层"],
+          ["`self` 实例引用", "`self.mean_ = ...`", "指向「当前这个对象自己」，把状态挂在自己身上"],
+          ["继承 + `super()`", "`class Net(Module):`", "复用父类现成机制，子类只重写 `forward()` 核心逻辑"],
+          ["`__call__` 魔术方法", "`y = model(x)`", "让对象像函数一样被括号调用，PyTorch 借此在调 `forward` 前后插钩子"]
+        ]
+      },
+      "callout": {
+        "kind": "tip",
+        "title": "一眼看破 self：它只是语法糖自动传进去的「自己」",
+        "text": "当你写 `scaler.fit(xs)` 时，Python 在底层悄悄把它翻译成 `Scaler.fit(scaler, xs)`——也就是把点号前面的对象 `scaler` 当作第一个参数 `self` 传了进去。所以两个实例 `s1` 和 `s2` 调用同一个 `fit` 方法时，各自修改的是各自的 `self`，绝不会串台。"
+      }
+    },
+    {
+      "heading": "2. 动手跑一段：25 行复刻迷你 PyTorch Module 继承体系",
+      "body": [
+        "下面我们不依赖任何第三方库，用 25 行纯 Python 写出 PyTorch `nn.Module` 的核心骨架：父类 `BaseModule` 负责计数与 `__call__` 分发，子类 `LinearLayer` 用 `super().__init__()` 继承能力并实现 `forward(x)`。点「▶ 运行」观察 `layer(x)` 为什么会自动触发 `forward`："
+      ],
+      "code": {
+        "id": "py05-demo",
+        "title": "迷你 PyTorch Module：继承、super() 与 __call__ 机制",
+        "starter": "class BaseModule:\n    def __init__(self, name):\n        self.name = name\n        self.call_count = 0\n\n    def forward(self, x):\n        raise NotImplementedError(\"子类必须实现 forward\")\n\n    def __call__(self, x):\n        # PyTorch 的 model(x) 本质就是走 __call__，顺带记录钩子/计数再调 forward\n        self.call_count += 1\n        return self.forward(x)\n\nclass LinearLayer(BaseModule):\n    def __init__(self, weight, bias, name=\"linear\"):\n        super().__init__(name)  # 调用父类初始化，获得 name 和 call_count\n        self.weight = weight\n        self.bias = bias\n\n    def forward(self, x):\n        return self.weight * x + self.bias\n\nlayer_a = LinearLayer(weight=2.0, bias=1.0, name=\"head_A\")\nlayer_b = LinearLayer(weight=-0.5, bias=10.0, name=\"head_B\")\n\nprint(\"layer_a(3.0) =\", layer_a(3.0), \"| 调用次数:\", layer_a.call_count)\nprint(\"layer_a(5.0) =\", layer_a(5.0), \"| 调用次数:\", layer_a.call_count)\nprint(\"layer_b(4.0) =\", layer_b(4.0), \"| 调用次数:\", layer_b.call_count)\nprint(\"两者状态完全隔离:\", layer_a.weight, \"vs\", layer_b.weight)"
+      }
+    },
+    {
+      "heading": "3. 小练习：手写一个 sklearn 风格的 MinMaxScaler",
+      "body": [
+        "请补全下面的 `MinMaxScaler` 类：",
+        "1) `fit(self, data)`：算出 `data` 的最小值与最大值存到 `self.min_` 和 `self.max_`，并 `return self`（支持 sklearn 经典的链式调用）；",
+        "2) `transform(self, data)`：把每个 `x` 映射到 `(x - self.min_) / (self.max_ - self.min_)` 返回新列表（若 `self.max_ == self.min_`，全部返回 `0.0` 防止除零）。"
+      ],
+      "code": {
+        "id": "py05-ex",
+        "title": "动手挑战：手写 sklearn 风格 MinMaxScaler",
+        "starter": "class MinMaxScaler:\n    def __init__(self):\n        self.min_ = None\n        self.max_ = None\n\n    def fit(self, data):\n        # TODO: 记录 self.min_ 与 self.max_，并返回 self\n        return self\n\n    def transform(self, data):\n        # TODO: 用已学到的 self.min_ 和 self.max_ 把 data 缩放到 [0, 1] 区间\n        return []\n\nscaler = MinMaxScaler().fit([10, 20, 30])\nprint(\"缩放训练集:\", scaler.transform([10, 20, 30]))\nprint(\"缩放新样本:\", scaler.transform([15, 25]))",
+        "test": "s = MinMaxScaler()\nret = s.fit([10.0, 20.0, 30.0])\nassert ret is s, 'fit() 应当返回 self 以支持链式调用'\nassert s.min_ == 10.0 and s.max_ == 30.0, f'统计量错误: min={s.min_}, max={s.max_}'\ntrain_out = s.transform([10.0, 20.0, 30.0])\nassert train_out == [0.0, 0.5, 1.0], f'训练集缩放错误: {train_out}'\ntest_out = s.transform([15.0, 25.0])\nassert test_out == [0.25, 0.75], f'测试集应复用训练集 min/max，但得到: {test_out}'\nconst_s = MinMaxScaler().fit([5.0, 5.0])\nassert const_s.transform([5.0, 5.0]) == [0.0, 0.0], '全相同数据时应返回 0.0 避免除零'\nprint('PASS: 完美复刻 sklearn fit/transform 范式！')",
+        "solution": "class MinMaxScaler:\n    def __init__(self):\n        self.min_ = None\n        self.max_ = None\n\n    def fit(self, data):\n        self.min_ = min(data)\n        self.max_ = max(data)\n        return self\n\n    def transform(self, data):\n        span = self.max_ - self.min_\n        if span == 0:\n            return [0.0 for _ in data]\n        return [(x - self.min_) / span for x in data]\n\nscaler = MinMaxScaler().fit([10, 20, 30])\nprint(\"缩放训练集:\", scaler.transform([10, 20, 30]))\nprint(\"缩放新样本:\", scaler.transform([15, 25]))"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "q": "在 sklearn 中，为什么对测试集做标准化要调用 scaler.transform(X_test)，而不是重新 fit_transform(X_test)？",
+      "options": [
+        "transform 比 fit_transform 少写几个字母",
+        "scaler 实例已在 fit(X_train) 时把训练集统计量存到 self 上，复用它才能防止测试集信息泄露",
+        "X_test 通常是空的，无法 fit",
+        "fit 只能被调用一次，第二次会语法报错"
+      ],
+      "answer": 1,
+      "explain": "测试集模拟线上未知数据，必须严格复用训练集 fit 学到的 self.min_/self.mean_ 等状态，不能偷看测试集分布。"
+    },
+    {
+      "q": "在 PyTorch 里我们定义的是 def forward(self, x):，为什么推理时却推荐直接写 y = model(x)？",
+      "options": [
+        "Python 编译器会自动把所有类变成函数",
+        "父类 nn.Module 定义了 __call__ 方法，model(x) 会先执行钩子与状态管理，再在内部调用 self.forward(x)",
+        "forward 是私有方法，外部不能调用",
+        "model(x) 会自动开启多线程"
+      ],
+      "answer": 1,
+      "explain": "定义 __call__ 可以让实例像函数一样被调用；PyTorch 借由 nn.Module.__call__ 统一挂载前向/反向钩子，再委托给子类实现的 forward()。"
+    }
+  ]
+}

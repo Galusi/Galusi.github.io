@@ -1,0 +1,86 @@
+{
+  "id": "py-04",
+  "track": "python",
+  "num": "04",
+  "why": "代码变长后如果把同一段清洗或计算逻辑到处复制粘贴，改一个条件就会漏掉另外九处。函数把重复逻辑抽象成可复用积木，而看懂作用域与 *args / **kwargs，你才能真正读懂开源库文档里的 API 签名。",
+  "title": "不再复制粘贴同一段代码：函数、作用域与 *args / **kwargs",
+  "subtitle": "把重复逻辑封装成带清晰输入输出的工具函数，顺便彻底拆解开源库里随处可见的 *args / **kwargs 与「可变默认参数」经典暗坑。",
+  "duration": "8 MIN",
+  "objectives": [
+    "写出职责单一、带默认参数与清晰返回值的工程函数，理解局部与全局作用域隔离",
+    "彻底看懂 *args（位置打包成元组）与 **kwargs（关键字打包成字典）在开源库中的透传用法",
+    "避开 Python 最高频陷阱：永远不要把可变列表 [] 或字典 {} 写成函数默认参数"
+  ],
+  "sections": [
+    {
+      "heading": "1. 一张表看懂 4 种参数签名，顺便理清作用域边界",
+      "body": [
+        "翻开 `matplotlib`、`sklearn` 或 `PyTorch` 的源码，十个函数里有八个写着 `def fit(self, *args, **kwargs):`。其实它一点都不神秘：星号 `*` 的本质只有两个方向——**定义函数时是「打包」**（把多出来的参数收进一个容器），**调用函数时是「拆包」**（把容器展开传进去）。",
+        "关于**作用域（Scope）**记住一条铁律：函数内部新赋值的变量默认都是**局部变量**，函数跑完就销毁，不会污染外部同名变量。工程里想把计算结果带出来，永远优先用 `return` 返回，而不要满世界写 `global` 偷偷改外部状态。"
+      ],
+      "table": {
+        "headers": ["参数形态", "写法示例", "函数内类型", "工程常见用途"],
+        "rows": [
+          ["位置参数", "`def area(w, h):`", "按顺序绑定", "必填核心输入，少传立刻报错"],
+          ["默认参数", "`def train(lr=0.01):`", "未传则用默认值", "常用超参数，兼顾开箱即用与可调"],
+          ["可变位置 `*args`", "`def mean(*nums):`", "`tuple` 元组", "接收任意数量同类输入，如 `print(a, b, c)`"],
+          ["可变关键字 `**kwargs`", "`def cfg(**opts):`", "`dict` 字典", "接收任意命名配置，或原样透传给底层 API"]
+        ]
+      },
+      "callout": {
+        "kind": "tip",
+        "title": "高频暗坑：绝对不要写 def record(x, buf=[])",
+        "text": "Python 的默认参数对象只在 `def` **定义函数那一刻创建一次**，而不是每次调用时新建！如果你把空列表 `[]` 写成默认值，第一次调用往里 `append` 后，第二次调用会接着往**同一个旧列表**里追加。正确写法永远是 `buf=None`，在函数内写 `if buf is None: buf = []`。"
+      }
+    },
+    {
+      "heading": "2. 动手跑一段：用 *args / **kwargs 透传配置，并复现默认参数陷阱",
+      "body": [
+        "下面这段代码演示了开源库最常用的两招：用 `*metrics` 收集任意个指标、用 `**hparams` 接收并拆包透传超参数；后半段则亲眼对比「可变默认参数」如何悄悄污染第二次调用的结果。"
+      ],
+      "code": {
+        "id": "py04-demo",
+        "title": "*args / **kwargs 打包拆包 + 默认参数暗坑实测",
+        "starter": "def launch_exp(name, *metrics, lr=0.01, **extra):\n    print(f\"=== 实验 {name} ===\")\n    print(\"追踪指标 (*args -> tuple):\", metrics)\n    print(\"核心学习率:\", lr)\n    print(\"附加配置 (**kwargs -> dict):\", extra)\n\n# 1. 任意个数位置参数 + 任意命名配置\nlaunch_exp(\"exp-A\", \"acc\", \"f1\", \"auc\", lr=0.003, batch_size=64, optimizer=\"adam\")\n\n# 2. 用 ** 把字典拆包透传给函数\nbase_cfg = {\"lr\": 0.001, \"epochs\": 30, \"seed\": 42}\nlaunch_exp(\"exp-B\", \"loss\", **base_cfg)\n\n# 3. 复现「可变默认参数」经典坑 vs 正确写法\ndef bad_log(item, buf=[]):\n    buf.append(item)\n    return buf\n\ndef good_log(item, buf=None):\n    if buf is None:\n        buf = []\n    buf.append(item)\n    return buf\n\nprint(\"\\nbad_log 第1次:\", bad_log(\"step1\"))\nprint(\"bad_log 第2次(被污染!):\", bad_log(\"step2\"))\nprint(\"good_log 第1次:\", good_log(\"step1\"))\nprint(\"good_log 第2次(干净!):\", good_log(\"step2\"))"
+      }
+    },
+    {
+      "heading": "3. 小练习：写一个支持任意指标与加分项的综合评分函数",
+      "body": [
+        "请补全函数 `weighted_score(*scores, scale=1.0, **bonuses)`：",
+        "1) 先算 `scores` 的平均值 `base`（若 `scores` 为空则 `base = 0.0`）；2) 乘以缩放系数 `scale`；3) 再加上所有关键字加分项 `bonuses` 的值之和；4) 返回 `round(total, 2)`。点击「验证答案」测试 3 组用例。"
+      ],
+      "code": {
+        "id": "py04-ex",
+        "title": "动手挑战：组合使用 *args、默认参数与 **kwargs",
+        "starter": "def weighted_score(*scores, scale=1.0, **bonuses):\n    # TODO: 计算 scores 均值(空时为 0.0) * scale + sum(bonuses.values())，保留 2 位小数\n    return 0.0\n\nprint(weighted_score(80, 90, 100))\nprint(weighted_score(80, 90, scale=0.8, speed=5, stability=3))",
+        "test": "assert weighted_score(80, 90, 100) == 90.0, f'基础均值错误: {weighted_score(80, 90, 100)}'\nassert weighted_score(80, 90, scale=0.8, speed=5, stability=3) == 76.0, f'加权加分错误: {weighted_score(80, 90, scale=0.8, speed=5, stability=3)}'\nassert weighted_score(bonus=10) == 10.0, f'空 scores 边界错误: {weighted_score(bonus=10)}'\nassert weighted_score(1, 2, 3, scale=1.0 / 3) == 0.67, f'保留两位小数错误: {weighted_score(1, 2, 3, scale=1.0 / 3)}'\nprint('PASS: *args / 默认参数 / **kwargs 全部通过！')",
+        "solution": "def weighted_score(*scores, scale=1.0, **bonuses):\n    base = sum(scores) / len(scores) if scores else 0.0\n    total = base * scale + sum(bonuses.values())\n    return round(total, 2)\n\nprint(weighted_score(80, 90, 100))\nprint(weighted_score(80, 90, scale=0.8, speed=5, stability=3))"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "q": "在函数 def demo(*args, **kwargs): 内部，args 和 kwargs 分别是什么数据类型？",
+      "options": [
+        "list 和 dict",
+        "tuple 和 dict",
+        "set 和 list",
+        "tuple 和 tuple"
+      ],
+      "answer": 1,
+      "explain": "*args 会把多余的位置参数打包成不可变的 tuple（元组），**kwargs 会把多余的关键字参数打包成 dict（字典）。"
+    },
+    {
+      "q": "定义 def push(x, arr=[]): arr.append(x); return arr，依次执行 push(1) 和 push(2) 后，第二次返回值是？",
+      "options": [
+        "[2]",
+        "[1]",
+        "[1, 2]",
+        "报错 TypeError"
+      ],
+      "answer": 2,
+      "explain": "默认列表 arr=[] 在函数定义时只创建了一次，两次调用共享同一个列表对象，因此第二次会返回 [1, 2]。正确做法是使用 arr=None 并在函数体内初始化。"
+    }
+  ]
+}

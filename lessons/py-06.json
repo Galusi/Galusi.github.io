@@ -1,0 +1,86 @@
+{
+  "id": "py-06",
+  "track": "python",
+  "num": "06",
+  "why": "程序里算出来的字典一旦运行结束就会随内存消失，真实工程需要把配置和结果持久化成文件或 JSON；同时外部输入充满缺字段、坏格式和非法数值。掌握 JSON 序列化与防御式异常处理，脚本才不会因为一条脏数据直接崩掉整批任务。",
+  "title": "程序不只活在内存里：文件、JSON 序列化与防御式异常处理",
+  "subtitle": "把内存里的字典变成跨语言通用的 JSON 文本，学会用 with 安全管理资源、用 try / except / finally 精准捕获异常并优雅兜底脏数据。",
+  "duration": "7 MIN",
+  "objectives": [
+    "熟练用 json.dumps() 与 json.loads() 在 Python 字典/列表和 JSON 字符串之间无损互转",
+    "理解为何磁盘文件读写必须套上 with open(...) as f:，并在浏览器沙盒里用内存文件流 io.StringIO 实战演练",
+    "写出防御式 try / except / finally：精准捕获特定异常类型，跳过坏记录而不静默吞掉未知 Bug"
+  ],
+  "sections": [
+    {
+      "heading": "1. 持久化与容错双保险：JSON 序列化 + 精准异常捕获",
+      "body": [
+        "内存里的 Python 字典没法直接存进硬盘或发给网页前端，必须先「压扁」成一串纯文本——这就是**序列化（Serialization）**。在工程世界里，最通用的格式就是 **JSON**：`json.dumps(obj)` 把对象变成 JSON 字符串，`json.loads(text)` 把 JSON 字符串还原成 Python 字典/列表。",
+        "在本地电脑读写磁盘文件时，永远用 `with open(\"cfg.json\", \"r\", encoding=\"utf-8\") as f:`——哪怕中途报错，`with` 上下文管理器也会保证立刻关闭文件句柄，绝不泄露资源。而在当前浏览器沙盒里没有宿主机硬盘，我们可以用标准库的内存文件对象 `io.StringIO` 搭配完全相同的 `with` 语法来模拟文件读写。",
+        "面对不可信的外部输入，别等程序崩溃再救火，而是用 `try / except / finally` 给高危操作穿上防弹衣："
+      ],
+      "table": {
+        "headers": ["常见异常类型", "典型触发场景", "防御式处理建议"],
+        "rows": [
+          ["`ValueError`", "`int(\"abc\")` 或 `json.loads(\"{坏格式\")`", "记录坏行号并跳过，或回退到安全默认值"],
+          ["`KeyError`", "访问字典里不存在的键 `obj[\"score\"]`", "改用 `obj.get(\"score\", 0)` 或捕获 `KeyError`"],
+          ["`TypeError`", "把 `None` 或字符串当数字计算 `None + 1`", "先校验类型或纳入 `except (ValueError, TypeError)`"],
+          ["`ZeroDivisionError`", "批处理样本为空时 `total / count`", "先判断 `count == 0` 或显式捕获兜底"]
+        ]
+      },
+      "callout": {
+        "kind": "tip",
+        "title": "工程红线：绝对不要写光秃秃的 except: pass",
+        "text": "裸写的 `except:` 会把变量拼写错误（`NameError`）甚至手动中断一起吞掉，让你在排查 Bug 时彻底抓瞎。务必**明确写出要捕获的异常元组**，如 `except (ValueError, KeyError) as e:`，并把错误计数或原因记下来。"
+      }
+    },
+    {
+      "heading": "2. 动手跑一段：内存文件流 JSON 序列化 + 脏日志容错清洗",
+      "body": [
+        "下面这段代码在浏览器内存里演示了完整的工程链路：先用 `with io.StringIO() as f:` 把实验配置写成 JSON 文本并读回验证；再用 `try / except / finally` 安全解析一批混有损坏行与缺失字段的 JSONL 日志，不让单条坏数据中断批处理。"
+      ],
+      "code": {
+        "id": "py06-demo",
+        "title": "JSON 序列化、with 内存文件流与 try / except / finally",
+        "starter": "import json\nimport io\n\n# 1. 内存文件流模拟 with open(...) 写入与读取 JSON\nconfig = {\"model\": \"xgboost\", \"lr\": 0.05, \"features\": [\"temp\", \"pressure\"]}\nwith io.StringIO() as buf:\n    buf.write(json.dumps(config))\n    saved_text = buf.getvalue()\n\nprint(\"序列化后的 JSON 文本:\", saved_text)\nrestored = json.loads(saved_text)\nprint(\"反序列化还原对象:\", restored[\"model\"], restored[\"features\"])\n\n# 2. 防御式解析混有脏数据的 JSONL 日志流\nraw_logs = [\n    '{\"id\": 1, \"latency_ms\": 12.5}',\n    '{broken json line',                 # 坏 JSON 格式 -> ValueError\n    '{\"id\": 3}',                         # 缺 latency_ms -> KeyError\n    '{\"id\": 4, \"latency_ms\": \"N/A\"}',    # 非法数值 -> ValueError\n    '{\"id\": 5, \"latency_ms\": 18.0}',\n]\n\nlatencies = []\nfailed = 0\nprocessed = 0\nfor idx, line in enumerate(raw_logs, start=1):\n    try:\n        record = json.loads(line)\n        val = float(record[\"latency_ms\"])\n    except (ValueError, KeyError, TypeError) as e:\n        failed += 1\n        print(f\"[WARN] 第 {idx} 行已跳过 ({type(e).__name__})\")\n    else:\n        latencies.append(val)\n    finally:\n        # 无论成功还是报错都会执行，适合统计进度或释放资源\n        processed += 1\n\nprint(f\"\\n共扫描 {processed} 行: 成功 {len(latencies)} 条, 跳过 {failed} 条, 有效值={latencies}\")"
+      }
+    },
+    {
+      "heading": "3. 小练习：写一个防崩溃的批量 JSON 评分解析器",
+      "body": [
+        "请补全 `parse_valid_scores(lines)`：遍历字符串列表 `lines`，逐行用 `json.loads` 解析并取出 `float(obj[\"score\"])` 放入 `valid` 列表；若该行 JSON 损坏、缺少 `\"score\"` 键、或 `\"score\"` 无法转为浮点数（如 `None` 或 `\"bad\"`），不要崩溃，而是将 `errors` 加 1。最后返回 `(valid, errors)`。"
+      ],
+      "code": {
+        "id": "py06-ex",
+        "title": "动手挑战：防御式解析脏 JSON 数据",
+        "starter": "import json\n\ndef parse_valid_scores(lines):\n    valid = []\n    errors = 0\n    # TODO: 遍历 lines，用 try/except 精准捕获 (ValueError, KeyError, TypeError)\n    return valid, errors\n\nsample = [\n    '{\"score\": 92.5}',\n    'not-json',\n    '{\"name\": \"no-score\"}',\n    '{\"score\": null}',\n    '{\"score\": \"88.0\"}',\n]\nprint(parse_valid_scores(sample))",
+        "test": "lines = [\n    '{\"score\": 92.5}',\n    'not-json',\n    '{\"name\": \"no-score\"}',\n    '{\"score\": null}',\n    '{\"score\": \"bad\"}',\n    '{\"score\": \"88.0\"}',\n    '{\"score\": 100}',\n]\nvalid, errs = parse_valid_scores(lines)\nassert valid == [92.5, 88.0, 100.0], f'有效分数不符: {valid}'\nassert errs == 4, f'期望跳过 4 条脏数据，但得到 {errs}'\nprint('PASS: 防御式 JSON 解析器通过全部脏数据测试！')",
+        "solution": "import json\n\ndef parse_valid_scores(lines):\n    valid = []\n    errors = 0\n    for line in lines:\n        try:\n            obj = json.loads(line)\n            val = float(obj[\"score\"])\n            valid.append(val)\n        except (ValueError, KeyError, TypeError):\n            errors += 1\n    return valid, errors\n\nsample = [\n    '{\"score\": 92.5}',\n    'not-json',\n    '{\"name\": \"no-score\"}',\n    '{\"score\": null}',\n    '{\"score\": \"88.0\"}',\n]\nprint(parse_valid_scores(sample))"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "q": "json.dumps() 和 json.loads() 的作用分别是？",
+      "options": [
+        "dumps 读取文件，loads 写入文件",
+        "dumps 把 Python 对象转成 JSON 字符串，loads 把 JSON 字符串还原成 Python 对象",
+        "dumps 删除空字段，loads 压缩内存",
+        "两者功能完全一样，只是别名"
+      ],
+      "answer": 1,
+      "explain": "记忆技巧：末尾的 s 代表 string（字符串）。dump-s 是「倒成字符串」，load-s 是「从字符串加载回来」。"
+    },
+    {
+      "q": "在 try / except / finally 结构中，finally 代码块什么时候会执行？",
+      "options": [
+        "只有在 try 发生异常时才执行",
+        "只有在 try 没有发生异常时才执行",
+        "无论是否发生异常（甚至 try 里提前 return），离开前都会执行",
+        "只有程序内存不足时才执行"
+      ],
+      "answer": 2,
+      "explain": "finally 专门用于释放锁、关闭连接、清理临时状态等收尾工作，无论 try 是否报错都会保证执行。"
+    }
+  ]
+}

@@ -2,7 +2,8 @@
   "id": "py-03",
   "track": "python",
   "num": "03",
-  "title": "流程控制与列表推导式",
+  "why": "有了批量容器后，每天都要做过滤、清洗、转换和排序。学会 Python 原生迭代器和推导式，能把 15 行绕口循环压缩成 1 行一眼看懂的清晰表达。",
+  "title": "批量清洗与转换数据：流程控制与列表推导式",
   "subtitle": "告别 C 风格的下标循环 `for i in range(len(arr))`，学会用 `enumerate`、`zip` 和推导式写出既短又清晰的数据清洗代码。",
   "duration": "7 MIN",
   "objectives": [

@@ -13,7 +13,7 @@ themeBtn?.addEventListener("click", () => {
   setTheme(document.documentElement.getAttribute("data-theme") === "ink" ? "paper" : "ink");
 });
 
-// 2. Self-Hosted MicroPython + NumPy (ulab) Runtime
+// 2. Self-Hosted MicroPython + NumPy (ulab) Runtime (Lazy / Idle Loaded — zero render blocking!)
 const pyPill = document.getElementById("py-engine-pill");
 const pyText = document.getElementById("py-engine-text");
 let mpInstance = null;
@@ -24,6 +24,7 @@ let activeStderr = [];
 async function ensurePython() {
   if (mpInstance) return mpInstance;
   if (!mpPromise) {
+    pyPill?.classList.add("loading");
     if (pyText) pyText.textContent = "加载 PYTHON…";
     mpPromise = loadMicroPython({
       url: "/py/micropython-ulab.wasm",
@@ -37,30 +38,35 @@ from ulab import numpy as _np
 sys.modules["numpy"] = _np
 `);
         mpInstance = mp;
+        pyPill?.classList.remove("loading");
         pyPill?.classList.add("ready");
-        if (pyText) pyText.textContent = "PYTHON 3 + NUMPY READY";
+        if (pyText) pyText.textContent = "PYTHON 3 + NUMPY";
         return mp;
       })
       .catch((e) => {
         mpPromise = null;
-        if (pyText) pyText.textContent = "PYTHON 加载失败";
+        pyPill?.classList.remove("loading");
+        if (pyText) pyText.textContent = "PYTHON 重试";
         throw e;
       });
   }
   return mpPromise;
 }
 
-// Preload gently in background after paint
-setTimeout(() => {
-  ensurePython().catch(() => {});
-}, 350);
+function schedulePythonIdlePreload() {
+  if (mpInstance || mpPromise) return;
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(() => ensurePython().catch(() => {}), { timeout: 3500 });
+  } else {
+    setTimeout(() => ensurePython().catch(() => {}), 2200);
+  }
+}
 
 async function runPythonCode(code) {
   const mp = await ensurePython();
   activeStdout = [];
   activeStderr = [];
   try {
-    // Isolate per-run namespace to avoid leaking variables across lessons
     const wrapped = `
 _ns = {}
 exec(${JSON.stringify(code)}, _ns, _ns)
@@ -73,51 +79,40 @@ exec(${JSON.stringify(code)}, _ns, _ns)
   }
 }
 
-// 3. Mastery Progress Store
+// 3. Mastery Progress & Last-Visited Persistence
 const DONE_KEY = "alusi-learn-done";
-function loadDone() {
+const LAST_KEY = "alusi-learn-last";
+let doneSet = (() => {
   try {
     return new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]"));
   } catch {
     return new Set();
   }
-}
-let doneSet = loadDone();
+})();
 function saveDone() {
   localStorage.setItem(DONE_KEY, JSON.stringify([...doneSet]));
 }
 
-// 4. Curriculum & Lesson State
+// 4. Curriculum & View State
 let curriculum = null;
-let readyLessons = [];
+let currentCourseId = null;
 let currentLessonId = null;
-let trackFilter = "all";
+let hubCategory = "all";
 let activeWidgetCleanups = [];
 
+const hubView = document.getElementById("hub-view");
+const courseView = document.getElementById("course-view");
+const hubHomeBtn = document.getElementById("hub-home-btn");
+const topbarCourseName = document.getElementById("topbar-course-name");
+const drawerToggle = document.getElementById("drawer-toggle");
 const railEl = document.getElementById("syllabus-rail");
 const scrimEl = document.getElementById("rail-scrim");
 const navEl = document.getElementById("syllabus-nav");
+const courseSwitcher = document.getElementById("course-switcher");
+const railCourseProg = document.getElementById("rail-course-prog");
 const progressPill = document.getElementById("progress-pill");
 const loadingEl = document.getElementById("lesson-loading");
 const articleEl = document.getElementById("lesson-article");
-const soonEl = document.getElementById("soon-card");
-
-document.getElementById("drawer-toggle")?.addEventListener("click", () => {
-  railEl.classList.toggle("open");
-  scrimEl.hidden = !railEl.classList.contains("open");
-});
-scrimEl?.addEventListener("click", () => {
-  railEl.classList.remove("open");
-  scrimEl.hidden = true;
-});
-
-document.querySelectorAll(".track-tab").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    trackFilter = btn.dataset.track;
-    document.querySelectorAll(".track-tab").forEach((b) => b.classList.toggle("active", b === btn));
-    renderSyllabus();
-  });
-});
 
 function escapeHtml(s) {
   return String(s || "")
@@ -133,10 +128,38 @@ function formatInline(s) {
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 }
 
-function updateProgressUI() {
-  const readyCount = readyLessons.length;
-  const doneCount = readyLessons.filter((l) => doneSet.has(l.id)).length;
-  if (progressPill) progressPill.textContent = `已掌握 ${doneCount}/${readyCount}`;
+function getCourseLessons(course) {
+  return (course.stages || []).flatMap((st) => st.lessons || []);
+}
+
+function getAllInteractiveLessons() {
+  if (!curriculum) return [];
+  return curriculum.tracks.flatMap((c) => getCourseLessons(c).filter((l) => l.status === "ready"));
+}
+
+function findLessonContext(lessonId) {
+  for (const course of curriculum.tracks) {
+    const lessons = getCourseLessons(course);
+    const meta = lessons.find((l) => l.id === lessonId);
+    if (meta) return { course, meta, lessons };
+  }
+  return null;
+}
+
+function updateGlobalProgress() {
+  const all = getAllInteractiveLessons();
+  const done = all.filter((l) => doneSet.has(l.id)).length;
+  if (progressPill) progressPill.textContent = `已掌握 ${done}/${all.length}`;
+
+  if (currentCourseId && curriculum) {
+    const c = curriculum.tracks.find((t) => t.id === currentCourseId);
+    if (c && railCourseProg) {
+      const cl = getCourseLessons(c).filter((l) => l.status === "ready");
+      const cd = cl.filter((l) => doneSet.has(l.id)).length;
+      railCourseProg.textContent = `${cd}/${cl.length} 课`;
+    }
+  }
+
   const mBtn = document.getElementById("master-btn");
   if (mBtn && currentLessonId) {
     const isDone = doneSet.has(currentLessonId);
@@ -145,18 +168,110 @@ function updateProgressUI() {
   }
 }
 
-function renderSyllabus() {
-  if (!curriculum || !navEl) return;
-  const tracks = curriculum.tracks.filter((t) => trackFilter === "all" || t.id === trackFilter);
-  navEl.innerHTML = tracks
+// 5. Render Course Catalog Hub (/learn/)
+function renderHub() {
+  cleanupWidgets();
+  currentCourseId = null;
+  currentLessonId = null;
+  hubView.hidden = false;
+  courseView.hidden = true;
+  drawerToggle.hidden = true;
+  hubHomeBtn.classList.add("active");
+  if (topbarCourseName) topbarCourseName.textContent = "ACADEMY";
+  document.title = "互动课堂 · ACADEMY — ALUSI LAB";
+
+  // Resume card if user has visited a lesson before
+  const lastId = localStorage.getItem(LAST_KEY);
+  const resumeCard = document.getElementById("hub-resume-card");
+  const lastCtx = lastId ? findLessonContext(lastId) : null;
+  if (lastCtx && lastCtx.meta.status === "ready") {
+    resumeCard.hidden = false;
+    document.getElementById("hub-resume-title").textContent = `${lastCtx.meta.num}. ${lastCtx.meta.title}`;
+    document.getElementById("hub-resume-meta").textContent = `${lastCtx.course.title} · ${lastCtx.meta.duration}`;
+    document.getElementById("hub-resume-btn").onclick = () => openLesson(lastId, true);
+  } else {
+    resumeCard.hidden = true;
+  }
+
+  // Dynamic category tabs (scales automatically as new course categories are added)
+  const catRoot = document.getElementById("hub-cat-tabs");
+  const cats = curriculum.categories || [{ id: "all", label: "全部课程" }];
+  catRoot.innerHTML = cats
+    .map((c) => `<button class="cat-tab${c.id === hubCategory ? " active" : ""}" data-cat="${escapeHtml(c.id)}" type="button">${escapeHtml(c.label)}</button>`)
+    .join("");
+  catRoot.querySelectorAll(".cat-tab").forEach((b) => {
+    b.addEventListener("click", () => {
+      hubCategory = b.dataset.cat;
+      renderHub();
+    });
+  });
+
+  const allReady = getAllInteractiveLessons();
+  const totalDone = allReady.filter((l) => doneSet.has(l.id)).length;
+  document.getElementById("hub-overall-stat").textContent = `${curriculum.tracks.length} 门课程 · 共 ${allReady.length} 节互动课 · 已掌握 ${totalDone} 节`;
+
+  const visibleCourses = curriculum.tracks.filter((c) => hubCategory === "all" || c.category === hubCategory);
+  const grid = document.getElementById("hub-grid");
+  grid.innerHTML = visibleCourses
+    .map((c) => {
+      const lessons = getCourseLessons(c);
+      const readyL = lessons.filter((l) => l.status === "ready");
+      const doneL = readyL.filter((l) => doneSet.has(l.id));
+      const pct = readyL.length ? Math.round((doneL.length / readyL.length) * 100) : 0;
+      const firstUnfinished = readyL.find((l) => !doneSet.has(l.id)) || readyL[0];
+      const stagesHtml = (c.stages || [])
+        .map((st) => `<div class="cc-stage-row"><span>${escapeHtml(st.name)}</span><span class="mono cc-stage-count">${st.lessons.length} 课</span></div>`)
+        .join("");
+
+      return `
+        <article class="course-card">
+          <div>
+            <div class="cc-top">
+              <span class="mono kicker-pill">${escapeHtml(c.badge)}</span>
+              <span class="mono cc-level">${escapeHtml(c.level || "")}</span>
+            </div>
+            <h2 class="cc-title">${escapeHtml(c.title)}</h2>
+            <p class="cc-tagline">${escapeHtml(c.tagline || "")}</p>
+            <div class="cc-stages">${stagesHtml}</div>
+            ${c.prereq ? `<div class="cc-prereq">前置建议：${escapeHtml(c.prereq)}</div>` : ""}
+          </div>
+          <div class="cc-foot">
+            <div class="cc-prog-wrap">
+              <span class="mono cc-prog-text">进度 ${doneL.length}/${readyL.length} (${pct}%)</span>
+              <div class="cc-prog-bar"><div class="cc-prog-fill" style="width:${pct}%"></div></div>
+            </div>
+            <button class="action-btn primary cc-enter-btn" data-first-id="${escapeHtml(firstUnfinished?.id || "")}" type="button">
+              ${doneL.length > 0 ? "继续学习 →" : "开始学习 →"}
+            </button>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  grid.querySelectorAll(".cc-enter-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      const lid = b.dataset.firstId;
+      if (lid) openLesson(lid, true);
+    });
+  });
+
+  updateGlobalProgress();
+}
+
+// 6. Render Single-Course Sidebar
+function renderCourseSidebar(course) {
+  if (!course || !navEl) return;
+  courseSwitcher.innerHTML = curriculum.tracks
+    .map((t) => `<option value="${escapeHtml(t.id)}"${t.id === course.id ? " selected" : ""}>${escapeHtml(t.title)}</option>`)
+    .join("");
+
+  navEl.innerHTML = (course.stages || [])
     .map(
-      (tr) => `
-      <div class="track-group">
-        <div class="track-group-head">
-          <div class="mono track-badge">${escapeHtml(tr.badge)}</div>
-          <div class="track-title">${escapeHtml(tr.title)}</div>
-        </div>
-        ${tr.lessons
+      (st) => `
+      <div class="stage-group">
+        <div class="stage-label">${escapeHtml(st.name)}</div>
+        ${(st.lessons || [])
           .map((ls) => {
             const isActive = ls.id === currentLessonId;
             const isDone = doneSet.has(ls.id);
@@ -164,8 +279,6 @@ function renderSyllabus() {
               ? '<span class="syl-tag done">已掌握</span>'
               : ls.status === "reading"
               ? '<span class="syl-tag link">精读馆 ↗</span>'
-              : ls.status === "soon"
-              ? '<span class="syl-tag">路线图</span>'
               : "";
             if (ls.status === "reading" && ls.href) {
               return `
@@ -179,7 +292,7 @@ function renderSyllabus() {
               `;
             }
             return `
-              <button class="syl-item${isActive ? " active" : ""}${ls.status === "soon" ? " soon" : ""}" data-lesson-id="${escapeHtml(ls.id)}" type="button">
+              <button class="syl-item${isActive ? " active" : ""}" data-lesson-id="${escapeHtml(ls.id)}" type="button">
                 <span class="syl-num mono">${escapeHtml(ls.num)}</span>
                 <div class="syl-text">
                   <div class="syl-name">${escapeHtml(ls.title)}</div>
@@ -203,7 +316,36 @@ function renderSyllabus() {
   });
 }
 
-// 5. Embedded Interactive Mini-Widgets for ML Lessons (opt / cluster / bo)
+courseSwitcher?.addEventListener("change", () => {
+  const c = curriculum.tracks.find((t) => t.id === courseSwitcher.value);
+  if (!c) return;
+  const first = getCourseLessons(c).find((l) => l.status === "ready");
+  if (first) openLesson(first.id, true);
+});
+
+function goHub(pushUrl = true) {
+  if (pushUrl) {
+    const u = new URL(location.href);
+    u.searchParams.delete("id");
+    u.searchParams.delete("course");
+    history.replaceState(null, "", u.toString());
+  }
+  renderHub();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+hubHomeBtn?.addEventListener("click", () => goHub(true));
+document.getElementById("rail-back-hub")?.addEventListener("click", () => goHub(true));
+drawerToggle?.addEventListener("click", () => {
+  railEl.classList.toggle("open");
+  scrimEl.hidden = !railEl.classList.contains("open");
+});
+scrimEl?.addEventListener("click", () => {
+  railEl.classList.remove("open");
+  scrimEl.hidden = true;
+});
+
+// 7. Embedded Interactive Mini-Widgets for ML Lessons (opt / cluster / bo)
 function mountInlineWidget(container, type) {
   const wrap = document.createElement("div");
   wrap.className = "widget-box";
@@ -245,21 +387,16 @@ function mountInlineWidget(container, type) {
     return {
       dark,
       bg: dark ? "#0d121d" : "#f4f7ff",
-      grid: dark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)",
       muted: dark ? "#94a3b8" : "#64748b",
       accent: dark ? "#60a5fa" : "#2563eb",
       accentSoft: dark ? "rgba(96,165,250,0.22)" : "rgba(37,99,235,0.16)",
       emerald: dark ? "#34d399" : "#059669",
       amber: dark ? "#fbbf24" : "#d97706",
-      rose: dark ? "#fb7185" : "#e11d48",
     };
   };
 
   if (type === "opt") {
-    let kind = "valley";
-    let step = 0;
-    let running = true;
-    let runners = [];
+    let kind = "valley", step = 0, running = true, runners = [];
     const lands = {
       valley: { f: (x, y) => 0.14 * (x - 0.68) ** 2 + 2.6 * y * y, grad: (x, y) => [0.28 * (x - 0.68), 5.2 * y], min: [0.68, 0], start: [-0.78, 0.56] },
       saddle: { f: (x, y) => 0.9 * x * x - 1.25 * y * y + 0.95 * y ** 4 + 0.5, grad: (x, y) => [1.8 * x, -2.5 * y + 3.8 * y ** 3], min: [0, 0.78], start: [-0.62, 0.06] },
@@ -293,13 +430,9 @@ function mountInlineWidget(container, type) {
     spawn();
 
     const loop = () => {
-      const P = pal();
-      const l = lands[kind];
-      g.fillStyle = P.bg;
-      g.fillRect(0, 0, W, H);
-      // Draw fast analytical contour grid
-      const cells = 38;
-      const cw = W / cells, ch = H / cells;
+      const P = pal(), l = lands[kind];
+      g.fillStyle = P.bg; g.fillRect(0, 0, W, H);
+      const cells = 38, cw = W / cells, ch = H / cells;
       for (let iy = 0; iy < cells; iy++) {
         for (let ix = 0; ix < cells; ix++) {
           const v = l.f(((ix + 0.5) / cells) * 2 - 1, ((iy + 0.5) / cells) * 2 - 1);
@@ -517,24 +650,32 @@ function mountInlineWidget(container, type) {
   });
 }
 
-// 6. Render Lesson Page
 function cleanupWidgets() {
   activeWidgetCleanups.forEach((fn) => fn());
   activeWidgetCleanups = [];
 }
 
-function renderLessonDoc(doc) {
+// 8. Render Focused Lesson Document
+function renderLessonDoc(course, meta, doc) {
   cleanupWidgets();
   loadingEl.hidden = true;
-  soonEl.hidden = true;
   articleEl.hidden = false;
 
-  const trackLabel = doc.track === "python" ? "TRACK A · PYTHON" : "TRACK B · ML & AI";
   document.title = `${doc.title} · 互动课堂 — ALUSI LAB`;
-  document.getElementById("lh-kicker").textContent = `${trackLabel} · LESSON ${doc.num}`;
-  document.getElementById("lh-duration").textContent = doc.duration || "8 MIN";
+  if (topbarCourseName) topbarCourseName.textContent = course.title;
+  document.getElementById("lh-kicker").textContent = `${course.badge} · LESSON ${meta.num}`;
+  document.getElementById("lh-duration").textContent = doc.duration || meta.duration || "8 MIN";
   document.getElementById("lh-title").textContent = doc.title;
   document.getElementById("lh-subtitle").textContent = doc.subtitle || "";
+
+  const whyBox = document.getElementById("lh-why");
+  const whyText = document.getElementById("lh-why-text");
+  if (doc.why) {
+    whyBox.hidden = false;
+    whyText.textContent = doc.why;
+  } else {
+    whyBox.hidden = true;
+  }
 
   const objBox = document.getElementById("lh-objectives");
   const objList = document.getElementById("lh-obj-list");
@@ -563,11 +704,10 @@ function renderLessonDoc(doc) {
     }
     el.innerHTML = html;
 
-    if (sec.widget) {
-      mountInlineWidget(el, sec.widget.type);
-    }
+    if (sec.widget) mountInlineWidget(el, sec.widget.type);
 
     if (sec.code) {
+      schedulePythonIdlePreload();
       const pyBox = document.createElement("div");
       pyBox.className = "py-box";
       const hasTest = Boolean(sec.code.test);
@@ -584,7 +724,7 @@ function renderLessonDoc(doc) {
         </div>
         <textarea class="py-editor" spellcheck="false"></textarea>
         <div class="py-out-wrap">
-          <div class="py-out-label mono">OUTPUT (REAL PYTHON 3 · WASM)</div>
+          <div class="py-out-label mono">OUTPUT (REAL PYTHON 3 + NUMPY · WASM)</div>
           <pre class="py-out idle">点击「▶ 运行」或按 ⌘/Ctrl + Enter 立即执行…</pre>
         </div>
       `;
@@ -595,8 +735,7 @@ function renderLessonDoc(doc) {
       const solBtn = pyBox.querySelector(".py-btn.sol");
       const rstBtn = pyBox.querySelector(".py-btn.rst");
       ed.value = sec.code.starter || "";
-      // Auto-fit textarea height cleanly
-      ed.style.height = `${Math.min(360, Math.max(150, (ed.value.split("\n").length + 2) * 21.5))}px`;
+      ed.style.height = `${Math.min(380, Math.max(150, (ed.value.split("\n").length + 2) * 21.5))}px`;
 
       const execRunner = async (appendTest = false) => {
         runBtn.disabled = true;
@@ -624,9 +763,7 @@ function renderLessonDoc(doc) {
 
       runBtn.addEventListener("click", () => execRunner(false));
       checkBtn?.addEventListener("click", () => execRunner(true));
-      solBtn?.addEventListener("click", () => {
-        ed.value = sec.code.solution;
-      });
+      solBtn?.addEventListener("click", () => { ed.value = sec.code.solution; });
       rstBtn.addEventListener("click", () => {
         ed.value = sec.code.starter || "";
         outEl.className = "py-out idle";
@@ -653,7 +790,6 @@ function renderLessonDoc(doc) {
       cb.innerHTML = `<div class="callout-title">${escapeHtml(sec.callout.title)}</div><div class="callout-body">${formatInline(sec.callout.text)}</div>`;
       el.appendChild(cb);
     }
-
     secRoot.appendChild(el);
   }
 
@@ -691,20 +827,21 @@ function renderLessonDoc(doc) {
     quizBox.hidden = true;
   }
 
-  // Prev / Next Ready Lesson buttons
-  const idx = readyLessons.findIndex((l) => l.id === doc.id);
+  // Prev / Next lesson within current course
+  const courseReady = getCourseLessons(course).filter((l) => l.status === "ready");
+  const idx = courseReady.findIndex((l) => l.id === doc.id);
   const prevBtn = document.getElementById("prev-lesson-btn");
   const nextBtn = document.getElementById("next-lesson-btn");
   if (idx > 0) {
     prevBtn.hidden = false;
-    prevBtn.onclick = () => openLesson(readyLessons[idx - 1].id, true);
+    prevBtn.onclick = () => openLesson(courseReady[idx - 1].id, true);
   } else prevBtn.hidden = true;
-  if (idx >= 0 && idx < readyLessons.length - 1) {
+  if (idx >= 0 && idx < courseReady.length - 1) {
     nextBtn.hidden = false;
-    nextBtn.onclick = () => openLesson(readyLessons[idx + 1].id, true);
+    nextBtn.onclick = () => openLesson(courseReady[idx + 1].id, true);
   } else nextBtn.hidden = true;
 
-  updateProgressUI();
+  updateGlobalProgress();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
@@ -713,61 +850,73 @@ document.getElementById("master-btn")?.addEventListener("click", () => {
   if (doneSet.has(currentLessonId)) doneSet.delete(currentLessonId);
   else doneSet.add(currentLessonId);
   saveDone();
-  updateProgressUI();
-  renderSyllabus();
-});
-
-document.getElementById("back-ready-btn")?.addEventListener("click", () => {
-  if (readyLessons.length) openLesson(readyLessons[0].id, true);
+  updateGlobalProgress();
+  const c = curriculum.tracks.find((t) => t.id === currentCourseId);
+  if (c) renderCourseSidebar(c);
 });
 
 async function openLesson(id, pushUrl = false) {
-  currentLessonId = id;
-  if (pushUrl) {
-    const u = new URL(location.href);
-    u.searchParams.set("id", id);
-    history.replaceState(null, "", u.toString());
+  const ctx = findLessonContext(id);
+  if (!ctx) {
+    goHub(false);
+    return;
   }
-  renderSyllabus();
-
-  const meta = curriculum.tracks.flatMap((t) => t.lessons).find((l) => l.id === id);
-  if (meta && meta.status === "soon") {
-    cleanupWidgets();
-    loadingEl.hidden = true;
-    articleEl.hidden = true;
-    soonEl.hidden = false;
-    document.getElementById("soon-title").textContent = `${meta.num}. ${meta.title}`;
-    document.getElementById("soon-summary").textContent = meta.summary || "";
-    window.scrollTo({ top: 0, behavior: "instant" });
+  const { course, meta } = ctx;
+  if (meta.status === "reading" && meta.href) {
+    location.href = meta.href;
     return;
   }
 
+  currentCourseId = course.id;
+  currentLessonId = id;
+  localStorage.setItem(LAST_KEY, id);
+
+  if (pushUrl) {
+    const u = new URL(location.href);
+    u.searchParams.set("id", id);
+    u.searchParams.delete("course");
+    history.replaceState(null, "", u.toString());
+  }
+
+  hubView.hidden = true;
+  courseView.hidden = false;
+  drawerToggle.hidden = false;
+  hubHomeBtn.classList.remove("active");
+  renderCourseSidebar(course);
+  updateGlobalProgress();
+
   loadingEl.hidden = false;
   articleEl.hidden = true;
-  soonEl.hidden = true;
   try {
     const resp = await fetch(`/lessons/${encodeURIComponent(id)}.json`);
     if (!resp.ok) throw new Error("Not found");
     const doc = await resp.json();
-    renderLessonDoc(doc);
+    renderLessonDoc(course, meta, doc);
   } catch {
     loadingEl.textContent = "未能加载该章节，请从左侧大纲重新选择。";
   }
 }
 
-// 7. Bootstrap
+// 9. Bootstrap
 fetch("/lessons/curriculum.json")
   .then((r) => r.json())
   .then((data) => {
     curriculum = data;
-    readyLessons = curriculum.tracks.flatMap((t) => t.lessons).filter((l) => l.status === "ready");
-    updateProgressUI();
-    const reqId = new URLSearchParams(location.search).get("id");
-    const firstId = reqId && curriculum.tracks.some((t) => t.lessons.some((l) => l.id === reqId))
-      ? reqId
-      : "ml-04"; // Open K-Means/DBSCAN or py-01 cleanly (default py-01 if no param? Let's default py-01!)
-    openLesson(reqId ? firstId : "py-01", false);
+    const params = new URLSearchParams(location.search);
+    const reqId = params.get("id");
+    const reqCourse = params.get("course");
+
+    if (reqId) {
+      openLesson(reqId, false);
+    } else if (reqCourse) {
+      const c = curriculum.tracks.find((t) => t.id === reqCourse);
+      const first = c ? getCourseLessons(c).find((l) => l.status === "ready") : null;
+      if (first) openLesson(first.id, false);
+      else renderHub();
+    } else {
+      renderHub();
+    }
   })
   .catch(() => {
-    loadingEl.textContent = "课程大纲加载失败，请刷新重试。";
+    document.getElementById("hub-grid").innerHTML = '<div class="lesson-loading mono">课程大纲加载失败，请刷新重试。</div>';
   });

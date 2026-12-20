@@ -1,0 +1,87 @@
+{
+  "id": "py-07",
+  "track": "python",
+  "num": "07",
+  "why": "遇到 100 万条日志或几十 GB 数据集时，一次性读进 list 会瞬间 OOM 爆内存；而想给项目里 20 个函数统一加上耗时统计或日志，逐个改源码又脏又易漏。生成器 yield 实现「按需吐出一条算一条」，装饰器 @ 实现「不改原函数就能挂外挂」。",
+  "title": "数据太大塞不进内存怎么办：迭代器、生成器与装饰器",
+  "subtitle": "用 yield 把百万级数据流变成「要一条才算一条」的水龙头，再用闭包与 @decorator 语法糖不改一行源码给函数插上计时器。",
+  "duration": "8 MIN",
+  "objectives": [
+    "分清列表（一次性全算完占满内存）与生成器（惰性按需计算、常量级内存）的底层差异",
+    "熟练用 yield 编写流式数据管道（如按 batch 切分训练样本），并避开「生成器只能消费一次」的坑",
+    "看透 @decorator 的本质：它只是 func = decorator(func) 的语法糖，底层靠函数一等公民与闭包实现"
+  ],
+  "sections": [
+    {
+      "heading": "1. 两个看似高级、实则极简的机制：水龙头（yield）与包装盒（@）",
+      "body": [
+        "**生成器（Generator）就像水龙头**：普通函数一遇到 `return` 就把整桶结果交出来并彻底结束；而函数里只要出现 `yield`，调用它并不会立刻执行代码，而是返回一个生成器对象。每当你用 `next(g)` 或 `for` 循环索要下一条时，它才运行到下一个 `yield` 暂停、交出当前值并冻结现场——哪怕要处理 1 亿条数据，内存里同一时刻也只驻留 1 条！",
+        "**装饰器（Decorator）就像透明包装盒**：在 Python 里，函数本身也是普通对象，可以当参数传进另一个函数，并在内部定义一个 `wrapper(*args, **kwargs)` 把它包起来返回。写在函数头顶的 `@timer`，本质上和在下面手动写一行 `train = timer(train)` **百分之百等价**——零侵入给几十个函数统一加计时、重试、缓存或权限校验。"
+      ],
+      "table": {
+        "headers": ["对比维度", "列表 `[x*x for x in ...]`", "生成器 `(x*x for x in ...)` / `yield`"],
+        "rows": [
+          ["计算时机", "立刻全部算完并写入内存", "惰性求值，每次 `next()` 才算下一个"],
+          ["内存占用", "O(n)，百万条直接飙升数百 MB", "O(1)，始终只存当前这一条的状态"],
+          ["能否重复遍历", "可以无限次遍历与随机下标切片", "一次性耗尽，遍历完即空（需重新创建）"],
+          ["典型工程场景", "中小数据集、需要排序或反复随机读取", "读大文件、流式日志、深度学习 Batch DataLoader"]
+        ]
+      },
+      "callout": {
+        "kind": "tip",
+        "title": "避坑提醒：生成器是一次性的，倒完就空",
+        "text": "第一次 `sum(gen)` 把生成器消耗干净后，紧接着再写 `list(gen)` 只会拿到空列表 `[]`！如果你需要多次遍历同一份流数据，要么重新调用生成器函数，要么在确认数据量可控时显式 `data = list(gen)` 物化成列表。"
+      }
+    },
+    {
+      "heading": "2. 动手跑一段：流式 Batch 生成器 + @timer 耗时装饰器",
+      "body": [
+        "下面这段代码同时演示两大工程利器：先用 `yield` 写一个流式采样生成器（按需吐出前 3 条就停，绝不浪费算力去算后面 100 万条）；再手写一个 `@timer` 装饰器，不修改原函数内部任何逻辑就自动打印耗时。"
+      ],
+      "code": {
+        "id": "py07-demo",
+        "title": "yield 惰性流式生成 + @timer 无侵入计时装饰器",
+        "starter": "import time\n\n# 1. 用 yield 写一个惰性生成器：号称能产 100 万条，但要几条才算几条\ndef sensor_stream(n):\n    for i in range(n):\n        yield f\"frame_{i:06d}\"\n\nstream = sensor_stream(1_000_000)\nprint(\"只拉取前 3 条，完全不占百万内存:\")\nprint(\"  1:\", next(stream))\nprint(\"  2:\", next(stream))\nprint(\"  3:\", next(stream))\n\n# 2. 手写 @timer 装饰器（不改原函数源码，统一挂耗时统计）\ndef timer(fn):\n    def wrapper(*args, **kwargs):\n        t0 = time.ticks_ms()\n        result = fn(*args, **kwargs)\n        dt = time.ticks_diff(time.ticks_ms(), t0)\n        print(f\"[timer] 耗时 {dt} ms -> 返回值={result}\")\n        return result\n    return wrapper\n\n@timer\ndef sum_squares(limit):\n    # 用生成器表达式配合 sum()，零列表内存开销\n    return sum(x * x for x in range(limit))\n\nsum_squares(5000)\nsum_squares(15000)"
+      }
+    },
+    {
+      "heading": "3. 小练习：手写按批切分生成器 batch_iter + 兜底非负装饰器",
+      "body": [
+        "请完成以下两个经典小工具：",
+        "1) 生成器 `batch_iter(items, batch_size)`：用 `yield` 按 `batch_size` 逐批切分列表 `items`（最后一批不足 `batch_size` 也原样吐出）；",
+        "2) 装饰器 `clamp_non_negative(fn)`：包裹原函数，若原函数返回值小于 0 则返回 `0`，否则原样返回（类似 ReLU 激活/安全指标兜底）。"
+      ],
+      "code": {
+        "id": "py07-ex",
+        "title": "动手挑战：yield 分批生成器 + @clamp_non_negative 装饰器",
+        "starter": "def batch_iter(items, batch_size):\n    # TODO: 用 range(0, len(items), batch_size) 和 yield 逐批吐出切片\n    yield []\n\ndef clamp_non_negative(fn):\n    # TODO: 返回 wrapper(*args, **kwargs)，结果小于 0 时返回 0\n    return fn\n\n@clamp_non_negative\ndef delta(a, b):\n    return a - b\n\nprint(\"分批结果:\", list(batch_iter([1, 2, 3, 4, 5], 2)))\nprint(\"delta(3, 10) =\", delta(3, 10), \"| delta(10, 3) =\", delta(10, 3))",
+        "test": "gen = batch_iter([1, 2, 3, 4, 5], 2)\nfirst = next(gen)\nassert first == [1, 2], f'第一批应为 [1, 2]，但得到 {first}'\nrest = list(gen)\nassert rest == [[3, 4], [5]], f'剩余批次应为 [[3, 4], [5]]，但得到 {rest}'\nassert list(batch_iter([], 3)) == [], '空列表应产生 0 批'\nassert delta(3, 10) == 0, f'负数应被截断为 0，但得到 {delta(3, 10)}'\nassert delta(10, 3) == 7, f'正数应原样返回 7，但得到 {delta(10, 3)}'\nprint('PASS: yield 流式分批与 @decorator 全部通过！')",
+        "solution": "def batch_iter(items, batch_size):\n    for i in range(0, len(items), batch_size):\n        yield items[i:i + batch_size]\n\ndef clamp_non_negative(fn):\n    def wrapper(*args, **kwargs):\n        res = fn(*args, **kwargs)\n        return 0 if res < 0 else res\n    return wrapper\n\n@clamp_non_negative\ndef delta(a, b):\n    return a - b\n\nprint(\"分批结果:\", list(batch_iter([1, 2, 3, 4, 5], 2)))\nprint(\"delta(3, 10) =\", delta(3, 10), \"| delta(10, 3) =\", delta(10, 3))"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "q": "调用一个内部包含 yield 的函数 g = read_big_log() 时，立刻发生了什么？",
+      "options": [
+        "立刻把整个文件读进内存并返回一个大列表",
+        "函数体一行都不会立刻执行，而是直接返回一个等待被 next()/for 驱动的生成器对象",
+        "自动开启后台线程异步读取",
+        "立刻执行到最后一个 yield 然后关闭"
+      ],
+      "answer": 1,
+      "explain": "生成器函数被调用时只创建生成器对象并停在函数入口；直到外部调用 next(g) 或用 for 迭代时，才会按需执行到下一个 yield 暂停。"
+    },
+    {
+      "q": "在 def predict(x): 上方加上 @log_calls，在语法上严格等价于以下哪一句？",
+      "options": [
+        "predict = log_calls(predict())",
+        "predict = log_calls(predict)",
+        "log_calls = predict(log_calls)",
+        "predict.log_calls()"
+      ],
+      "answer": 1,
+      "explain": "@decorator 只是语法糖，它把函数对象本身（注意不带括号）传给装饰器，再把返回的新 wrapper 函数重新绑定回原函数名 predict。"
+    }
+  ]
+}

@@ -129,11 +129,13 @@
     return baseDictPromise;
   }
 
-  // Start loading context immediately, full dict slightly deferred so initial paint stays instant
+  // Start loading context immediately; defer 1.3MB full dict until browser is idle or first word lookup
   loadContextDict();
-  setTimeout(() => {
-    ensureBaseDict();
-  }, 450);
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(() => ensureBaseDict(), { timeout: 4000 });
+  } else {
+    setTimeout(() => ensureBaseDict(), 2200);
+  }
 
   // 4. Smart Lookup & English Lemmatizer
   function resolveCtx(word) {

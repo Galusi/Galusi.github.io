@@ -1,0 +1,86 @@
+{
+  "id": "py-08",
+  "track": "python",
+  "num": "08",
+  "why": "纯 Python 的 for 循环每算一次加法都要做动态类型检查和对象拆箱，处理几万个数就会肉眼可见地变慢。AI 与科学计算依然全靠 Python 写，秘密在于把重算全部外包给底层 C 连续内存批量执行的 NumPy——掌握向量化与广播，你就拿到了进入机器学习实战的门票。",
+  "title": "告别慢速 Python 循环：NumPy 数组与向量化计算思维",
+  "subtitle": "亲眼实测纯 Python 循环与 NumPy 向量化的速度差距，掌握 ndarray 连续内存、广播机制（Broadcasting）、点积与 Z-Score 标准化。",
+  "duration": "8 MIN",
+  "objectives": [
+    "理解为什么 NumPy 比纯 Python list 快一个数量级：同质连续内存 + 底层 C 循环消除逐元素解释开销",
+    "掌握广播机制（Broadcasting）与高频向量化算子：np.array、np.mean、np.std、np.sum、np.dot、np.sqrt",
+    "用向量化表达式替代显式 for 循环，3 行代码实现特征 Z-Score 标准化与余弦相似度"
+  ],
+  "sections": [
+    {
+      "heading": "1. 为什么 Python 这么慢，AI 却全用 Python？秘密在「胶水 + C 引擎」",
+      "body": [
+        "Python 的 `list` 非常灵活，可以同时塞整数、字符串和字典——代价是每个元素都是散落在内存各处的独立对象，列表里只存了一排指针。写 `for` 循环逐个相加时，解释器每一步都要解指针、检查类型、分配新对象，慢得像挨个拆快递。",
+        "而 **NumPy 的 `ndarray`** 要求数组里所有元素类型一致（比如全是 64 位浮点数），把它们紧挨着平铺在一整块连续 C 内存里。当你写 `a + b` 或 `np.dot(a, b)` 时，Python 只下达一次指令，剩下的上万次乘加全在底层编译好的 C 循环里一口气扫完——这叫**向量化（Vectorization）**。",
+        "更爽的是**广播机制（Broadcasting）**：比如数组 `x` 减去一个标量均值 `mu`（`x - mu`），你完全不需要自己写循环把 `mu` 复制一万份，NumPy 会在底层自动把标量对齐到每个元素上完成运算。"
+      ],
+      "table": {
+        "headers": ["对比维度", "纯 Python `list` + `for`", "NumPy `ndarray` 向量化"],
+        "rows": [
+          ["内存布局", "指针数组，元素分散在堆内存各处", "一块紧密连续的同质数值内存"],
+          ["类型检查", "循环每步都要动态查类型、装箱拆箱", "整个数组只查一次类型，循环在 C 层裸奔"],
+          ["广播与矩阵算子", "不支持，必须手写单层/多层嵌套循环", "原生支持 `x - mu`、`np.dot`、逐元素乘除"],
+          ["典型用途", "业务逻辑、异构配置、小规模容器操作", "特征工程、向量检索、机器学习与神经网络"]
+        ]
+      },
+      "callout": {
+        "kind": "tip",
+        "title": "向量化心法：凡是对整批数字做同一种运算，先别急着写 for",
+        "text": "比如把一列传感器读数做 Z-Score 标准化，纯 Python 要先遍历求均值、再遍历求方差、再遍历减均值除标准差；用 NumPy 只需要一行 `(x - np.mean(x)) / np.std(x)`，不仅短了 10 倍，速度也快上几十倍。"
+      }
+    },
+    {
+      "heading": "2. 动手实测：纯 Python 循环 vs NumPy 点积速度 + 广播标准化",
+      "body": [
+        "下面在浏览器真 Python + NumPy 沙盒里，对长度 2000 的向量重复做 25 次点积（共 50,000 次乘加），直接对比纯 Python `for/zip` 循环与 `np.dot` 的耗时差距，并演示一行广播完成 Z-Score 标准化："
+      ],
+      "code": {
+        "id": "py08-demo",
+        "title": "实测 Python 循环 vs NumPy 点积 + 广播标准化",
+        "starter": "import time\nimport numpy as np\n\nn = 2000\nna = np.linspace(0.1, 2.0, n)\nnb = np.linspace(2.0, 0.1, n)\npy_a = [float(x) for x in na]\npy_b = [float(x) for x in nb]\n\n# 1. 纯 Python 循环点积（重复 25 次放大耗时对比）\nt0 = time.ticks_ms()\nfor _ in range(25):\n    s_py = 0.0\n    for x, y in zip(py_a, py_b):\n        s_py += x * y\nt1 = time.ticks_ms()\n\n# 2. NumPy 底层 C 向量化点积\nfor _ in range(25):\n    s_np = float(np.dot(na, nb))\nt2 = time.ticks_ms()\n\nprint(f\"纯 Python 循环耗时: {time.ticks_diff(t1, t0)} ms (结果={s_py:.2f})\")\nprint(f\"NumPy 向量化耗时 : {time.ticks_diff(t2, t1)} ms (结果={s_np:.2f})\")\n\n# 3. 广播机制：一行完成 Z-Score 标准化（均值为 0，标准差为 1）\nraw = np.array([10.0, 20.0, 30.0, 40.0, 50.0])\nnormed = (raw - np.mean(raw)) / np.std(raw)\nprint(\"\\n原始特征:\", raw)\nprint(\"标准化后:\", normed)\nprint(f\"校验 -> 均值={float(np.mean(normed)):.4f}, 标准差={float(np.std(normed)):.4f}\")"
+      }
+    },
+    {
+      "heading": "3. 小练习：用纯向量化写出 Z-Score 标准化与余弦相似度",
+      "body": [
+        "在大模型 RAG 向量检索与推荐系统里，**余弦相似度** `dot(u, v) / (||u|| * ||v||)` 是最核心的相似度公式。请不用任何 `for` 循环，纯用 NumPy 补全 `zscore(arr)` 和 `cosine_sim(u, v)`："
+      ],
+      "code": {
+        "id": "py08-ex",
+        "title": "动手挑战：零循环实现 Z-Score 与余弦相似度",
+        "starter": "import numpy as np\n\ndef zscore(arr):\n    # TODO: 返回 (arr - 均值) / 标准差\n    return arr\n\ndef cosine_sim(u, v):\n    # TODO: 返回 float 类型的点积 / (||u|| * ||v||)，提示：模长 = np.sqrt(np.sum(u * u))\n    return 0.0\n\nx = np.array([2.0, 4.0, 6.0, 8.0])\nprint(\"zscore:\", zscore(x))\nprint(\"cos([1,0], [1,1]) =\", round(cosine_sim(np.array([1.0, 0.0]), np.array([1.0, 1.0])), 4))",
+        "test": "z = zscore(np.array([2.0, 4.0, 6.0, 8.0]))\nassert abs(float(np.mean(z))) < 1e-6, f'zscore 均值应接近 0，但得到 {float(np.mean(z))}'\nassert abs(float(np.std(z)) - 1.0) < 1e-6, f'zscore 标准差应接近 1，但得到 {float(np.std(z))}'\nassert abs(cosine_sim(np.array([3.0, 4.0]), np.array([6.0, 8.0])) - 1.0) < 1e-6, '同向向量余弦相似度应为 1.0'\nassert abs(cosine_sim(np.array([1.0, 0.0]), np.array([0.0, 5.0]))) < 1e-6, '正交向量余弦相似度应为 0.0'\nassert abs(cosine_sim(np.array([1.0, 0.0]), np.array([1.0, 1.0])) - 0.70710678) < 1e-5, '45度夹角余弦应约等于 0.7071'\nprint('PASS: 向量化 Z-Score 与余弦相似度全部通过！')",
+        "solution": "import numpy as np\n\ndef zscore(arr):\n    return (arr - np.mean(arr)) / np.std(arr)\n\ndef cosine_sim(u, v):\n    denom = np.sqrt(np.sum(u * u)) * np.sqrt(np.sum(v * v))\n    return float(np.dot(u, v) / denom)\n\nx = np.array([2.0, 4.0, 6.0, 8.0])\nprint(\"zscore:\", zscore(x))\nprint(\"cos([1,0], [1,1]) =\", round(cosine_sim(np.array([1.0, 0.0]), np.array([1.0, 1.0])), 4))"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "q": "同样对 10 万个浮点数求和或做点积，为什么 NumPy 比纯 Python for 循环快上一个数量级？",
+      "options": [
+        "NumPy 自动把计算上传到了远程 GPU 服务器",
+        "ndarray 把同类型数值存放在连续内存，并把循环下沉到底层编译好的 C 代码执行，消除了逐元素动态类型检查开销",
+        "NumPy 跳过了小数点后面的尾数计算",
+        "Python 的 for 循环有刻意的人为延迟"
+      ],
+      "answer": 1,
+      "explain": "同质连续内存（高缓存命中率）+ 编译态 C 批量循环，消除了 Python 解释器逐元素拆箱与类型检查的巨大开销。"
+    },
+    {
+      "q": "已知 x = np.array([10.0, 20.0, 30.0])，写 x - 20.0 无需循环就能直接得到 [-10.0, 0.0, 10.0]，这依赖 NumPy 的什么机制？",
+      "options": [
+        "垃圾回收机制（GC）",
+        "广播机制（Broadcasting）",
+        "装饰器机制（Decorator）",
+        "浅拷贝机制（Shallow Copy）"
+      ],
+      "answer": 1,
+      "explain": "广播机制（Broadcasting）允许不同形状但维度兼容的数组（例如一维向量与标量）自动对齐并逐元素运算，既省内存又无需手写循环。"
+    }
+  ]
+}
