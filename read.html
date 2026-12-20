@@ -43,6 +43,16 @@
         <span id="notes-toggle-state" class="mono toggle-state">ON</span>
       </button>
 
+      <button id="vocab-mode-toggle" class="pill-btn active" type="button" title="开启后单击英文单词即可查义；关闭时双击依然可查 (快捷键 V)">
+        <span>点词</span>
+        <span id="vocab-mode-state" class="mono toggle-state">ON</span>
+      </button>
+
+      <button id="vocab-drawer-toggle" class="pill-btn" type="button" title="打开我的生词本 (快捷键 W)">
+        <span>生词本</span>
+        <span id="vocab-count-badge" class="mono vocab-badge">0</span>
+      </button>
+
       <div class="seg-group mono hide-sm" role="group" aria-label="字号调节">
         <button id="font-dec" class="seg-btn" type="button" title="缩小字号">A-</button>
         <button id="font-inc" class="seg-btn" type="button" title="放大字号">A+</button>
@@ -168,7 +178,7 @@
         <!-- Bottom Navigation -->
         <footer class="read-footer">
           <a href="/" class="text-btn">返回 ALUSI LAB</a>
-          <div class="read-footer-hint">快捷键：<kbd class="mono">S</kbd> 书架目录 · <kbd class="mono">N</kbd> 开关批注 · <kbd class="mono">B</kbd> 双语/原文</div>
+          <div class="read-footer-hint">快捷键：<kbd class="mono">S</kbd> 书架 · <kbd class="mono">N</kbd> 批注 · <kbd class="mono">V</kbd> 点词 · <kbd class="mono">W</kbd> 生词本 · <kbd class="mono">B</kbd> 双语/原文</div>
           <button id="back-top-btn" class="text-btn" type="button">回到顶部</button>
         </footer>
       </article>
@@ -193,6 +203,79 @@
     </div>
   </div>
 
+  <!-- Word Lookup Popover -->
+  <div id="vocab-popover" class="vocab-popover" hidden role="dialog" aria-label="单词释义卡片">
+    <div class="vp-head">
+      <div class="vp-word-group">
+        <span id="vp-word" class="vp-word"></span>
+        <span id="vp-lemma" class="vp-lemma mono" hidden></span>
+      </div>
+      <div class="vp-head-actions">
+        <button id="vp-speak" class="vp-icon-btn" type="button" title="美式发音 (本地语音)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 6.2H5.2L8.8 3.2V12.8L5.2 9.8H2.5V6.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M11 5.6C11.9 6.3 12.4 7.1 12.4 8C12.4 8.9 11.9 9.7 11 10.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button id="vp-close" class="vp-icon-btn" type="button" title="关闭 (ESC)">✕</button>
+      </div>
+    </div>
+    <div class="vp-meta-row">
+      <span id="vp-phonetic" class="vp-phonetic mono" hidden></span>
+      <span id="vp-tags" class="vp-tags mono"></span>
+    </div>
+    <p id="vp-zh" class="vp-zh"></p>
+    <div id="vp-ctx-box" class="vp-ctx-box" hidden>
+      <div class="vp-ctx-label mono">PAPER CONTEXT · 本文语境</div>
+      <p id="vp-ctx"></p>
+    </div>
+    <div class="vp-foot">
+      <button id="vp-save" class="vp-save-btn" type="button">☆ 加入生词本</button>
+      <button id="vp-copy" class="vp-copy-btn mono" type="button">复制</button>
+    </div>
+  </div>
+
+  <!-- Slide-out Vocab Book Drawer -->
+  <aside id="vocab-drawer" class="vocab-drawer" aria-label="我的生词本" hidden>
+    <div class="vd-head">
+      <div>
+        <div class="mono vd-kicker">VOCABULARY NOTEBOOK</div>
+        <h2 class="vd-title">我的生词本 <span id="vd-total" class="mono vd-total">0</span></h2>
+      </div>
+      <button id="vd-close" class="text-btn mono" type="button">ESC 关闭</button>
+    </div>
+
+    <div class="vd-controls">
+      <div class="seg-group" role="group" aria-label="生词筛选">
+        <button class="seg-btn active" data-vfilter="all" type="button">全部</button>
+        <button class="seg-btn" data-vfilter="learning" type="button">学习中</button>
+        <button class="seg-btn" data-vfilter="mastered" type="button">已掌握</button>
+      </div>
+      <input id="vd-search" class="vd-search mono" type="text" placeholder="搜索单词或释义…" />
+    </div>
+
+    <div id="vd-list" class="vd-list"></div>
+
+    <div class="vd-sync-panel" id="vd-sync-panel" hidden>
+      <div class="vd-sync-hint">输入仅限 <code>gist</code> 权限的 GitHub Token（与 /draft/ 共用同一密钥，仅存本机浏览器）：</div>
+      <div class="vd-sync-row">
+        <input id="vd-token-input" class="vd-search mono" type="password" placeholder="粘贴 ghp_... Token" />
+        <button id="vd-token-save" class="pill-btn active" type="button">连接并同步</button>
+      </div>
+    </div>
+
+    <div class="vd-foot">
+      <div class="vd-foot-status mono" id="vd-status">本地已保存 · 点击任意英文单词即可查义</div>
+      <div class="vd-foot-actions">
+        <button id="vd-gist-sync" class="pill-btn" type="button" title="同步生词本到你的私密 GitHub Gist">Gist 同步</button>
+        <button id="vd-export-md" class="pill-btn" type="button" title="导出为 Obsidian Markdown 笔记">导出 MD</button>
+        <button id="vd-export-csv" class="pill-btn" type="button" title="导出为 Anki CSV 词卡">Anki CSV</button>
+      </div>
+    </div>
+  </aside>
+  <div id="vocab-scrim" class="sidebar-scrim" hidden></div>
+
   <script src="/read.js"></script>
+  <script src="/read-vocab.js"></script>
 </body>
 </html>

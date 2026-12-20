@@ -1,0 +1,1095 @@
+{
+  "shared": {
+    "representation": {
+      "ph": "ˌreprɪzenˈteɪʃn",
+      "zh": "n. 表示；表征；抽象表达",
+      "ctx": "AI 核心词：把原始数据压缩成可供模型或系统直接计算/检索的结构化形态（如向量表征、Wiki 记忆表征）。",
+      "tag": "AI 核心"
+    },
+    "representations": { "ref": "representation" },
+    "salience": {
+      "ph": "ˈseɪliəns",
+      "zh": "n. 显著性；突出性；重要性",
+      "ctx": "Agent 记忆核心概念：判断「什么值得记、什么该忽略」的信息筛选优先级能力。",
+      "tag": "论文高频"
+    },
+    "salient": {
+      "ph": "ˈseɪliənt",
+      "zh": "adj. 显著的；突出的；最关键的",
+      "ctx": "指在大量日志或特征中真正对未来决策起决定作用的关键信号。",
+      "tag": "论文高频"
+    },
+    "dreaming": {
+      "ph": "ˈdriːmɪŋ",
+      "zh": "n. 离线整理；梦境式巩固（隐喻）",
+      "ctx": "Anthropic 提出的记忆后台维护阶段：任务空闲时回头核对旧笔记、纠错、归并成 Wiki 与提炼注入上下文。",
+      "tag": "Agent 记忆"
+    },
+    "transcript": {
+      "ph": "ˈtrænskrɪpt",
+      "zh": "n. 原始对话日志；逐字记录",
+      "ctx": "Agent 记忆体系的最底层：未经筛选的完整工具调用、对话与轨迹原文。",
+      "tag": "Agent 记忆"
+    },
+    "transcripts": { "ref": "transcript" },
+    "injected": {
+      "ph": "ɪnˈdʒektɪd",
+      "zh": "adj. 注入的；v. 注入",
+      "ctx": "指在新会话启动时直接拼进 System Prompt / 上下文窗口里的精选记忆（Injected Context）。",
+      "tag": "Agent 记忆"
+    },
+    "inject": { "ref": "injected" },
+    "injection": { "ref": "injected" },
+    "consolidation": {
+      "ph": "kənˌsɒlɪˈdeɪʃn",
+      "zh": "n. 巩固；整合；合并",
+      "ctx": "借自神经科学（海马体→皮层）：把零散短期经历整理、压缩成稳定长期知识的过程。",
+      "tag": "论文高频"
+    },
+    "consolidated": { "ref": "consolidation" },
+    "consolidate": { "ref": "consolidation" },
+    "hippocampus": {
+      "ph": "ˌhɪpəˈkæmpəs",
+      "zh": "n. 海马体（大脑负责短期记忆转长期巩固的结构）",
+      "ctx": "博文用生物大脑做类比：Agent 的离线 Dreaming 阶段类似海马体在睡眠中重放并巩固记忆。",
+      "tag": "认知科学"
+    },
+    "hierarchy": {
+      "ph": "ˈhaɪərɑːki",
+      "zh": "n. 层级体系；阶层结构",
+      "ctx": "指 Transcripts → Memory Notes → Memory Representations → Injected Context 的逐级压缩抽象结构。",
+      "tag": "论文高频"
+    },
+    "benchmark": {
+      "ph": "ˈbentʃmɑːk",
+      "zh": "n. 基准测试；评估标准",
+      "ctx": "衡量模型或系统能力的标准化评测集（如 CL-Bench、WMT14 翻译基准）。",
+      "tag": "AI 核心"
+    },
+    "benchmarks": { "ref": "benchmark" },
+    "corpus": {
+      "ph": "ˈkɔːpəs",
+      "zh": "n. 语料库；文档集合（复数 corpora）",
+      "ctx": "模型训练或评测所依赖的大规模文本、文档或数据集全集。",
+      "tag": "AI 核心"
+    },
+    "corpora": { "ref": "corpus" },
+    "criteria": {
+      "ph": "kraɪˈtɪəriə",
+      "zh": "n. 标准；准则（criterion 的复数）",
+      "ctx": "评测打分或筛选记忆时依据的明确判据（如 rubric / grading criteria）。",
+      "tag": "学术高频"
+    },
+    "criterion": { "ref": "criteria" },
+    "rubric": {
+      "ph": "ˈruːbrɪk",
+      "zh": "n. 评分细则；评估量表",
+      "ctx": "开放式任务中逐项核对答案对错的结构化评分清单。",
+      "tag": "学术高频"
+    },
+    "elicitation": {
+      "ph": "ɪˌlɪsɪˈteɪʃn",
+      "zh": "n. 引导；激发；能力唤出",
+      "ctx": "通过提示词或脚手架把模型潜在能力激发出来的过程，过度约束反而可能抑制强模型发挥。",
+      "tag": "Agent 工程"
+    },
+    "elicit": { "ref": "elicitation" },
+    "scaffold": {
+      "ph": "ˈskæfəʊld",
+      "zh": "n. 脚手架；外围编排框架",
+      "ctx": "包在基础模型外层的工具调用、记忆目录与循环控制逻辑（Agent Harness）。",
+      "tag": "Agent 工程"
+    },
+    "scaffolding": { "ref": "scaffold" },
+    "harness": {
+      "ph": "ˈhɑːnɪs",
+      "zh": "n. 运行框架；测试/编排壳层",
+      "ctx": "驱动 Agent 执行任务、读写环境与收集反馈的工程外壳。",
+      "tag": "Agent 工程"
+    },
+    "generalization": {
+      "ph": "ˌdʒenrəlaɪˈzeɪʃn",
+      "zh": "n. 泛化能力；通用推广",
+      "ctx": "把从过去任务里学到的规则迁移到未见过的新问题上的核心能力。",
+      "tag": "AI 核心"
+    },
+    "generalize": { "ref": "generalization" },
+    "generalizes": { "ref": "generalization" },
+    "generalizing": { "ref": "generalization" },
+    "retrospective": {
+      "ph": "ˌretrəˈspektɪv",
+      "zh": "adj. 回顾性的；事后复盘的",
+      "ctx": "对应克尔凯郭尔名言：记忆的价值往往只能在事后回顾时才看清，因此需要可回头修订的机制。",
+      "tag": "学术高频"
+    },
+    "prospective": {
+      "ph": "prəˈspektɪv",
+      "zh": "adj. 前瞻性的；面向未来的",
+      "ctx": "在当下做记录时预判未来会话会需要什么信息。",
+      "tag": "学术高频"
+    },
+    "compaction": {
+      "ph": "kəmˈpækʃn",
+      "zh": "n. 上下文压缩；精简归档",
+      "ctx": "当对话上下文逼近窗口上限时，把早期长轨迹摘要压缩成紧凑状态的操作。",
+      "tag": "Agent 记忆"
+    },
+    "trajectory": {
+      "ph": "trəˈdʒektəri",
+      "zh": "n. 轨迹；完整执行路径",
+      "ctx": "Agent 从初始输入到最终输出期间经历的每一步思考、动作与环境观测序列。",
+      "tag": "Agent 工程"
+    },
+    "trajectories": { "ref": "trajectory" },
+    "heuristic": {
+      "ph": "hjʊəˈrɪstɪk",
+      "zh": "n. 启发式规则；经验法则 adj. 启发式的",
+      "ctx": "不保证理论最优但在工程实践里高效好用的经验判断策略。",
+      "tag": "学术高频"
+    },
+    "heuristics": { "ref": "heuristic" },
+    "hypothesis": {
+      "ph": "haɪˈpɒθəsɪs",
+      "zh": "n. 假设；猜想（复数 hypotheses）",
+      "ctx": "强模型会在笔记里明确区分「尚未验证的猜测（hypothesis）」和「经环境反馈确认的规则」。",
+      "tag": "学术高频"
+    },
+    "hypotheses": { "ref": "hypothesis" },
+    "uncorrected": {
+      "ph": "ˌʌnkəˈrektɪd",
+      "zh": "adj. 未经纠正的；未修正的",
+      "ctx": "指滞留在记忆库里的错误笔记——如果不经 Dreaming 核验纠偏，会持续误导后续会话。",
+      "tag": "Agent 记忆"
+    },
+    "episodic": {
+      "ph": "ˌepɪˈsɒdɪk",
+      "zh": "adj. 情景的；事件片段式的",
+      "ctx": "情景记忆（Episodic Memory）：记录具体某次时间、地点发生过的特定经历。",
+      "tag": "认知科学"
+    },
+    "semantic": {
+      "ph": "sɪˈmæntɪk",
+      "zh": "adj. 语义的；事实知识类的",
+      "ctx": "语义记忆（Semantic Memory）：抽离具体场景后沉淀下来的通用概念、事实与规则。",
+      "tag": "AI 核心"
+    },
+    "procedural": {
+      "ph": "prəˈsiːdʒərəl",
+      "zh": "adj. 程序性的；操作步骤类的",
+      "ctx": "程序性记忆（Procedural Memory）：关于「怎么一步步把某类事做对」的技能与工作流。",
+      "tag": "认知科学"
+    },
+    "transduction": {
+      "ph": "trænzˈdʌkʃn",
+      "zh": "n. 转导；序列转换",
+      "ctx": "Transformer 原论文高频词：指把输入序列转换成输出序列的模型（如机器翻译、摘要等 Sequence Transduction）。",
+      "tag": "Transformer"
+    },
+    "attention": {
+      "ph": "əˈtenʃn",
+      "zh": "n. 注意力（机制）",
+      "ctx": "通过 Query 与 Key 的相似度动态分配权重，从 Value 中加权聚合信息的神经计算机制。",
+      "tag": "Transformer"
+    },
+    "self-attention": {
+      "ph": "ˌself əˈtenʃn",
+      "zh": "n. 自注意力机制",
+      "ctx": "同一序列内部任意两个位置直接相互计算关联权重，一步捕获全局长距离依赖，无需循环递推。",
+      "tag": "Transformer"
+    },
+    "multi-head": {
+      "ph": "ˌmʌlti ˈhed",
+      "zh": "adj. 多头的（多子空间并行的）",
+      "ctx": "把向量投影到多个低维子空间并行做注意力，让模型同时关注语法、指代、语义等不同关系。",
+      "tag": "Transformer"
+    },
+    "dot-product": {
+      "ph": "ˌdɒt ˈprɒdʌkt",
+      "zh": "n. 点积；内积",
+      "ctx": "Scaled Dot-Product Attention 的核心运算：用矩阵乘法一次性算出所有 Q 和 K 的相似度，极度契合 GPU 并行。",
+      "tag": "Transformer"
+    },
+    "recurrent": {
+      "ph": "rɪˈkʌrənt",
+      "zh": "adj. 循环的；递推的",
+      "ctx": "指 RNN / LSTM / GRU 这类按时间步 t 依次串行更新隐藏状态的旧架构，本质瓶颈是无法沿序列长度并行训练。",
+      "tag": "Transformer"
+    },
+    "recurrence": {
+      "ph": "rɪˈkʌrəns",
+      "zh": "n. 循环递推机制",
+      "ctx": "Transformer 论文最核心的突破就是彻底抛弃 recurrence（循环）与 convolutions（卷积），纯靠注意力建模。",
+      "tag": "Transformer"
+    },
+    "convolutional": {
+      "ph": "ˌkɒnvəˈluːʃənl",
+      "zh": "adj. 卷积的",
+      "ctx": "利用局部滑动窗口提取特征的网络（CNN / ConvS2S / ByteNet），捕获远距离依赖需要多层堆叠。",
+      "tag": "Transformer"
+    },
+    "convolution": { "ref": "convolutional" },
+    "convolutions": { "ref": "convolutional" },
+    "sequential": {
+      "ph": "sɪˈkwenʃl",
+      "zh": "adj. 串行的；按顺序逐步执行的",
+      "ctx": "RNN 的核心痛点：第 t 步必须等第 t-1 步算完，导致训练吞吐受限。",
+      "tag": "Transformer"
+    },
+    "parallelization": {
+      "ph": "ˌpærəlelaɪˈzeɪʃn",
+      "zh": "n. 并行化",
+      "ctx": "把序列所有位置同时丢进 GPU 矩阵乘法一起算的能力——这正是 Transformer 统治大模型时代的底层红利。",
+      "tag": "Transformer"
+    },
+    "parallel": {
+      "ph": "ˈpærəlel",
+      "zh": "adj. 并行的；平行的",
+      "ctx": "指多个计算头或序列中所有 token 同时独立运算，大幅缩短训练墙钟时间。",
+      "tag": "Transformer"
+    },
+    "encoder": {
+      "ph": "ɪnˈkəʊdə(r)",
+      "zh": "n. 编码器",
+      "ctx": "将输入符号序列映射为连续上下文向量表示的模块（原论文由 6 层相同结构堆叠）。",
+      "tag": "Transformer"
+    },
+    "decoder": {
+      "ph": "dɪˈkəʊdə(r)",
+      "zh": "n. 解码器",
+      "ctx": "基于编码器表示与已生成前缀，自回归逐个生成输出 token 的模块（现代 LLM 大多只保留 Decoder-only）。",
+      "tag": "Transformer"
+    },
+    "encoder-decoder": {
+      "ph": "ɪnˈkəʊdə dɪˈkəʊdə",
+      "zh": "n./adj. 编码器-解码器架构",
+      "ctx": "经典 Seq2Seq 范式：先双向理解整句输入，再逐步解码输出（如机器翻译）。",
+      "tag": "Transformer"
+    },
+    "auto-regressive": {
+      "ph": "ˌɔːtəʊ rɪˈɡresɪv",
+      "zh": "adj. 自回归的",
+      "ctx": "生成第 t 个词时，把前面已经生成的 1..t-1 个词作为输入条件（训练可并行，推理需逐 token 解码）。",
+      "tag": "Transformer"
+    },
+    "autoregressive": { "ref": "auto-regressive" },
+    "residual": {
+      "ph": "rɪˈzɪdʒuəl",
+      "zh": "adj. 残差的；剩余的",
+      "ctx": "Residual Connection（残差连接 x + Sublayer(x)）：让梯度直通底层，使深层网络可以稳定训练。",
+      "tag": "Transformer"
+    },
+    "normalization": {
+      "ph": "ˌnɔːməlaɪˈzeɪʃn",
+      "zh": "n. 归一化；层标准化",
+      "ctx": "LayerNorm（层归一化）：稳定每一层激活值分布；2026 现代 LLM 普遍升级为 Pre-RMSNorm。",
+      "tag": "Transformer"
+    },
+    "sub-layer": {
+      "ph": "ˈsʌb leɪə(r)",
+      "zh": "n. 子层",
+      "ctx": "Transformer 每个大层内部包含的子模块（多头注意力子层 + 逐位置前馈网络子层）。",
+      "tag": "Transformer"
+    },
+    "sub-layers": { "ref": "sub-layer" },
+    "sublayer": { "ref": "sub-layer" },
+    "sublayers": { "ref": "sub-layer" },
+    "feed-forward": {
+      "ph": "ˌfiːd ˈfɔːwəd",
+      "zh": "adj. 前馈的（FFN / MLP）",
+      "ctx": "Position-wise Feed-Forward Network：对每个 token 独立做两层线性变换+非线性激活，被认为承载了大量模型知识存储。",
+      "tag": "Transformer"
+    },
+    "embedding": {
+      "ph": "ɪmˈbedɪŋ",
+      "zh": "n. 嵌入向量；词嵌入",
+      "ctx": "把离散的词表 ID 映射为稠密连续向量（d_model 维），使语义相近的词在向量空间里距离更近。",
+      "tag": "AI 核心"
+    },
+    "embeddings": { "ref": "embedding" },
+    "positional": {
+      "ph": "pəˈzɪʃənl",
+      "zh": "adj. 位置的；序位相关的",
+      "ctx": "因为自注意力本身对顺序不敏感，必须注入 Positional Encoding（原论文用正余弦，现代普遍改用 RoPE）。",
+      "tag": "Transformer"
+    },
+    "sinusoidal": {
+      "ph": "ˌsaɪnjʊˈsɔɪdl",
+      "zh": "adj. 正弦波的；正余弦函数的",
+      "ctx": "原论文用来编码 token 绝对与相对位置的正余弦公式，后来基本被旋转位置编码 RoPE 取代。",
+      "tag": "Transformer"
+    },
+    "softmax": {
+      "ph": "ˈsɒftmæks",
+      "zh": "n. 归一化指数函数",
+      "ctx": "把任意实数打分（logits）压缩成和为 1 的概率分布，用于计算注意力权重与下一个词的概率。",
+      "tag": "AI 核心"
+    },
+    "projection": {
+      "ph": "prəˈdʒekʃn",
+      "zh": "n. 线性投影；空间映射",
+      "ctx": "乘以可学习权重矩阵 W_Q / W_K / W_V / W_O，把特征向量映射到不同语义子空间。",
+      "tag": "Transformer"
+    },
+    "projections": { "ref": "projection" },
+    "projected": { "ref": "projection" },
+    "concatenation": {
+      "ph": "kənˌkætɪˈneɪʃn",
+      "zh": "n. 拼接；串联",
+      "ctx": "把 h 个注意力头各自算出的向量首尾拼回原始维度 d_model，再做一次输出投影。",
+      "tag": "Transformer"
+    },
+    "concatenated": { "ref": "concatenation" },
+    "concatenate": { "ref": "concatenation" },
+    "compatibility": {
+      "ph": "kəmˌpætəˈbɪləti",
+      "zh": "n. 兼容性；匹配度",
+      "ctx": "论文里指 Query 和 Key 之间的相关性打分函数（compatibility function）。",
+      "tag": "Transformer"
+    },
+    "dimensionality": {
+      "ph": "daɪˌmenʃəˈnæləti",
+      "zh": "n. 维度；维数",
+      "ctx": "特征向量的维数（如 d_model=512、d_k=64）；维度增大时点积方差会变大，因此需要除以 √d_k 缩放。",
+      "tag": "数学 / ML"
+    },
+    "magnitude": {
+      "ph": "ˈmæɡnɪtjuːd",
+      "zh": "n. 数值大小；量级",
+      "ctx": "当点积数值量级过大时，softmax 会进入梯度几乎为零的饱和区，导致难以训练。",
+      "tag": "数学 / ML"
+    },
+    "vanishing": {
+      "ph": "ˈvænɪʃɪŋ",
+      "zh": "adj. 消失的；趋近于零的",
+      "ctx": "梯度消失（vanishing gradients）：反向传播时梯度逐层衰减到接近 0，权重无法有效更新。",
+      "tag": "深度学习"
+    },
+    "ablation": {
+      "ph": "æˈbleɪʃn",
+      "zh": "n. 消融实验（逐项移除对比）",
+      "ctx": "AI 论文标配验证手法：控制变量每次只拿掉或替换一个组件（如头数、层数、Dropout），验证它到底贡献了多少分。",
+      "tag": "论文高频"
+    },
+    "ablations": { "ref": "ablation" },
+    "perplexity": {
+      "ph": "pəˈpleksəti",
+      "zh": "n. 困惑度（语言模型指标，越低越好）",
+      "ctx": "衡量语言模型预测下一个词有多「拿不准」的核心指标，等于交叉熵损失的指数值。",
+      "tag": "AI 核心"
+    },
+    "regularization": {
+      "ph": "ˌreɡjələraɪˈzeɪʃn",
+      "zh": "n. 正则化（防过拟合手段）",
+      "ctx": "论文中主要使用 Residual Dropout 与 Label Smoothing 两种正则化技巧提升泛化。",
+      "tag": "深度学习"
+    },
+    "dropout": {
+      "ph": "ˈdrɒpaʊt",
+      "zh": "n. 随机丢弃（正则化技术）",
+      "ctx": "训练时以一定概率（如 0.1）随机把部分神经元置零，防止模型死记硬背训练数据。",
+      "tag": "深度学习"
+    },
+    "smoothing": {
+      "ph": "ˈsmuːðɪŋ",
+      "zh": "n. 平滑处理",
+      "ctx": "Label Smoothing（标签平滑）：不把正确词概率逼到绝对 1.0，稍微分一点给其他词，能降低过自信、提升 BLEU。",
+      "tag": "深度学习"
+    },
+    "constituency": {
+      "ph": "kənˈstɪtjuənsi",
+      "zh": "n. 句法成分；短语结构",
+      "ctx": "Constituency Parsing（成分句法分析）：把英文句子解析成主谓宾短语树，论文用来证明 Transformer 不止擅长翻译。",
+      "tag": "NLP"
+    },
+    "parsing": {
+      "ph": "ˈpɑːsɪŋ",
+      "zh": "n. 语法解析；结构化剖析",
+      "ctx": "将线性文本解析成语法树或结构化数据的过程。",
+      "tag": "NLP"
+    },
+    "bottleneck": {
+      "ph": "ˈbɒtlnek",
+      "zh": "n. 瓶颈；性能制约环节",
+      "ctx": "限制系统整体吞吐、延迟或信息传递效率的最短板。",
+      "tag": "工程高频"
+    },
+    "ensembles": {
+      "ph": "ɒnˈsɒmblz",
+      "zh": "n. 模型集成（多模型融合）",
+      "ctx": "把多个独立训练的模型预测结果综合起来刷分；论文强调单个 Transformer 就打败了此前所有集成模型。",
+      "tag": "深度学习"
+    },
+    "ensemble": { "ref": "ensembles" },
+    "state-of-the-art": {
+      "ph": "ˌsteɪt əv ði ˈɑːt",
+      "zh": "adj./n. 当前最先进的（SOTA）",
+      "ctx": "论文常用缩写 SOTA，指在公开基准测试上达到当下最高水平。",
+      "tag": "论文高频"
+    },
+    "factorization": {
+      "ph": "ˌfæktəraɪˈzeɪʃn",
+      "zh": "n. 因子分解；拆分",
+      "ctx": "把复杂计算拆解成更小步骤或更低秩的矩阵乘积以降低计算开销。",
+      "tag": "数学 / ML"
+    },
+    "amortize": {
+      "ph": "ˈæmɔːtaɪz",
+      "zh": "v. 摊销；分摊成本",
+      "ctx": "把一次性开销（如记忆整理、预计算）分摊到后续多次会话/调用中，让单次平均成本大幅下降。",
+      "tag": "工程高频"
+    },
+    "amortized": { "ref": "amortize" },
+    "anaphora": {
+      "ph": "əˈnæfərə",
+      "zh": "n. 回指；代词指代关系",
+      "ctx": "如「its」到底指前面哪个名词——原论文附录展示了不同注意力头会自动学会解析代词回指。",
+      "tag": "NLP"
+    },
+    "subspace": {
+      "ph": "ˈsʌbspeɪs",
+      "zh": "n. 子空间",
+      "ctx": "线性代数概念：多头注意力把高维向量切分投影到多个独立子空间里并行提取特征。",
+      "tag": "数学 / ML"
+    },
+    "subspaces": { "ref": "subspace" },
+    "additive": {
+      "ph": "ˈædətɪv",
+      "zh": "adj. 加性的；加法式的",
+      "ctx": "Bahdanau 加性注意力（用单隐层前馈网络算相似度），理论复杂度与点积相近但矩阵乘法优化不如点积快。",
+      "tag": "Transformer"
+    },
+    "multiplicative": {
+      "ph": "ˌmʌltɪˈplɪkətɪv",
+      "zh": "adj. 乘性的；乘法式的",
+      "ctx": "即点积注意力（Dot-Product Attention），底层可直接调用高度优化的 GEMM 矩阵乘法。",
+      "tag": "Transformer"
+    },
+    "masked": {
+      "ph": "mɑːskt",
+      "zh": "adj. 带掩码的；遮蔽的",
+      "ctx": "Masked Self-Attention（因果掩码）：把未来位置的注意力得分设为 -∞，防止解码器在训练时偷看答案。",
+      "tag": "Transformer"
+    },
+    "masking": { "ref": "masked" },
+    "mask": { "ref": "masked" },
+    "variance": {
+      "ph": "ˈveəriəns",
+      "zh": "n. 方差；离散程度",
+      "ctx": "若 Q、K 均值为 0 方差为 1，点积方差会放大到 d_k，所以缩放因子 1/√d_k 的本质是把方差拉回 1。",
+      "tag": "数学 / ML"
+    },
+    "asymptotic": {
+      "ph": "ˌæsɪmpˈtɒtɪk",
+      "zh": "adj. 渐近的（大 O 复杂度意义下的）",
+      "ctx": "当序列长度 n 趋于很大时算法复杂度的增长趋势。",
+      "tag": "算法"
+    },
+    "logarithmic": {
+      "ph": "ˌlɒɡəˈrɪðmɪk",
+      "zh": "adj. 对数级的 O(log n)",
+      "ctx": "扩张卷积（如 ByteNet）传递远距离信号需要 O(log n) 步，而自注意力只需常数级 O(1) 步。",
+      "tag": "算法"
+    },
+    "linearly": {
+      "ph": "ˈlɪniəli",
+      "zh": "adv. 线性地（成正比地）",
+      "ctx": "计算量或路径长度随序列长度 n 按 O(n) 一次方增长。",
+      "tag": "算法"
+    },
+    "quadratic": {
+      "ph": "kwɒˈdrætɪk",
+      "zh": "adj. 二次方的 O(n²)",
+      "ctx": "标准自注意力的核心代价：序列长度翻倍，注意力矩阵计算和显存开销变为 4 倍。",
+      "tag": "算法"
+    },
+    "inference": {
+      "ph": "ˈɪnfərəns",
+      "zh": "n. 推理；在线预测",
+      "ctx": "模型训练完成后实际部署对外生成回答的阶段（区别于 Training 训练阶段）。",
+      "tag": "AI 核心"
+    },
+    "latency": {
+      "ph": "ˈleɪtənsi",
+      "zh": "n. 延迟；响应耗时",
+      "ctx": "从发出请求到收到首字（TTFT）或完整结果的等待时间。",
+      "tag": "工程高频"
+    },
+    "throughput": {
+      "ph": "ˈθruːpʊt",
+      "zh": "n. 吞吐量",
+      "ctx": "单位时间内系统或模型能处理的 token 数或请求数。",
+      "tag": "工程高频"
+    },
+    "extrapolate": {
+      "ph": "ɪkˈstræpəleɪt",
+      "zh": "v. 外推；推广到训练范围之外",
+      "ctx": "指模型能否处理比训练时更长的序列长度（长度外推能力）。",
+      "tag": "AI 核心"
+    },
+    "extrapolation": { "ref": "extrapolate" },
+    "interpretability": {
+      "ph": "ɪnˌtɜːprɪtəˈbɪləti",
+      "zh": "n. 可解释性",
+      "ctx": "人类能否理解模型内部到底依据什么做出了预测（如可视化不同注意力头关注的词）。",
+      "tag": "AI 核心"
+    },
+    "interpretable": { "ref": "interpretability" },
+    "syntactic": {
+      "ph": "sɪnˈtæktɪk",
+      "zh": "adj. 句法的；语法结构的",
+      "ctx": "与句子语法结构相关的特征（区别于 semantic 语义特征）。",
+      "tag": "NLP"
+    },
+    "dependencies": {
+      "ph": "dɪˈpendənsiz",
+      "zh": "n. 依赖关系",
+      "ctx": "Long-range Dependencies（长距离依赖）：句子开头和末尾相隔很远的词之间的语法或语义关联。",
+      "tag": "Transformer"
+    },
+    "dependency": { "ref": "dependencies" },
+    "beam": {
+      "ph": "biːm",
+      "zh": "n. 束（束搜索 Beam Search）",
+      "ctx": "解码时每一步保留得分最高的 k 条候选序列（论文设 beam size=4），比贪心搜索翻译质量更高。",
+      "tag": "NLP"
+    },
+    "penalty": {
+      "ph": "ˈpenəlti",
+      "zh": "n. 惩罚项",
+      "ctx": "Length Penalty（长度惩罚）：避免束搜索天然偏向输出过短句子而引入的评分修正系数。",
+      "tag": "NLP"
+    },
+    "byte-pair": {
+      "ph": "ˈbaɪt peə(r)",
+      "zh": "n. 字节对编码（BPE 分词）",
+      "ctx": "现代几乎所有大语言模型通用的子词分词算法，兼顾词表大小与未登录词处理。",
+      "tag": "NLP"
+    },
+    "vocabulary": {
+      "ph": "vəˈkæbjələri",
+      "zh": "n. 词表；词汇量",
+      "ctx": "分词器能识别的所有 token 集合（原论文共享词表约 37,000 个 subword token）。",
+      "tag": "NLP"
+    },
+    "checkpoint": {
+      "ph": "ˈtʃekpɔɪnt",
+      "zh": "n. 模型检查点（权重快照）",
+      "ctx": "训练过程中定期保存的模型参数文件；原论文把最后 5/20 个 checkpoint 取平均来进一步提分。",
+      "tag": "深度学习"
+    },
+    "checkpoints": { "ref": "checkpoint" },
+    "warmup": {
+      "ph": "ˈwɔːmʌp",
+      "zh": "n. 学习率预热",
+      "ctx": "训练初期（前 4000 步）把学习率从 0 线性拉高再按步数反平方根衰减，是 Transformer 稳定收敛的关键技巧。",
+      "tag": "深度学习"
+    },
+    "decay": {
+      "ph": "dɪˈkeɪ",
+      "zh": "n./v. 衰减；下降",
+      "ctx": "学习率或权重随训练步数逐步减小的策略（Learning Rate Decay / Weight Decay）。",
+      "tag": "深度学习"
+    },
+    "gradient": {
+      "ph": "ˈɡreɪdiənt",
+      "zh": "n. 梯度",
+      "ctx": "损失函数对模型参数的偏导数方向，指示参数该往哪边更新才能降低误差。",
+      "tag": "深度学习"
+    },
+    "gradients": { "ref": "gradient" },
+    "parameter": {
+      "ph": "pəˈræmɪtə(r)",
+      "zh": "n. 参数；模型权重",
+      "ctx": "神经网络在训练中学习到的可调数值（原论文 Base 版 65M 参数，Big 版 213M 参数）。",
+      "tag": "AI 核心"
+    },
+    "parameters": { "ref": "parameter" },
+    "hyperparameter": {
+      "ph": "ˌhaɪpəpəˈræmɪtə(r)",
+      "zh": "n. 超参数",
+      "ctx": "训练前人工设定的配置项（如学习率、层数、头数、batch size），不由梯度下降直接学得。",
+      "tag": "AI 核心"
+    },
+    "hyperparameters": { "ref": "hyperparameter" },
+    "overfitting": {
+      "ph": "ˌəʊvəˈfɪtɪŋ",
+      "zh": "n. 过拟合",
+      "ctx": "模型死记了训练集里的噪声，但在未见过的测试题上表现变差。",
+      "tag": "AI 核心"
+    },
+    "overfit": { "ref": "overfitting" },
+    "hallucinate": {
+      "ph": "həˈluːsɪneɪt",
+      "zh": "v. 产生幻觉（编造事实）",
+      "ctx": "模型自信地输出不存在或错误的细节；在 Agent 记忆系统里，幻觉笔记若不被核对会持续污染后续决策。",
+      "tag": "AI 核心"
+    },
+    "hallucination": { "ref": "hallucinate" },
+    "hallucinations": { "ref": "hallucinate" },
+    "retrieval": {
+      "ph": "rɪˈtriːvl",
+      "zh": "n. 检索；召回",
+      "ctx": "按需从外部记忆库或文档集合中找出与当前问题最相关片段的过程。",
+      "tag": "Agent 记忆"
+    },
+    "retrieve": { "ref": "retrieval" },
+    "retrieved": { "ref": "retrieval" },
+    "distill": {
+      "ph": "dɪˈstɪl",
+      "zh": "v. 提炼；蒸馏",
+      "ctx": "从冗长原始轨迹中去粗取精，抽取可复用的高密度规则或知识。",
+      "tag": "AI 核心"
+    },
+    "distillation": { "ref": "distill" },
+    "distilled": { "ref": "distill" },
+    "curate": {
+      "ph": "kjʊəˈreɪt",
+      "zh": "v. 策展；精选整理",
+      "ctx": "有意识地筛选、归类和维护高质量笔记或数据集。",
+      "tag": "学术高频"
+    },
+    "curated": { "ref": "curate" },
+    "curation": { "ref": "curate" },
+    "prune": {
+      "ph": "pruːn",
+      "zh": "v. 剪枝；裁去冗余",
+      "ctx": "主动删掉过时或低价值的旧记忆条目，保持记忆库精简不臃肿。",
+      "tag": "Agent 记忆"
+    },
+    "pruning": { "ref": "prune" },
+    "staleness": {
+      "ph": "ˈsteɪlnəs",
+      "zh": "n. 过时性；陈旧失效",
+      "ctx": "环境变化后旧笔记不再成立的风险（比如《宝可梦》里记录“我现在站在哪”下一秒就过时）。",
+      "tag": "Agent 记忆"
+    },
+    "stale": { "ref": "staleness" },
+    "verifier": {
+      "ph": "ˈverɪfaɪə(r)",
+      "zh": "n. 验证器；核验机制",
+      "ctx": "回到真实环境或客观规则里检验某条记忆/猜想是否成立的反馈来源。",
+      "tag": "Agent 工程"
+    },
+    "verification": {
+      "ph": "ˌverɪfɪˈkeɪʃn",
+      "zh": "n. 验证；核实",
+      "ctx": "CL-Bench 实验表明：强模型之所以有效，是因为它会验证猜想后再写成规则，而非把猜测当事实。",
+      "tag": "Agent 工程"
+    },
+    "verify": { "ref": "verification" },
+    "verified": { "ref": "verification" },
+    "ambiguity": {
+      "ph": "ˌæmbɪˈɡjuːəti",
+      "zh": "n. 歧义；模糊不清",
+      "ctx": "同一段表述或记忆可能对应多种解释，导致 Agent 误判。",
+      "tag": "学术高频"
+    },
+    "ambiguous": { "ref": "ambiguity" },
+    "granularity": {
+      "ph": "ˌɡrænjəˈlærəti",
+      "zh": "n. 粒度；精细程度",
+      "ctx": "决定一条记忆该记多细（太粗丢关键规则，太细变成噪音堆砌）。",
+      "tag": "工程高频"
+    },
+    "granular": { "ref": "granularity" },
+    "trade-off": {
+      "ph": "ˈtreɪd ɒf",
+      "zh": "n. 权衡；取舍",
+      "ctx": "工程设计中两个目标不可兼得时的平衡点（如召回率 vs 上下文预算）。",
+      "tag": "工程高频"
+    },
+    "tradeoff": { "ref": "trade-off" },
+    "tradeoffs": { "ref": "trade-off" },
+    "trade-offs": { "ref": "trade-off" },
+    "overhead": {
+      "ph": "ˌəʊvəˈhed",
+      "zh": "n. 额外开销（计算/token/延迟成本）",
+      "ctx": "维持记忆读写或额外计算层所付出的系统成本。",
+      "tag": "工程高频"
+    },
+    "paradigm": {
+      "ph": "ˈpærədaɪm",
+      "zh": "n. 范式；主流框架模式",
+      "ctx": "某一领域普遍遵循的核心方法论（如 Transformer 取代 RNN 成为序列建模新范式）。",
+      "tag": "学术高频"
+    },
+    "empirical": {
+      "ph": "ɪmˈpɪrɪkl",
+      "zh": "adj. 实证的；基于实验数据的",
+      "ctx": "靠真实实验和基准跑分得出的结论，而非纯理论推导。",
+      "tag": "学术高频"
+    },
+    "empirically": { "ref": "empirical" },
+    "mitigate": {
+      "ph": "ˈmɪtɪɡeɪt",
+      "zh": "v. 缓解；减轻（风险或副作用）",
+      "ctx": "论文高频动词：通过某种设计降低某种缺陷的影响（如缩放点积缓解梯度消失）。",
+      "tag": "学术高频"
+    },
+    "mitigating": { "ref": "mitigate" },
+    "mitigation": { "ref": "mitigate" },
+    "counteract": {
+      "ph": "ˌkaʊntərˈækt",
+      "zh": "v. 抵消；中和",
+      "ctx": "原论文用词：用 1/√d_k 抵消维度增大导致的点积爆炸效应。",
+      "tag": "学术高频"
+    },
+    "counterintuitive": {
+      "ph": "ˌkaʊntərɪnˈtjuːɪtɪv",
+      "zh": "adj. 反直觉的",
+      "ctx": "实验结果与直觉相反的发现（如强制强模型“只记失败教训”反而变差）。",
+      "tag": "学术高频"
+    },
+    "degradation": {
+      "ph": "ˌdeɡrəˈdeɪʃn",
+      "zh": "n. 退化；性能下降",
+      "ctx": "随着上下文拉长或记忆变脏，模型表现出现的下滑现象。",
+      "tag": "工程高频"
+    },
+    "degrade": { "ref": "degradation" },
+    "degrades": { "ref": "degradation" },
+    "propagate": {
+      "ph": "ˈprɒpəɡeɪt",
+      "zh": "v. 传播；传导",
+      "ctx": "信息、梯度或错误在网络层间或跨会话记忆间向后传递扩散。",
+      "tag": "学术高频"
+    },
+    "propagation": { "ref": "propagate" },
+    "propagating": { "ref": "propagate" },
+    "dispensing": {
+      "ph": "dɪˈspensɪŋ",
+      "zh": "v. 彻底摒弃；不再依赖（dispense with）",
+      "ctx": "Attention Is All You Need 摘要名句：“dispensing with recurrence and convolutions entirely”（彻底摒弃循环与卷积）。",
+      "tag": "论文高频"
+    },
+    "dispense": { "ref": "dispensing" },
+    "precludes": {
+      "ph": "prɪˈkluːdz",
+      "zh": "v. 妨碍；使…不可能（preclude）",
+      "ctx": "论文经典句式：循环结构的串行本质“precludes parallelization”（从根本上阻碍了并行化）。",
+      "tag": "学术高频"
+    },
+    "preclude": { "ref": "precludes" },
+    "predominantly": {
+      "ph": "prɪˈdɒmɪnəntli",
+      "zh": "adv. 主要地；占主导地位地",
+      "ctx": "指此前主流序列模型几乎清一色基于循环或卷积网络。",
+      "tag": "学术高频"
+    },
+    "dominant": {
+      "ph": "ˈdɒmɪnənt",
+      "zh": "adj. 主导的；占统治地位的",
+      "ctx": "论文开头首句：“The dominant sequence transduction models are based on…”（当时占主导地位的序列转导模型）。",
+      "tag": "学术高频"
+    },
+    "compelling": {
+      "ph": "kəmˈpelɪŋ",
+      "zh": "adj. 令人信服的；极具吸引力的",
+      "ctx": "论文用来形容注意力机制成为序列建模不可或缺组件的核心理由。",
+      "tag": "学术高频"
+    },
+    "conjunction": {
+      "ph": "kənˈdʒʌŋkʃn",
+      "zh": "n. 结合；联合（in conjunction with）",
+      "ctx": "此前注意力机制通常只是“in conjunction with”和 RNN 搭配使用，Transformer 首次让它独挑大梁。",
+      "tag": "学术高频"
+    },
+    "eschewing": {
+      "ph": "ɪsˈtʃuːɪŋ",
+      "zh": "v. 避开；刻意不用（eschew）",
+      "ctx": "原论文高级学术动词：eschewing recurrence（避开循环结构）。",
+      "tag": "GRE / 论文"
+    },
+    "eschew": { "ref": "eschewing" },
+    "constrain": {
+      "ph": "kənˈstreɪn",
+      "zh": "v. 约束；限制",
+      "ctx": "限制模型或显存/算力边界；在 Agent 记忆实验里，过度约束强模型会适得其反。",
+      "tag": "学术高频"
+    },
+    "constraints": { "ref": "constrain" },
+    "constraint": { "ref": "constrain" },
+    "constrained": { "ref": "constrain" },
+    "inherently": {
+      "ph": "ɪnˈhɪərəntli",
+      "zh": "adv. 本质上；固有地",
+      "ctx": "指某种架构与生俱来的结构性特征（如 RNN 的 inherently sequential nature）。",
+      "tag": "学术高频"
+    },
+    "inherent": { "ref": "inherently" },
+    "arbitrary": {
+      "ph": "ˈɑːbɪtrəri",
+      "zh": "adj. 任意的；不设限的",
+      "ctx": "自注意力能在序列中任意两个位置之间建立直接连接，而不受距离远近限制。",
+      "tag": "学术高频"
+    },
+    "auxiliary": {
+      "ph": "ɔːɡˈzɪliəri",
+      "zh": "adj. 辅助的；附加的",
+      "ctx": "辅助损失、辅助记忆目录或附加网络模块。",
+      "tag": "学术高频"
+    },
+    "tractable": {
+      "ph": "ˈtræktəbl",
+      "zh": "adj. 可处理的；计算上可行的",
+      "ctx": "指计算复杂度或问题规模在现有硬件与时间内可求解。",
+      "tag": "学术高频"
+    },
+    "intractable": {
+      "ph": "ɪnˈtræktəbl",
+      "zh": "adj. 棘手的；计算上难以承受的",
+      "ctx": "规模增长过快导致无法直接精确计算的难题。",
+      "tag": "学术高频"
+    },
+    "modest": {
+      "ph": "ˈmɒdɪst",
+      "zh": "adj. 适度的；不算大的",
+      "ctx": "论文里常用谦逊表达：modest improvements（小幅提升）或 modest compute（不大的算力开销）。",
+      "tag": "学术高频"
+    },
+    "substantial": {
+      "ph": "səbˈstænʃl",
+      "zh": "adj. 显著的；相当可观的",
+      "ctx": "实验指标或效率出现大幅提升。",
+      "tag": "学术高频"
+    },
+    "substantially": { "ref": "substantial" },
+    "negligible": {
+      "ph": "ˈneɡlɪdʒəbl",
+      "zh": "adj. 微不足道的；可忽略不计的",
+      "ctx": "某项开销小到几乎不影响整体耗时或效果。",
+      "tag": "学术高频"
+    },
+    "crucial": {
+      "ph": "ˈkruːʃl",
+      "zh": "adj. 至关重要的；决定性的",
+      "ctx": "点明某个设计决策对成败起关键作用。",
+      "tag": "学术高频"
+    },
+    "crucially": { "ref": "crucial" },
+    "invariant": {
+      "ph": "ɪnˈveəriənt",
+      "zh": "adj. 不变的；对某变换不敏感的",
+      "ctx": "不随顺序或平移等变换改变的性质（如无位置编码的自注意力具有置换不变性）。",
+      "tag": "数学 / ML"
+    },
+    "permutation": {
+      "ph": "ˌpɜːmjuˈteɪʃn",
+      "zh": "n. 排列；置换",
+      "ctx": "打乱序列元素顺序的操作。",
+      "tag": "数学 / ML"
+    },
+    "agnostic": {
+      "ph": "æɡˈnɒstɪk",
+      "zh": "adj. 无关的；不绑定的（model-agnostic）",
+      "ctx": "指记忆文件独立于具体模型保存，换一个底层模型依然能接着读和用。",
+      "tag": "工程高频"
+    },
+    "decouple": {
+      "ph": "ˌdiːˈkʌpl",
+      "zh": "v. 解耦；分离",
+      "ctx": "把「模型的记忆管理能力」和「持久化的记忆数据本身」分开设计。",
+      "tag": "工程高频"
+    },
+    "decoupled": { "ref": "decouple" },
+    "decoupling": { "ref": "decouple" },
+    "outperform": {
+      "ph": "ˌaʊtpəˈfɔːm",
+      "zh": "v. 表现优于；超越",
+      "ctx": "论文评测高频词：在基准分数上超过所有对比基线模型。",
+      "tag": "学术高频"
+    },
+    "outperforms": { "ref": "outperform" },
+    "outperformed": { "ref": "outperform" },
+    "outperforming": { "ref": "outperform" },
+    "suboptimal": {
+      "ph": "ˌsʌbˈɒptɪml",
+      "zh": "adj. 次优的；非最佳的",
+      "ctx": "效果不如最优解、仍有明显改进空间的方案。",
+      "tag": "学术高频"
+    },
+    "counterproductive": {
+      "ph": "ˌkaʊntəprəˈdʌktɪv",
+      "zh": "adj. 适得其反的；起反作用的",
+      "ctx": "博文关键结论：对已经很聪明的强模型下死命令“只记失败”，反而会起反作用。",
+      "tag": "论文高频"
+    },
+    "in-context": {
+      "ph": "ɪn ˈkɒntekst",
+      "zh": "adj. 上下文内的（In-Context Learning）",
+      "ctx": "不改模型权重、直接通过在提示词上下文里给示例或记忆来让模型学会新任务。",
+      "tag": "AI 核心"
+    },
+    "in-session": {
+      "ph": "ɪn ˈseʃn",
+      "zh": "adj. 单次会话内的",
+      "ctx": "只发生在当前这一轮对话/会话里的临时思考与记录，跨会话需要持久化笔记才能延续。",
+      "tag": "Agent 记忆"
+    },
+    "long-horizon": {
+      "ph": "ˌlɒŋ həˈraɪzn",
+      "zh": "adj. 长周期的；多步骤长程的",
+      "ctx": "指需要几十步甚至上万步才能完成的复杂任务（如《宝可梦》通关、长期软件工程项目）。",
+      "tag": "Agent 工程"
+    },
+    "next-token": {
+      "ph": "nekst ˈtəʊkən",
+      "zh": "adj. 下一个词元的（Next-Token Prediction）",
+      "ctx": "大语言模型最底层的自监督预训练目标：根据前文预测下一个最可能出现的 token。",
+      "tag": "AI 核心"
+    },
+    "sleep-time": {
+      "ph": "ˈsliːp taɪm",
+      "zh": "adj. 离线空闲期的（类似睡眠巩固期）",
+      "ctx": "指任务结束后的空闲算力时段（Sleep-time Compute），用来运行 Dreaming 记忆整理。",
+      "tag": "Agent 记忆"
+    },
+    "cl-bench": {
+      "ph": "siː el bentʃ",
+      "zh": "n. CL-Bench 持续学习基准测试",
+      "ctx": "博文核心评测集：让 Agent 在独立会话间共享记忆目录完成数据库等系列任务，检验记忆迁移效果。",
+      "tag": "Agent 记忆"
+    },
+    "position-wise": {
+      "ph": "pəˈzɪʃn waɪz",
+      "zh": "adj. 逐位置的（对每个 token 独立施加）",
+      "ctx": "Transformer 中每个位置共享同一套 FFN 参数、但彼此独立做非线性变换。",
+      "tag": "Transformer"
+    },
+    "point-wise": { "ref": "position-wise" },
+    "intra-attention": {
+      "ph": "ˌɪntrə əˈtenʃn",
+      "zh": "n. 内部注意力（即 Self-Attention 自注意力）",
+      "ctx": "原论文中与 Self-Attention 混用的同义词，指同一序列内部各位置之间的注意力计算。",
+      "tag": "Transformer"
+    },
+    "key-value": {
+      "ph": "kiː ˈvæljuː",
+      "zh": "n./adj. 键值对（K-V）",
+      "ctx": "注意力机制把信息抽象为 Key-Value 对，用 Query 去匹配 Key，再按权重加权求和 Value。",
+      "tag": "Transformer"
+    },
+    "layernorm": {
+      "ph": "ˈleɪə nɔːm",
+      "zh": "n. 层归一化（Layer Normalization）",
+      "ctx": "对单个样本的特征维度做均值/方差标准化，防止深层网络数值爆炸或梯度消失。",
+      "tag": "Transformer"
+    },
+    "relu": {
+      "ph": "ˈreɪluː",
+      "zh": "n. 修正线性单元激活函数 max(0, x)",
+      "ctx": "原论文 FFN 中使用的激活函数；现代 LLM 普遍升级为 SwiGLU / GELU。",
+      "tag": "深度学习"
+    },
+    "parallelizable": {
+      "ph": "ˈpærəlelaɪzəbl",
+      "zh": "adj. 可并行化的",
+      "ctx": "指计算步骤彼此独立、可以同时铺开在大量 GPU 核心上并发执行。",
+      "tag": "Transformer"
+    },
+    "semi-supervised": {
+      "ph": "ˌsemi ˈsuːpəvaɪzd",
+      "zh": "adj. 半监督的",
+      "ctx": "同时结合少量标注数据与大量未标注数据进行训练的方法。",
+      "tag": "AI 核心"
+    },
+    "pre-softmax": {
+      "ph": "priː ˈsɒftmæks",
+      "zh": "adj. Softmax 之前的（即原始打分 Logits）",
+      "ctx": "进入 Softmax 归一化之前的原始线性变换输出值。",
+      "tag": "Transformer"
+    },
+    "multi-headed": { "ref": "multi-head" },
+    "single-head": {
+      "ph": "ˌsɪŋɡl ˈhed",
+      "zh": "adj. 单头的（未切分子空间的注意力）",
+      "ctx": "消融实验表明单头注意力明显弱于多头注意力，且头数过多同样会因单头维度过窄而掉点。",
+      "tag": "Transformer"
+    },
+    "attention-based": {
+      "ph": "əˈtenʃn beɪst",
+      "zh": "adj. 基于注意力机制的",
+      "ctx": "以注意力作为核心信息路由机制的模型架构。",
+      "tag": "Transformer"
+    },
+    "sequence-aligned": {
+      "ph": "ˈsiːkwəns əlaɪnd",
+      "zh": "adj. 按序列位置逐步对齐的",
+      "ctx": "原论文特指传统 RNN 按时间步逐一对齐计算的状态转移方式。",
+      "tag": "Transformer"
+    },
+    "task-specific": {
+      "ph": "tɑːsk spəˈsɪfɪk",
+      "zh": "adj. 面向特定任务的；专用的",
+      "ctx": "只针对某一个具体任务定制的技巧、提示词或网络头。",
+      "tag": "学术高频"
+    },
+    "task-independent": {
+      "ph": "tɑːsk ˌɪndɪˈpendənt",
+      "zh": "adj. 与具体任务无关的；通用的",
+      "ctx": "不绑定特定领域、可跨任务迁移复用的通用架构或能力。",
+      "tag": "学术高频"
+    },
+    "space-efficient": {
+      "ph": "speɪs ɪˈfɪʃnt",
+      "zh": "adj. 空间高效的；省显存/内存的",
+      "ctx": "指点积注意力在矩阵运算实现上既快又节省显存空间。",
+      "tag": "工程高频"
+    },
+    "treebank": {
+      "ph": "ˈtriːbæŋk",
+      "zh": "n. 句法树库（如 WSJ Penn Treebank）",
+      "ctx": "带有人工标注句法结构树的经典 NLP 评测语料库。",
+      "tag": "NLP"
+    },
+    "arxiv": {
+      "ph": "ˈɑːkaɪv",
+      "zh": "n. arXiv 学术预印本平台",
+      "ctx": "AI/物理/数学领域最核心的开源论文首发平台（读音同 archive）。",
+      "tag": "学术常识"
+    },
+    "neurips": {
+      "ph": "ˈnjʊərɪps",
+      "zh": "n. NeurIPS（神经信息处理系统大会）",
+      "ctx": "人工智能与机器学习领域最顶级的国际学术会议之一，《Attention Is All You Need》即发表于 NeurIPS 2017。",
+      "tag": "学术常识"
+    },
+    "attend": {
+      "ph": "əˈtend",
+      "zh": "v. 关注；将注意力分配到（attend to）",
+      "ctx": "Transformer 高频动词：指当前位置通过注意力权重去参考、聚合序列中其他位置的信息。",
+      "tag": "Transformer"
+    },
+    "attending": { "ref": "attend" },
+    "attended": { "ref": "attend" },
+    "attends": { "ref": "attend" },
+    "token": {
+      "ph": "ˈtəʊkən",
+      "zh": "n. 词元（模型处理文本的最小子词单位）",
+      "ctx": "大语言模型按子词切分后的基本单位（1 个英文常用词 ≈ 1 token，1 个汉字 ≈ 1~2 tokens）。",
+      "tag": "AI 核心"
+    },
+    "tokens": { "ref": "token" },
+    "query": {
+      "ph": "ˈkwɪəri",
+      "zh": "n. 查询向量（Q）；检索请求",
+      "ctx": "注意力三元组 (Q, K, V) 中的 Q：代表当前位置「我想找什么信息」，用来与所有 Key 做点积匹配。",
+      "tag": "Transformer"
+    },
+    "queries": { "ref": "query" },
+    "logits": {
+      "ph": "ˈlɒdʒɪts",
+      "zh": "n. 未归一化的原始打分向量",
+      "ctx": "神经网络最后一层线性输出的实数值，经过 Softmax 后才会变成词表上的概率分布。",
+      "tag": "深度学习"
+    },
+    "prompt": {
+      "ph": "prɒmpt",
+      "zh": "n. 提示词；输入指令 v. 引导",
+      "ctx": "给大模型或 Agent 的输入指令与上下文；在 Agent 记忆系统里，最顶层记忆会被直接注入 Prompt。",
+      "tag": "Agent 工程"
+    },
+    "prompts": { "ref": "prompt" },
+    "prompting": { "ref": "prompt" }
+  }
+}

@@ -409,6 +409,11 @@
     document.getElementById("read-article").hidden = false;
     restoreScrollPosition(`reading:${doc.id}`);
     updateProgress();
+    window.dispatchEvent(
+      new CustomEvent("alusi:article-rendered", {
+        detail: { id: doc.id, titleEn: doc.titleEn, titleZh: doc.titleZh, kind: "reading" },
+      })
+    );
   }
 
   // 10. Render Short Lab Note in full-screen reader
@@ -448,8 +453,13 @@
 
     document.getElementById("read-loading").hidden = true;
     document.getElementById("read-article").hidden = false;
-    restoreScrollPosition(`reading:${doc.id}`);
+    restoreScrollPosition(`note:${note.id}`);
     updateProgress();
+    window.dispatchEvent(
+      new CustomEvent("alusi:article-rendered", {
+        detail: { id: note.id, titleEn: note.title, titleZh: "", kind: "note" },
+      })
+    );
   }
 
   // 11. Lightbox Gallery & Keyboard shortcuts
