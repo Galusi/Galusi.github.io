@@ -2,29 +2,8 @@
   "updatedAt": "2026-12-20",
   "readings": [
     {
-      "id": "anthropic-agent-memory",
-      "issue": "01",
-      "category": "AI AGENT / MEMORY",
-      "titleEn": "The components of agent memory",
-      "titleZh": "Agent 记忆的核心组件：原文逐节双语精读与工程批注",
-      "author": "Lance Martin · Anthropic Research",
-      "publishedDate": "2026-03-24",
-      "addedDate": "2026-12-20",
-      "readTime": "18 MIN",
-      "summary": "Anthropic 工程研究长文完整英文原文 + 逐段中文精译 + 边栏工程批注。系统拆解文件化记忆、Salience 筛选、CL-Bench 学习闭环、提示词边界以及 Dreaming 离线整理的五大能力与开放难题。",
-      "tags": [
-        "Agent Memory",
-        "Anthropic",
-        "Dreaming",
-        "LLM Wiki",
-        "Context Engineering"
-      ],
-      "sourceUrl": "https://www.anthropic.com/research/components-of-agent-memory",
-      "sectionCount": 11
-    },
-    {
       "id": "attention-is-all-you-need",
-      "issue": "02",
+      "issue": "01",
       "category": "FOUNDATION / TRANSFORMER",
       "titleEn": "Attention Is All You Need",
       "titleZh": "Transformer 开山之作：完整原文 + 2026 演进对照精读",
@@ -42,6 +21,27 @@
       ],
       "sourceUrl": "https://arxiv.org/abs/1706.03762",
       "sectionCount": 8
+    },
+    {
+      "id": "anthropic-agent-memory",
+      "issue": "02",
+      "category": "AI AGENT / MEMORY",
+      "titleEn": "The components of agent memory",
+      "titleZh": "Agent 记忆的核心组件：原文逐节双语精读与工程批注",
+      "author": "Lance Martin · Anthropic Research",
+      "publishedDate": "2026-03-24",
+      "addedDate": "2026-12-20",
+      "readTime": "18 MIN",
+      "summary": "Anthropic 工程研究长文完整英文原文 + 逐段中文精译 + 边栏工程批注。系统拆解文件化记忆、Salience 筛选、CL-Bench 学习闭环、提示词边界以及 Dreaming 离线整理的五大能力与开放难题。",
+      "tags": [
+        "Agent Memory",
+        "Anthropic",
+        "Dreaming",
+        "LLM Wiki",
+        "Context Engineering"
+      ],
+      "sourceUrl": "https://www.anthropic.com/research/components-of-agent-memory",
+      "sectionCount": 11
     }
   ]
 }
