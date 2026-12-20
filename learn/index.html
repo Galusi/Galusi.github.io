@@ -6,7 +6,7 @@
   <title>互动课堂 · ACADEMY — ALUSI LAB</title>
   <meta name="description" content="ALUSI LAB 互动学习课堂：问题驱动、机理优先的交互式课程平台，内置浏览器真 Python 3 + NumPy 沙盒与算法实验画布。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/learn.css" />
+  <link rel="stylesheet" href="/learn.css?v=682f2d58" />
 </head>
 <body class="learn-body">
   <header class="learn-topbar">
@@ -26,7 +26,9 @@
         <span class="engine-dot" aria-hidden="true"></span>
         <span id="py-engine-text">PYTHON STANDBY</span>
       </span>
-      <span id="progress-pill" class="pill-btn mono" title="全站课程掌握进度">0/18</span>
+      <span id="progress-pill" class="pill-btn mono" title="全站课程掌握进度">已掌握 --/--</span>
+      <button id="learn-note-btn" class="pill-btn" type="button" title="随手记一条笔记到草稿本">✎ 随手记</button>
+      <button id="learn-sync-btn" class="pill-btn mono" type="button" title="跨设备同步学习进度与代码草稿 (GitHub Gist)">☁ 同步</button>
       <a href="/read/" class="pill-btn hide-sm">精读馆</a>
       <a href="/" class="pill-btn hide-sm">实验台</a>
       <button id="theme-toggle" class="pill-btn mono" type="button">
@@ -117,6 +119,7 @@
     </main>
   </div>
 
-  <script type="module" src="/learn.js"></script>
+  <script src="/sync-state.js?v=b5e1a564"></script>
+  <script type="module" src="/learn.js?v=99d0f966"></script>
 </body>
 </html>

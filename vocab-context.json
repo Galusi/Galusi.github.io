@@ -1090,6 +1090,262 @@
       "tag": "Agent 工程"
     },
     "prompts": { "ref": "prompt" },
-    "prompting": { "ref": "prompt" }
+    "prompting": { "ref": "prompt" },
+    "autonomous": {
+      "ph": "ɔːˈtɒnəməs",
+      "zh": "adj. 自主的；独立运行的",
+      "ctx": "指 Agent 不靠写死代码路径，而是根据环境反馈自主规划步骤与调用工具（如 Autonomous Agent）。",
+      "tag": "Agent 工程"
+    },
+    "autonomy": { "ref": "autonomous" },
+    "agentic": {
+      "ph": "eɪˈdʒentɪk",
+      "zh": "adj. 智能体化的；具有能动性的",
+      "ctx": "Anthropic 用来统称 Workflow 与自主 Agent 的总概念（Agentic Systems）：泛指由 LLM 参与控制与执行外部动作的系统。",
+      "tag": "Agent 工程"
+    },
+    "workflow": {
+      "ph": "ˈwɜːkfləʊ",
+      "zh": "n. 工作流；预定义编排链路",
+      "ctx": "与自主 Agent 相对：通过预先编写好的确定性代码路径来编排 LLM 与工具（如 Chaining、Routing）。",
+      "tag": "Agent 工程"
+    },
+    "workflows": { "ref": "workflow" },
+    "prescriptive": {
+      "ph": "prɪˈskrɪptɪv",
+      "zh": "adj. 规范性的；预先写死的",
+      "ctx": "论文高频对比词：指把流程步骤提前严格规定好（而非让模型临场自由发挥）。",
+      "tag": "学术高频"
+    },
+    "composable": {
+      "ph": "kəmˈpəʊzəbl",
+      "zh": "adj. 可组合的；可像积木般拼接的",
+      "ctx": "Building effective agents 核心思想：成功系统靠简单、可组合（composable）的基础模式搭建，而非厚重黑盒框架。",
+      "tag": "Agent 工程"
+    },
+    "composability": { "ref": "composable" },
+    "augmented": {
+      "ph": "ɔːɡˈmentɪd",
+      "zh": "adj. 增强型的；外挂扩展的",
+      "ctx": "Augmented LLM（增强型大模型）：给基础 LLM 接上检索（Retrieval）、工具（Tools）与记忆（Memory）三大增强件。",
+      "tag": "Agent 工程"
+    },
+    "augmentation": { "ref": "augmented" },
+    "augmentations": { "ref": "augmented" },
+    "orchestrator": {
+      "ph": "ˈɔːkɪstreɪtə(r)",
+      "zh": "n. 编排器；总调度节点",
+      "ctx": "Orchestrator-Workers 模式的核心：由中心 LLM 根据输入动态拆解子任务、分派给多个 Worker 并汇总结果。",
+      "tag": "Agent 工程"
+    },
+    "orchestrate": { "ref": "orchestrator" },
+    "orchestrated": { "ref": "orchestrator" },
+    "chaining": {
+      "ph": "ˈtʃeɪnɪŋ",
+      "zh": "n. 链式串联（Prompt Chaining）",
+      "ctx": "把大任务拆成固定顺序的多步 LLM 调用，每步处理上一步输出，中间可插确定性 Gate 校验关卡。",
+      "tag": "Agent 工程"
+    },
+    "chain": { "ref": "chaining" },
+    "routing": {
+      "ph": "ˈruːtɪŋ",
+      "zh": "n. 路由分发；分类分流",
+      "ctx": "先对输入分类（如简单咨询 vs 复杂排障），再定向交给专精 Prompt 或不同成本量级模型处理。",
+      "tag": "Agent 工程"
+    },
+    "route": { "ref": "routing" },
+    "guardrails": {
+      "ph": "ˈɡɑːdreɪlz",
+      "zh": "n. 安全护栏；边界防护机制",
+      "ctx": "用独立并行审查、输入输出过滤或权限限制防止模型越界、违规或跑飞的工程保护层。",
+      "tag": "Agent 工程"
+    },
+    "guardrail": { "ref": "guardrails" },
+    "deterministic": {
+      "ph": "dɪˌtɜːmɪˈnɪstɪk",
+      "zh": "adj. 确定性的；结果可复现的",
+      "ctx": "与概率生成的 LLM 相对：指程序代码 Gate、单元测试、Linter 等每次输入相同输出必相同的硬性验证。",
+      "tag": "工程高频"
+    },
+    "sandbox": {
+      "ph": "ˈsændbɒks",
+      "zh": "n. 沙盒；隔离运行环境",
+      "ctx": "让自主 Agent 在受限容器或隔离工作区里试错和执行命令，防止误删宿主文件或越权外泄。",
+      "tag": "Agent 工程"
+    },
+    "sandboxed": { "ref": "sandbox" },
+    "aci": {
+      "ph": "ˌeɪ siː ˈaɪ",
+      "zh": "n. 智能体-计算机接口（Agent-Computer Interface）",
+      "ctx": "类比人类世界的 HCI（人机交互界面）：指工具签名、参数格式、报错文案与文档对模型的友好程度。",
+      "tag": "Agent 工程"
+    },
+    "ergonomics": {
+      "ph": "ˌɜːɡəˈnɒmɪks",
+      "zh": "n. 人体工学；接口顺手度",
+      "ctx": "在工程语境指工具 API 或开发接口设计得是否顺手、不易出错（Agent Ergonomics / ACI 顺滑度）。",
+      "tag": "工程高频"
+    },
+    "triage": {
+      "ph": "ˈtriːɑːʒ",
+      "zh": "n./v. 分诊；按优先级分类分流",
+      "ctx": "源自急诊分诊：在 Routing 或客服/运维 Agent 中先把工单或问题按难度和类别快速分流。",
+      "tag": "工程高频"
+    },
+    "delegate": {
+      "ph": "ˈdelɪɡeɪt",
+      "zh": "v. 委派；下发子任务",
+      "ctx": "主 Agent（Orchestrator）把局部调研或文件修改任务拆出来交由专门的 Worker / Subagent 执行。",
+      "tag": "Agent 工程"
+    },
+    "delegates": { "ref": "delegate" },
+    "subagent": {
+      "ph": "ˈsʌbˌeɪdʒənt",
+      "zh": "n. 子智能体",
+      "ctx": "受主 Agent 调度、拥有独立上下文窗口的专职执行节点（避免把海量检索过程塞爆主上下文）。",
+      "tag": "Agent 工程"
+    },
+    "subagents": { "ref": "subagent" },
+    "subtask": {
+      "ph": "ˈsʌbtɑːsk",
+      "zh": "n. 子任务",
+      "ctx": "把复杂目标拆解后得到的独立小单元，可串行（Chaining）或并发（Parallelization）推进。",
+      "tag": "Agent 工程"
+    },
+    "subtasks": { "ref": "subtask" },
+    "iteration": {
+      "ph": "ˌɪtəˈreɪʃn",
+      "zh": "n. 迭代；循环步次",
+      "ctx": "Agent 每次「思考 → 调工具 → 看反馈」计为一轮 iteration，线上必须设 max_iterations 防死循环。",
+      "tag": "Agent 工程"
+    },
+    "iterations": { "ref": "iteration" },
+    "iterate": { "ref": "iteration" },
+    "iterative": { "ref": "iteration" },
+    "poka-yoke": {
+      "ph": "ˌpɒkə ˈjəʊkeɪ",
+      "zh": "n. 防呆设计（源自日语：从结构上杜绝低级失误）",
+      "ctx": "Anthropic SWE-bench 核心经验：与其写十遍 Prompt 叮嘱别写错相对路径，不如把工具参数直接改成只收绝对路径。",
+      "tag": "Agent 工程"
+    },
+    "aggregator": {
+      "ph": "ˈæɡrɪɡeɪtə(r)",
+      "zh": "n. 聚合器；结果汇总节点",
+      "ctx": "Parallelization 并行工作流中的收口组件：把多个并发 LLM 的输出按规则投票、合并或筛选。",
+      "tag": "Agent 工程"
+    },
+    "aggregated": { "ref": "aggregator" },
+    "synthesizer": {
+      "ph": "ˈsɪnθəsaɪzə(r)",
+      "zh": "n. 综合器；整合生成器",
+      "ctx": "Orchestrator-Workers 的收尾环节：把各 Worker 产出的局部结果整合成最终一致答案或代码改动。",
+      "tag": "Agent 工程"
+    },
+    "synthesizes": { "ref": "synthesizer" },
+    "compounding": {
+      "ph": "kəmˈpaʊndɪŋ",
+      "zh": "adj. 级联放大的；复利累积的",
+      "ctx": "Compounding errors（级联错误）：多步自主 Agent 中，前一步的小偏差会在后续循环里被不断放大。",
+      "tag": "Agent 工程"
+    },
+    "abstraction": {
+      "ph": "æbˈstrækʃn",
+      "zh": "n. 抽象层；封装层级",
+      "ctx": "过厚的框架抽象层往往会遮蔽真实发给模型的 Prompt 与报错细节，上线前应尽量削减。",
+      "tag": "工程高频"
+    },
+    "abstractions": { "ref": "abstraction" },
+    "obscure": {
+      "ph": "əbˈskjʊə(r)",
+      "zh": "v. 掩盖；使模糊不清 adj. 晦涩的",
+      "ctx": "框架过度封装容易 obscure（掩盖）底层真实的 Prompt 与响应，导致线上问题极难排查。",
+      "tag": "学术高频"
+    },
+    "transparency": {
+      "ph": "trænsˈpærənsi",
+      "zh": "n. 透明性；可观测性",
+      "ctx": "Anthropic 三原则之一：显式展示 Agent 的规划步骤与工具轨迹，让人类和调试者一目了然。",
+      "tag": "Agent 工程"
+    },
+    "verifiable": {
+      "ph": "ˈverɪfaɪəbl",
+      "zh": "adj. 可验证的；能用客观标准核对的",
+      "ctx": "Coding Agent 率先爆发的核心原因：代码修改结果可以通过自动化单测直接 verifiable（客观验真）。",
+      "tag": "Agent 工程"
+    },
+    "decompose": {
+      "ph": "ˌdiːkəmˈpəʊz",
+      "zh": "v. 拆解；分解",
+      "ctx": "将复杂任务拆成更小、更易控的子步骤，降低单次 LLM 推理出错概率。",
+      "tag": "工程高频"
+    },
+    "decomposes": { "ref": "decompose" },
+    "decomposed": { "ref": "decompose" },
+    "specialized": {
+      "ph": "ˈspeʃəlaɪzd",
+      "zh": "adj. 专精的；专用化的",
+      "ctx": "Routing 模式的核心收益：把不同问题分流给各自 specialized（高度专精）的 Prompt 或模型。",
+      "tag": "工程高频"
+    },
+    "oversight": {
+      "ph": "ˈəʊvəsaɪt",
+      "zh": "n. 监督；人工把关（Human Oversight）",
+      "ctx": "即使单测全过，高风险变更或架构决策仍需保留人类审阅与介入检查点。",
+      "tag": "Agent 工程"
+    },
+    "viability": {
+      "ph": "ˌvaɪəˈbɪləti",
+      "zh": "n. 可行性；商业/技术成立度",
+      "ctx": "论文用来评价客服 Agent 按“成功解决付费”模式在真实生产中站得住脚的商业可行性。",
+      "tag": "学术高频"
+    },
+    "tooling": {
+      "ph": "ˈtuːlɪŋ",
+      "zh": "n. 工具链；配套工具生态",
+      "ctx": "围绕模型构建的外部函数、MCP 服务、沙盒命令行与测试脚手架集合。",
+      "tag": "工程高频"
+    },
+    "sectioning": {
+      "ph": "ˈsekʃənɪŋ",
+      "zh": "n. 切片并行（把任务拆成独立子块并发）",
+      "ctx": "Parallelization 两大模式之一：如一个模型写回复、另一个模型并行跑安全审查，互不干扰。",
+      "tag": "Agent 工程"
+    },
+    "topographically": {
+      "ph": "ˌtɒpəˈɡræfɪkli",
+      "zh": "adv. 在拓扑结构上",
+      "ctx": "原文用于对比 Orchestrator-Workers 与 Parallelization：两者连接拓扑相似，但前者子任务动态生成。",
+      "tag": "学术高频"
+    },
+    "articulates": {
+      "ph": "ɑːˈtɪkjuleɪts",
+      "zh": "v. 清晰表达；明确阐述（articulate）",
+      "ctx": "Evaluator-Optimizer 适用判据：只要人类能把反馈意见讲清楚（articulate），模型就能照着改好。",
+      "tag": "学术高频"
+    },
+    "demonstrably": {
+      "ph": "dɪˈmɒnstrəbli",
+      "zh": "adv. 可证明地；有实测依据地",
+      "ctx": "Anthropic 工程铁律：只有当复杂度 demonstrably（可量化证明）提升效果时才允许增加。",
+      "tag": "学术高频"
+    },
+    "manifests": {
+      "ph": "ˈmænɪfests",
+      "zh": "v. 体现为；表现为（manifest）",
+      "ctx": "并行化工作流主要 manifests（体现）为 Sectioning 和 Voting 两种工程形态。",
+      "tag": "学术高频"
+    },
+    "nuances": {
+      "ph": "ˈnjuːɑːnsɪz",
+      "zh": "n. 微妙细节；细微差别（nuance）",
+      "ctx": "文学翻译等任务里单靠一轮生成难以拿捏的细微语境，适合用评估者-优化者闭环打磨。",
+      "tag": "学术高频"
+    },
+    "warranted": {
+      "ph": "ˈwɒrəntɪd",
+      "zh": "adj. 有充分理由的；值得投入的",
+      "ctx": "When more complexity is warranted：只有简单方案确实不够用时，才值得上高复杂度架构。",
+      "tag": "学术高频"
+    }
   }
 }

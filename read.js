@@ -145,10 +145,17 @@
     if (currentArticleKey) {
       clearTimeout(savePosTimer);
       savePosTimer = setTimeout(() => {
+        const posKey = `alusi-read-pos:${currentArticleKey}`;
         if (scrollTop < 120) {
-          localStorage.removeItem(`alusi-read-pos:${currentArticleKey}`);
+          localStorage.removeItem(posKey);
         } else {
-          localStorage.setItem(`alusi-read-pos:${currentArticleKey}`, String(Math.round(scrollTop)));
+          localStorage.setItem(posKey, String(Math.round(scrollTop)));
+          try {
+            const tsMap = JSON.parse(localStorage.getItem("alusi-read-pos-ts") || "{}");
+            tsMap[posKey] = new Date().toISOString();
+            localStorage.setItem("alusi-read-pos-ts", JSON.stringify(tsMap));
+          } catch {}
+          window.AlusiSync?.scheduleAutoSync();
         }
       }, 240);
     }
@@ -414,6 +421,7 @@
         detail: { id: doc.id, titleEn: doc.titleEn, titleZh: doc.titleZh, kind: "reading" },
       })
     );
+    triggerInitialSync();
   }
 
   // 10. Render Short Lab Note in full-screen reader
@@ -460,7 +468,29 @@
         detail: { id: note.id, titleEn: note.title, titleZh: "", kind: "note" },
       })
     );
+    triggerInitialSync();
   }
+
+  let didInitialSync = false;
+  function triggerInitialSync() {
+    if (didInitialSync) return;
+    didInitialSync = true;
+    if (window.AlusiSync?.hasToken()) {
+      window.AlusiSync.syncProgress().catch(() => {});
+    }
+  }
+
+  function openQuickNoteFromReader() {
+    const sel = window.getSelection()?.toString().trim() || "";
+    const snippet = sel ? `> ${sel}\n\n` : "";
+    const docTitle = document.getElementById("topbar-doc-title")?.textContent || "原文精读";
+    window.AlusiSync?.openQuickNoteModal({
+      sourceTitle: `精读馆 · ${docTitle}`,
+      sourceUrl: location.pathname + location.search,
+      snippet,
+    });
+  }
+  document.getElementById("read-note-btn")?.addEventListener("click", openQuickNoteFromReader);
 
   // 11. Lightbox Gallery & Keyboard shortcuts
   const lightbox = document.getElementById("img-lightbox");
@@ -521,6 +551,9 @@
     } else if (e.key.toLowerCase() === "b") {
       const cur = body.getAttribute("data-lang");
       setLang(cur === "bilingual" ? "en" : "bilingual");
+    } else if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "e") {
+      e.preventDefault();
+      openQuickNoteFromReader();
     }
   });
 
@@ -536,7 +569,7 @@
     const readings = readingsData.readings || [];
     const notes = notesData.notes || [];
 
-    const READ_BASE = window.ALUSI_READ_BASE || "/read";
+    const READ_BASE = window.ALUSI_READ_BASE || "/read/";
 
     // Populate Library Sidebar
     const rList = document.getElementById("reading-library-list");

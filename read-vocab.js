@@ -953,6 +953,7 @@
       renderDrawerList();
       vdSyncPanel.hidden = true;
       vdStatus.textContent = `✓ 已与私密 Gist 同步（共 ${getActiveWords().length} 个生词）`;
+      window.AlusiSync?.syncProgress(token).catch(() => {});
     } catch {
       vdStatus.textContent = "网络异常，已保留本地生词本";
     } finally {

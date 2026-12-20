@@ -79,18 +79,45 @@ exec(${JSON.stringify(code)}, _ns, _ns)
   }
 }
 
-// 3. Mastery Progress & Last-Visited Persistence
+// 3. Mastery Progress, Drafts & Last-Visited Persistence
 const DONE_KEY = "alusi-learn-done";
+const DONE_TS_KEY = "alusi-learn-done-ts";
 const LAST_KEY = "alusi-learn-last";
-let doneSet = (() => {
+const LAST_TS_KEY = "alusi-learn-last-ts";
+const DRAFTS_KEY = "alusi-py-drafts";
+
+function safeReadJson(key, fallback) {
   try {
-    return new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]"));
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed === null || parsed === undefined ? fallback : parsed;
   } catch {
-    return new Set();
+    return fallback;
   }
+}
+
+let doneSet = (() => {
+  const arr = safeReadJson(DONE_KEY, []);
+  return new Set(Array.isArray(arr) ? arr : []);
 })();
+
+function reloadDoneFromStorage() {
+  const arr = safeReadJson(DONE_KEY, []);
+  doneSet = new Set(Array.isArray(arr) ? arr : []);
+}
+
 function saveDone() {
   localStorage.setItem(DONE_KEY, JSON.stringify([...doneSet]));
+}
+
+function readPyDrafts() {
+  const obj = safeReadJson(DRAFTS_KEY, {});
+  return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+}
+
+function writePyDrafts(map) {
+  localStorage.setItem(DRAFTS_KEY, JSON.stringify(map));
 }
 
 // 4. Curriculum & View State
@@ -99,6 +126,7 @@ let currentCourseId = null;
 let currentLessonId = null;
 let hubCategory = "all";
 let activeWidgetCleanups = [];
+let lessonLoadSeq = 0;
 
 const hubView = document.getElementById("hub-view");
 const courseView = document.getElementById("course-view");
@@ -202,6 +230,10 @@ function renderHub() {
   catRoot.querySelectorAll(".cat-tab").forEach((b) => {
     b.addEventListener("click", () => {
       hubCategory = b.dataset.cat;
+      const u = new URL(location.href);
+      if (hubCategory && hubCategory !== "all") u.searchParams.set("cat", hubCategory);
+      else u.searchParams.delete("cat");
+      history.replaceState({ view: "hub", cat: hubCategory }, "", u.toString());
       renderHub();
     });
   });
@@ -326,9 +358,17 @@ courseSwitcher?.addEventListener("change", () => {
 function goHub(pushUrl = true) {
   if (pushUrl) {
     const u = new URL(location.href);
+    const hadTarget = u.searchParams.has("id") || u.searchParams.has("lesson") || u.searchParams.has("course");
     u.searchParams.delete("id");
+    u.searchParams.delete("lesson");
     u.searchParams.delete("course");
-    history.replaceState(null, "", u.toString());
+    if (hubCategory && hubCategory !== "all") u.searchParams.set("cat", hubCategory);
+    else u.searchParams.delete("cat");
+    if (hadTarget || u.toString() !== location.href) {
+      history.pushState({ view: "hub", cat: hubCategory }, "", u.toString());
+    } else {
+      history.replaceState({ view: "hub", cat: hubCategory }, "", u.toString());
+    }
   }
   renderHub();
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -828,7 +868,10 @@ function renderLessonDoc(course, meta, doc) {
   const secRoot = document.getElementById("lesson-sections");
   secRoot.innerHTML = "";
 
-  for (const sec of doc.sections || []) {
+  const sections = doc.sections || [];
+  const savedDrafts = readPyDrafts();
+  for (let secIdx = 0; secIdx < sections.length; secIdx++) {
+    const sec = sections[secIdx];
     const el = document.createElement("section");
     el.className = "l-sec";
     let html = `<h2>${escapeHtml(sec.heading)}</h2>`;
@@ -847,18 +890,28 @@ function renderLessonDoc(course, meta, doc) {
 
     if (sec.code) {
       schedulePythonIdlePreload();
+      const draftKey = `${doc.id}:${secIdx}`;
+      const starterCode = sec.code.starter || "";
+      const savedDraft = savedDrafts[draftKey];
+      const hasSavedDraft = Boolean(savedDraft && typeof savedDraft.code === "string" && savedDraft.code !== starterCode);
+
       const pyBox = document.createElement("div");
       pyBox.className = "py-box";
+      pyBox.dataset.draftKey = draftKey;
       const hasTest = Boolean(sec.code.test);
       const hasSol = Boolean(sec.code.solution);
       pyBox.innerHTML = `
         <div class="py-head">
-          <span class="py-title mono">🐍 ${escapeHtml(sec.code.title || "Python 沙盒")}</span>
+          <div class="py-title-wrap">
+            <span class="py-title mono">🐍 ${escapeHtml(sec.code.title || "Python 沙盒")}</span>
+            <span class="py-draft-tag mono" ${hasSavedDraft ? "" : "hidden"}>本地已暂存</span>
+          </div>
           <div class="py-actions">
             <button class="py-btn run" type="button">▶ 运行</button>
             ${hasTest ? '<button class="py-btn check" type="button">✓ 验证答案</button>' : ""}
             ${hasSol ? '<button class="py-btn sol" type="button">参考答案</button>' : ""}
             <button class="py-btn rst" type="button">重置</button>
+            <button class="py-btn note" type="button" title="把这段代码与输出摘录到草稿本">✎ 摘录</button>
           </div>
         </div>
         <textarea class="py-editor" spellcheck="false"></textarea>
@@ -868,13 +921,33 @@ function renderLessonDoc(course, meta, doc) {
         </div>
       `;
       const ed = pyBox.querySelector(".py-editor");
+      const draftTag = pyBox.querySelector(".py-draft-tag");
       const outEl = pyBox.querySelector(".py-out");
       const runBtn = pyBox.querySelector(".py-btn.run");
       const checkBtn = pyBox.querySelector(".py-btn.check");
       const solBtn = pyBox.querySelector(".py-btn.sol");
       const rstBtn = pyBox.querySelector(".py-btn.rst");
-      ed.value = sec.code.starter || "";
+      const noteBtn = pyBox.querySelector(".py-btn.note");
+      ed.value = hasSavedDraft ? savedDraft.code : starterCode;
       ed.style.height = `${Math.min(380, Math.max(150, (ed.value.split("\n").length + 2) * 21.5))}px`;
+
+      let draftTimer = null;
+      const persistDraft = (codeVal) => {
+        const all = readPyDrafts();
+        if (codeVal !== starterCode) {
+          all[draftKey] = { code: codeVal, updatedAt: new Date().toISOString() };
+          draftTag.hidden = false;
+        } else {
+          delete all[draftKey];
+          draftTag.hidden = true;
+        }
+        writePyDrafts(all);
+        window.AlusiSync?.scheduleAutoSync();
+      };
+      const scheduleDraftSave = () => {
+        clearTimeout(draftTimer);
+        draftTimer = setTimeout(() => persistDraft(ed.value), 400);
+      };
 
       const execRunner = async (appendTest = false) => {
         runBtn.disabled = true;
@@ -900,13 +973,37 @@ function renderLessonDoc(course, meta, doc) {
         }
       };
 
+      ed.addEventListener("input", scheduleDraftSave);
       runBtn.addEventListener("click", () => execRunner(false));
       checkBtn?.addEventListener("click", () => execRunner(true));
-      solBtn?.addEventListener("click", () => { ed.value = sec.code.solution; });
+      solBtn?.addEventListener("click", () => {
+        clearTimeout(draftTimer);
+        ed.value = sec.code.solution;
+        persistDraft(ed.value);
+      });
       rstBtn.addEventListener("click", () => {
-        ed.value = sec.code.starter || "";
+        clearTimeout(draftTimer);
+        ed.value = starterCode;
+        const all = readPyDrafts();
+        delete all[draftKey];
+        writePyDrafts(all);
+        draftTag.hidden = true;
+        window.AlusiSync?.scheduleAutoSync();
         outEl.className = "py-out idle";
         outEl.textContent = "已重置代码";
+      });
+      noteBtn.addEventListener("click", () => {
+        const codeTitle = sec.code.title || "Python 沙盒";
+        const outText = !outEl.classList.contains("idle") ? outEl.textContent.trim() : "";
+        let snippet = "```python\n" + ed.value.trimEnd() + "\n```";
+        if (outText) {
+          snippet += "\n\n输出：\n```text\n" + outText + "\n```";
+        }
+        window.AlusiSync?.openQuickNoteModal({
+          sourceTitle: `${doc.title} · ${codeTitle}`,
+          sourceUrl: location.pathname + location.search,
+          snippet,
+        });
       });
       ed.addEventListener("keydown", (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
@@ -917,6 +1014,7 @@ function renderLessonDoc(course, meta, doc) {
           const s = ed.selectionStart;
           ed.value = ed.value.slice(0, s) + "    " + ed.value.slice(ed.selectionEnd);
           ed.selectionStart = ed.selectionEnd = s + 4;
+          scheduleDraftSave();
         }
       });
 
@@ -989,6 +1087,11 @@ document.getElementById("master-btn")?.addEventListener("click", () => {
   if (doneSet.has(currentLessonId)) doneSet.delete(currentLessonId);
   else doneSet.add(currentLessonId);
   saveDone();
+  const tsMap = safeReadJson(DONE_TS_KEY, {});
+  const nextTsMap = tsMap && typeof tsMap === "object" && !Array.isArray(tsMap) ? tsMap : {};
+  nextTsMap[currentLessonId] = { done: doneSet.has(currentLessonId), ts: new Date().toISOString() };
+  localStorage.setItem(DONE_TS_KEY, JSON.stringify(nextTsMap));
+  window.AlusiSync?.scheduleAutoSync();
   updateGlobalProgress();
   const c = curriculum.tracks.find((t) => t.id === currentCourseId);
   if (c) renderCourseSidebar(c);
@@ -1009,12 +1112,24 @@ async function openLesson(id, pushUrl = false) {
   currentCourseId = course.id;
   currentLessonId = id;
   localStorage.setItem(LAST_KEY, id);
+  localStorage.setItem(LAST_TS_KEY, new Date().toISOString());
+  window.AlusiSync?.scheduleAutoSync();
 
-  if (pushUrl) {
-    const u = new URL(location.href);
-    u.searchParams.set("id", id);
-    u.searchParams.delete("course");
-    history.replaceState(null, "", u.toString());
+  const u = new URL(location.href);
+  const curParams = new URLSearchParams(location.search);
+  const curId = curParams.get("id") || curParams.get("lesson");
+  const isExactSame = curId === id && !curParams.has("lesson") && !curParams.has("course") && !curParams.has("cat");
+  u.searchParams.set("id", id);
+  u.searchParams.delete("lesson");
+  u.searchParams.delete("course");
+  u.searchParams.delete("cat");
+
+  if (pushUrl && !isExactSame) {
+    history.pushState({ view: "lesson", id }, "", u.toString());
+  } else if (pushUrl && isExactSame) {
+    history.replaceState({ view: "lesson", id }, "", u.toString());
+  } else if (!pushUrl && (curParams.has("lesson") || curParams.has("course"))) {
+    history.replaceState({ view: "lesson", id }, "", u.toString());
   }
 
   hubView.hidden = true;
@@ -1024,36 +1139,122 @@ async function openLesson(id, pushUrl = false) {
   renderCourseSidebar(course);
   updateGlobalProgress();
 
+  const loadSeq = ++lessonLoadSeq;
   loadingEl.hidden = false;
+  loadingEl.textContent = "LOADING LESSON…";
   articleEl.hidden = true;
   try {
     const resp = await fetch(`/lessons/${encodeURIComponent(id)}.json`);
     if (!resp.ok) throw new Error("Not found");
     const doc = await resp.json();
+    if (loadSeq !== lessonLoadSeq || currentLessonId !== id) return;
     renderLessonDoc(course, meta, doc);
   } catch {
+    if (loadSeq !== lessonLoadSeq || currentLessonId !== id) return;
     loadingEl.textContent = "未能加载该章节，请从左侧大纲重新选择。";
   }
 }
 
+function updateSyncButtonState() {
+  const syncBtn = document.getElementById("learn-sync-btn");
+  if (!syncBtn) return;
+  const connected = Boolean(window.AlusiSync?.hasToken());
+  syncBtn.classList.toggle("active", connected);
+  syncBtn.title = connected
+    ? "已连接 GitHub Gist 跨设备同步（点击立即同步或管理）"
+    : "跨设备同步学习进度与代码草稿 (GitHub Gist)";
+}
+
+function refreshAfterSync() {
+  reloadDoneFromStorage();
+  updateSyncButtonState();
+  updateGlobalProgress();
+  if (!curriculum) return;
+
+  if (!hubView.hidden) {
+    renderHub();
+    return;
+  }
+
+  if (!courseView.hidden && currentCourseId) {
+    const c = curriculum.tracks.find((t) => t.id === currentCourseId);
+    if (c) renderCourseSidebar(c);
+
+    const drafts = readPyDrafts();
+    document.querySelectorAll(".py-box[data-draft-key]").forEach((box) => {
+      const key = box.dataset.draftKey;
+      const ed = box.querySelector(".py-editor");
+      const tag = box.querySelector(".py-draft-tag");
+      const entry = drafts[key];
+      if (ed && entry && typeof entry.code === "string" && document.activeElement !== ed && ed.value !== entry.code) {
+        ed.value = entry.code;
+        if (tag) tag.hidden = false;
+      }
+    });
+  }
+}
+
+function renderRouteFromUrl() {
+  if (!curriculum) return;
+  const params = new URLSearchParams(location.search);
+  const reqId = params.get("id") || params.get("lesson");
+  const reqCourse = params.get("course");
+  const reqCat = params.get("cat");
+
+  if (reqId) {
+    openLesson(reqId, false);
+  } else if (reqCourse) {
+    const c = curriculum.tracks.find((t) => t.id === reqCourse);
+    const first = c ? getCourseLessons(c).find((l) => l.status === "ready") : null;
+    if (first) openLesson(first.id, false);
+    else {
+      const validCats = new Set((curriculum.categories || []).map((x) => x.id));
+      hubCategory = reqCat && validCats.has(reqCat) ? reqCat : "all";
+      renderHub();
+    }
+  } else {
+    const validCats = new Set((curriculum.categories || []).map((x) => x.id));
+    hubCategory = reqCat && validCats.has(reqCat) ? reqCat : "all";
+    renderHub();
+  }
+}
+
+window.addEventListener("popstate", () => {
+  renderRouteFromUrl();
+});
+
+window.addEventListener("alusi:sync-updated", refreshAfterSync);
+
+document.getElementById("learn-sync-btn")?.addEventListener("click", () => {
+  window.AlusiSync?.openSyncModal(() => {
+    refreshAfterSync();
+  });
+});
+
+document.getElementById("learn-note-btn")?.addEventListener("click", () => {
+  const lessonTitle = document.getElementById("lh-title")?.textContent?.trim();
+  const courseTitle = topbarCourseName?.textContent?.trim();
+  const sourceTitle = currentLessonId
+    ? `${courseTitle && courseTitle !== "ACADEMY" ? courseTitle : "互动课堂"} · ${lessonTitle || currentLessonId}`
+    : "ALUSI 互动课堂";
+  const sel = (window.getSelection?.()?.toString() || "").trim();
+  const snippet = sel ? `> ${sel.replace(/\n/g, "\n> ")}` : "";
+  window.AlusiSync?.openQuickNoteModal({
+    sourceTitle,
+    sourceUrl: location.pathname + location.search,
+    snippet,
+  });
+});
+
 // 9. Bootstrap
+updateSyncButtonState();
 fetch("/lessons/curriculum.json")
   .then((r) => r.json())
   .then((data) => {
     curriculum = data;
-    const params = new URLSearchParams(location.search);
-    const reqId = params.get("id");
-    const reqCourse = params.get("course");
-
-    if (reqId) {
-      openLesson(reqId, false);
-    } else if (reqCourse) {
-      const c = curriculum.tracks.find((t) => t.id === reqCourse);
-      const first = c ? getCourseLessons(c).find((l) => l.status === "ready") : null;
-      if (first) openLesson(first.id, false);
-      else renderHub();
-    } else {
-      renderHub();
+    renderRouteFromUrl();
+    if (window.AlusiSync?.hasToken()) {
+      window.AlusiSync.syncProgress().catch(() => {});
     }
   })
   .catch(() => {

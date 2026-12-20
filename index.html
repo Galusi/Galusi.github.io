@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ALUSI LAB — Modern Research Studio</title>
-  <meta name="description" content="ALUSI LAB — 交互物理实验台、零上传本地极客工具箱、开源技术拆解志与双语精读馆。" />
+  <meta name="description" content="ALUSI LAB — 4 门交互式系统机理课堂、6 合 1 算法与 AI 实验画布、双语原文精读馆与零上传本地极客工具箱。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=77f16d76" />
 </head>
 <body>
   <!-- Floating Glass Pill Navigation -->
@@ -23,7 +23,8 @@
         <a href="#notes">拆解志</a>
         <a href="#radar">雷达</a>
         <a href="/learn/" class="nav-link-accent">互动课堂</a>
-        <a href="/read" class="nav-link-accent">精读馆</a>
+        <a href="/read/" class="nav-link-accent">精读馆</a>
+        <a href="/draft/">草稿本</a>
       </nav>
 
       <div class="nav-actions">
@@ -59,7 +60,7 @@
                   <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.75M11.5 4.5V10.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </a>
-              <a href="/read" class="cta-pill ghost">双语精读馆</a>
+              <a href="/read/" class="cta-pill ghost">双语精读馆</a>
               <a href="#toolkit" class="cta-pill ghost">口袋工具箱</a>
             </div>
           </div>
@@ -106,7 +107,10 @@
 
           <div id="canvas-insight" class="plate-insight">
             <span id="canvas-metrics" class="mono insight-metrics">READY</span>
-            <span id="canvas-takeaway" class="insight-takeaway">启发式 f=g+h 直奔终点，大幅减少盲目探索</span>
+            <div class="insight-bottom">
+              <span id="canvas-takeaway" class="insight-takeaway">启发式 f=g+h 直奔终点，大幅减少盲目探索</span>
+              <a id="canvas-lesson-link" class="canvas-lesson-pill mono" href="/learn/?id=py-02">机理课：数组与哈希搜索 →</a>
+            </div>
           </div>
 
           <div class="plate-controls">
@@ -152,7 +156,10 @@
                 <button id="json-sample" class="action-btn" type="button">填入示例</button>
                 <button id="json-copy" class="action-btn" type="button">复制结果</button>
               </div>
-              <span id="json-status" class="mono status-badge">READY</span>
+              <div class="tool-btn-group">
+                <a href="/learn/?id=py-06" class="text-btn mono">机理课：JSON 序列化 →</a>
+                <span id="json-status" class="mono status-badge">READY</span>
+              </div>
             </div>
             <textarea id="json-input" class="code-area mono" spellcheck="false" placeholder='粘贴 JSON 内容，例如 {"lab":"alusi","mode":"research"}'></textarea>
           </div>
@@ -261,7 +268,10 @@ def energy_wh(ah: float, voltage: float) -> float:
               <div class="subcard">
                 <div class="subcard-head">
                   <span class="mono subcard-label">ENERGY &amp; C-RATE</span>
-                  <span class="mono formula-chip">Wh = Ah × V</span>
+                  <div class="tool-btn-group compact">
+                    <a href="/learn/?id=bat-03" class="text-btn mono">机理课：容量、C-rate 与 DCIR 极化 →</a>
+                    <span class="mono formula-chip">Wh = Ah × V</span>
+                  </div>
                 </div>
                 <div class="calc-fields">
                   <label class="field-label">标称容量 (Ah)
@@ -311,7 +321,7 @@ def energy_wh(ah: float, voltage: float) -> float:
             <div id="note-filters" class="filter-pills">
               <button class="filter-pill active" data-cat="ALL" type="button">全部</button>
             </div>
-            <a href="/read" class="action-btn primary action-link">进入全屏精读馆</a>
+            <a href="/read/" class="action-btn primary action-link">进入全屏精读馆</a>
           </div>
         </div>
 
@@ -346,9 +356,9 @@ def energy_wh(ah: float, voltage: float) -> float:
         <span class="brand-mark small" aria-hidden="true"></span>
         <span>ALUSI LAB</span>
         <span class="colophon-sep">·</span>
-        <span class="mono">alusi.cn</span>
+        <span id="colophon-domain" class="mono">alusi.cn</span>
       </div>
-      <div class="colophon-meta mono">MODERN RESEARCH STUDIO · CLOUDFLARE EDGE</div>
+      <div id="colophon-runtime" class="colophon-meta mono">MODERN RESEARCH STUDIO · CLOUDFLARE EDGE</div>
       <div class="colophon-kbd">按 <kbd class="mono">/</kbd> 或 <kbd class="mono">⌘K</kbd> 唤起快捷面板</div>
     </footer>
   </div>
@@ -361,14 +371,14 @@ def energy_wh(ah: float, voltage: float) -> float:
           <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/>
           <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
-        <input id="cmd-input" class="cmd-input" type="text" placeholder="搜索命令、工具或文章：磁力场 / 贝叶斯 / JSON / 番茄钟 / 主题…" autocomplete="off" />
+        <input id="cmd-input" class="cmd-input" type="text" placeholder="搜索课程、实验台、工具或精读：注意力 / 贝叶斯 / RAG / 电池 / JSON…" autocomplete="off" />
         <kbd class="mono cmd-esc">ESC</kbd>
       </div>
       <div id="cmd-list" class="cmd-list"></div>
     </div>
   </div>
 
-  <script src="/lab-canvas.js"></script>
-  <script src="/app.js"></script>
+  <script src="/lab-canvas.js?v=f1d7a2d7"></script>
+  <script src="/app.js?v=f16f555b"></script>
 </body>
 </html>

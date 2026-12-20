@@ -3,6 +3,7 @@
    Course Catalog Hub + Focused Single-Course Classroom
    ========================================================================== */
 :root {
+  color-scheme: light;
   --bg: #fafbff;
   --surface: #ffffff;
   --surface-alt: #f2f5fb;
@@ -39,6 +40,7 @@
 }
 
 [data-theme="ink"] {
+  color-scheme: dark;
   --bg: #0a0d14;
   --surface: #111622;
   --surface-alt: #171e2f;
@@ -68,6 +70,12 @@
   --border-strong: rgba(148, 163, 184, 0.22);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 16px 38px -14px rgba(0, 0, 0, 0.56);
   --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.36), 0 24px 48px -16px rgba(0, 0, 0, 0.68);
+}
+
+select,
+select option {
+  background-color: var(--surface);
+  color: var(--ink);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -652,8 +660,17 @@
   border-bottom: 1px solid rgba(148, 163, 184, 0.16);
 }
 
+.py-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .py-title { font-size: 12px; color: #cbd5e1; font-weight: 500; }
-.py-actions { display: flex; align-items: center; gap: 6px; }
+.py-draft-tag {
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fcd34d;
+}
+.py-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
 .py-btn {
   padding: 5px 11px;
@@ -762,6 +779,8 @@
 .rail-scrim { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.45); }
 
 @media (max-width: 920px) {
+  .learn-topbar { padding: 10px 14px; flex-wrap: wrap; }
+  .lt-right { gap: 6px; flex-wrap: wrap; }
   .hub-hero { grid-template-columns: 1fr; }
   .hub-grid { grid-template-columns: 1fr; }
   .mobile-only { display: inline-flex; }

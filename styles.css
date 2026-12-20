@@ -5,6 +5,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* Surfaces & Architecture */
   --bg: #fafbff;
   --bg-glow: radial-gradient(900px 460px at 14% -4%, rgba(37, 99, 235, 0.055), transparent 68%);
@@ -60,6 +61,7 @@
 }
 
 [data-theme="ink"] {
+  color-scheme: dark;
   --bg: #0a0d14;
   --bg-glow: radial-gradient(900px 460px at 14% -4%, rgba(96, 165, 250, 0.09), transparent 68%);
   --surface: #111622;
@@ -133,6 +135,12 @@ body {
 :focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+select,
+select option {
+  background-color: var(--surface);
+  color: var(--ink);
 }
 
 .mono {
@@ -674,6 +682,33 @@ body {
   color: var(--ink-muted);
 }
 
+.insight-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.canvas-lesson-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.canvas-lesson-pill:hover {
+  background: var(--accent-soft-hover);
+  color: var(--accent-hover);
+}
+
 .plate-controls {
   display: flex;
 }
@@ -875,6 +910,8 @@ body {
 }
 
 .text-btn {
+  display: inline-flex;
+  align-items: center;
   border: none;
   background: transparent;
   padding: 4px 8px;
@@ -883,6 +920,7 @@ body {
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -979,6 +1017,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .subcard-label {

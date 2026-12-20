@@ -381,12 +381,13 @@
   // 4. Lab Notes Journal + Featured Deep Reading Shelf
   let allNotes = [];
   let allReadings = [];
+  let allCourses = [];
   let activeCat = "ALL";
   const notesList = document.getElementById("notes-list");
   const filterWrap = document.getElementById("note-filters");
   const readingShelf = document.getElementById("reading-shelf");
 
-  const READ_BASE = window.ALUSI_READ_BASE || "/read";
+  const READ_BASE = window.ALUSI_READ_BASE || "/read/";
 
   function openReader(note) {
     if (note.readingId) {
@@ -481,6 +482,13 @@
       notesList.innerHTML = '<div class="journal-empty mono">未能加载笔记索引。</div>';
     });
 
+  fetch("/lessons/curriculum.json")
+    .then((r) => (r.ok ? r.json() : { tracks: [] }))
+    .then((data) => {
+      allCourses = data.tracks || [];
+    })
+    .catch(() => {});
+
   // 5. Command Palette (/ or Cmd+K)
   const cmdModal = document.getElementById("cmd-modal");
   const cmdInput = document.getElementById("cmd-input");
@@ -488,10 +496,14 @@
 
   function getCommands() {
     const base = [
-      { label: "切换实验模式：01 磁力场", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("field"); location.hash = "#lab"; } },
-      { label: "切换实验模式：02 涟漪波", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("wave"); location.hash = "#lab"; } },
-      { label: "切换实验模式：03 康威生命游戏", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("life"); location.hash = "#lab"; } },
-      { label: "切换实验模式：04 贝叶斯优化 2D 寻优", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("bo"); location.hash = "#lab"; } },
+      { label: "切换实验台：01 A* / Dijkstra / BFS 寻路对比", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("path"); location.hash = "#lab"; } },
+      { label: "切换实验台：02 经典排序可视化（快排 / 归并 / 堆排）", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("sort"); location.hash = "#lab"; } },
+      { label: "切换实验台：03 Transformer 自注意力与 √d_k 缩放", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("attn"); location.hash = "#lab"; } },
+      { label: "切换实验台：04 优化器赛跑（SGD / Momentum / Adam）", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("opt"); location.hash = "#lab"; } },
+      { label: "切换实验台：05 无监督聚类（K-Means vs DBSCAN）", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("cluster"); location.hash = "#lab"; } },
+      { label: "切换实验台：06 一维高斯过程与贝叶斯优化（GP + UCB）", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("bo"); location.hash = "#lab"; } },
+      { label: "进入互动课堂（4 门系统机理课 + 真 Python 沙盒）", tag: "LEARN", run: () => { location.href = "/learn/"; } },
+      { label: "打开私密草稿本（跨设备 Gist 同步草稿箱）", tag: "DRAFT", run: () => { location.href = "/draft/"; } },
       { label: "打开工具：JSON 格式化", tag: "TOOL", run: () => { openTool("json"); location.hash = "#toolkit"; } },
       { label: "打开工具：Base64 / URL / 时间戳", tag: "TOOL", run: () => { openTool("codec"); location.hash = "#toolkit"; } },
       { label: "打开工具：Markdown 实时预览", tag: "TOOL", run: () => { openTool("markdown"); location.hash = "#toolkit"; } },
@@ -501,6 +513,23 @@
       { label: "查看每日 GitHub 热门雷达", tag: "RADAR", run: () => { location.hash = "#radar"; } },
       { label: "切换配色：米白纸感 ⇄ 深墨暗色", tag: "THEME", run: () => themeBtn.click() },
     ];
+    for (const c of allCourses) {
+      base.push({
+        label: `课程 · ${c.title}`,
+        tag: "COURSE",
+        run: () => { location.href = `/learn/?course=${encodeURIComponent(c.id)}`; },
+      });
+      const lessons = (c.stages || []).flatMap((s) => s.lessons || []);
+      for (const ls of lessons) {
+        base.push({
+          label: `课堂 ${c.id.toUpperCase()}-${ls.num} · ${ls.title}`,
+          tag: "LESSON",
+          run: () => {
+            location.href = ls.status === "reading" && ls.href ? ls.href : `/learn/?id=${encodeURIComponent(ls.id)}`;
+          },
+        });
+      }
+    }
     for (const r of allReadings) {
       base.push({ label: `精读原文 NO.${r.issue} · ${r.titleEn}`, tag: "READ", run: () => { location.href = `${READ_BASE}?id=${encodeURIComponent(r.id)}`; } });
     }
@@ -518,7 +547,7 @@
       const btn = document.createElement("button");
       btn.className = "cmd-row";
       btn.type = "button";
-      btn.innerHTML = `<span>${item.label}</span><span class="mono">${item.tag}</span>`;
+      btn.innerHTML = `<span>${escapeHtml(item.label)}</span><span class="mono">${escapeHtml(item.tag)}</span>`;
       btn.addEventListener("click", () => {
         closeCmd();
         item.run();
@@ -624,4 +653,12 @@
     .catch(() => {
       radarGrid.innerHTML = '<div class="journal-empty mono">雷达接口暂不可用，请稍后刷新。</div>';
     });
+
+  // 7. GitHub Pages mirror colophon adaptation
+  if (location.hostname.endsWith("github.io")) {
+    const domainEl = document.getElementById("colophon-domain");
+    const runtimeEl = document.getElementById("colophon-runtime");
+    if (domainEl) domainEl.textContent = "galusi.github.io";
+    if (runtimeEl) runtimeEl.textContent = "MODERN RESEARCH STUDIO · GITHUB PAGES MIRROR";
+  }
 })();

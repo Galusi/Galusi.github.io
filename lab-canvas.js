@@ -19,6 +19,7 @@
   const subbarEl = document.getElementById("canvas-subbar");
   const metricsEl = document.getElementById("canvas-metrics");
   const takeawayEl = document.getElementById("canvas-takeaway");
+  const lessonLinkEl = document.getElementById("canvas-lesson-link");
   const runBtn = document.getElementById("canvas-run");
   const presetBtn = document.getElementById("canvas-preset");
   const clearBtn = document.getElementById("canvas-clear");
@@ -1605,6 +1606,15 @@
     },
   };
 
+  const MODE_LESSONS = {
+    path: { href: "/learn/?id=py-02", text: "机理课：数组与哈希搜索 →" },
+    sort: { href: "/learn/?id=py-03", text: "机理课：Python 数据流控制 →" },
+    attn: { href: "/read/?id=attention-is-all-you-need", text: "原文精读：Attention 论文 →" },
+    opt: { href: "/learn/?id=ml-02", text: "机理课：SGD / Adam 优化器 →" },
+    cluster: { href: "/learn/?id=ml-04", text: "机理课：K-Means 与 DBSCAN →" },
+    bo: { href: "/learn/?id=ml-07", text: "机理课：高斯过程与贝叶斯优化 →" },
+  };
+
   function renderSubbar() {
     if (!subbarEl) return;
     if (mode === "path") {
@@ -1762,6 +1772,12 @@
     if (presetBtn) presetBtn.textContent = m.presetLabel;
     if (clearBtn) clearBtn.textContent = m.clearLabel;
 
+    const lesson = MODE_LESSONS[mode];
+    if (lessonLinkEl && lesson) {
+      lessonLinkEl.href = lesson.href;
+      lessonLinkEl.textContent = lesson.text;
+    }
+
     modeBtns.forEach((b) => {
       const on = b.dataset.mode === mode;
       b.classList.toggle("active", on);
@@ -1787,6 +1803,10 @@
       else boComputeAndInsight();
     }
   }
+
+  window.ALUSI_LAB_SET_MODE = (m) => {
+    if (MODE_META[m]) switchMode(m);
+  };
 
   modeBtns.forEach((b) => b.addEventListener("click", () => switchMode(b.dataset.mode)));
 

@@ -5,84 +5,105 @@
       "id": "01-obsidian-kepano-ai",
       "issue": "01",
       "title": "扁平架构与双链：面向 AI 协作的个人知识库设计",
-      "category": "PKM / OBSIDIAN",
+      "category": "实战快评",
       "date": "2026-12-19",
       "readTime": "4 MIN",
-      "summary": "为什么深层文件夹在 AI 时代反而成了负担？聊聊扁平目录、YAML 属性、Bases 动态视图与三步防重护栏。",
+      "summary": "【实验室实战快评】为什么深层文件夹在 AI 时代反而成了负担？拆解扁平目录、YAML 属性、Bases 动态视图与三步防重护栏；系统学习编译式知识库请见互动课堂 llm-03。",
       "tags": [
         "Obsidian",
         "Kepano",
-        "AI Workflow"
+        "AI Workflow",
+        "实战快评"
       ],
       "readingId": "",
-      "html": "<p>大多数个人知识库半途而废，原因不是写得太少，而是<strong>分类摩擦太大</strong>。一篇关于“用贝叶斯优化调参”的笔记，既属于算法原理，又属于工程实验——在深层目录树里，它注定让人纠结半天。</p>\n<h2>自底向上的扁平架构</h2>\n<p>参考 Obsidian 社区广受好评的扁平范式，把物理文件夹缩减到只剩功能性隔离：</p>\n<ul>\n<li><strong>正文笔记平铺根目录</strong>：不做多层主题树，消除“放哪个文件夹”的心智内耗。</li>\n<li><strong>用属性和分类页替代文件夹</strong>：每篇笔记在 YAML Frontmatter 中声明 <code>categories</code>、<code>aliases</code>、<code>status</code> 与一句话 <code>summary</code>，一篇笔记可以同时归属于多个领域。</li>\n<li><strong>用 Bases 动态汇总</strong>：数据库视图按属性自动聚合表格与看板，知识库规模扩大后完全无需手工维护目录页。</li>\n</ul>\n<h2>让 AI 长期安全协作的 3 条铁律</h2>\n<p>当 AI 助手开始频繁读写你的本地 Markdown 仓库时，必须提前立好规矩：</p>\n<ul>\n<li><strong>单一事实源（AGENTS.md）</strong>：将命名规则、模板与脱敏红线固化在仓库根目录，精简到百行以内，让 AI 每次会话自动对齐。</li>\n<li><strong>三步防重复</strong>：新建笔记前依次检索文件名、<code>aliases</code> 同义别名与核心关键词，避免生成同义不同名的碎片卡片。</li>\n<li><strong>同步与备份解耦</strong>：云盘同步只是传输层，真正的回滚安全网应是与同步目录物理隔离的本地快照仓库。</li>\n</ul>\n<blockquote>好的知识系统应该像一张自然生长的网，而不是一座需要每天打扫的博物馆。</blockquote>"
+      "html": "<p>大多数个人知识库半途而废，原因不是写得太少，而是<strong>分类摩擦太大</strong>。一篇关于“用贝叶斯优化调参”的笔记，既属于算法原理，又属于工程实验——在深层目录树里，它注定让人纠结半天。</p>\n<h2>自底向上的扁平架构</h2>\n<p>参考 Obsidian 社区广受好评的扁平范式，把物理文件夹缩减到只剩功能性隔离：</p>\n<ul>\n<li><strong>正文笔记平铺根目录</strong>：不做多层主题树，消除“放哪个文件夹”的心智内耗。</li>\n<li><strong>用属性和分类页替代文件夹</strong>：每篇笔记在 YAML Frontmatter 中声明 <code>categories</code>、<code>aliases</code>、<code>status</code> 与一句话 <code>summary</code>，一篇笔记可以同时归属于多个领域。</li>\n<li><strong>用 Bases 动态汇总</strong>：数据库视图按属性自动聚合表格与看板，知识库规模扩大后完全无需手工维护目录页。</li>\n</ul>\n<h2>让 AI 长期安全协作的 3 条铁律</h2>\n<p>当 AI 助手开始频繁读写你的本地 Markdown 仓库时，必须提前立好规矩：</p>\n<ul>\n<li><strong>单一事实源（AGENTS.md）</strong>：将命名规则、模板与脱敏红线固化在仓库根目录，精简到百行以内，让 AI 每次会话自动对齐。</li>\n<li><strong>三步防重复</strong>：新建笔记前依次检索文件名、<code>aliases</code> 同义别名与核心关键词，避免生成同义不同名的碎片卡片。</li>\n<li><strong>同步与备份解耦</strong>：云盘同步只是传输层，真正的回滚安全网应是与同步目录物理隔离的本地快照仓库。</li>\n</ul>\n<blockquote>好的知识系统应该像一张自然生长的网，而不是一座需要每天打扫的博物馆。</blockquote>\n<hr />\n<h2>延伸联动：从个人库到 Agent 记忆底座</h2>\n<ul>\n<li><strong>知识库编译流</strong>：延伸阅读实验笔记 NO.02《从被动 RAG 到主动编译：LLM Wiki 的复利效应》</li>\n<li><strong>互动课堂（Course 03）</strong>：<a href=\"/learn/?id=llm-03\">直达链接 /learn/?id=llm-03</a> — 《外部知识怎么喂给模型：RAG 向量检索 vs Karpathy LLM Wiki》</li>\n<li><strong>精读馆（NO.02）</strong>：<a href=\"/read/?id=anthropic-agent-memory\">直达链接 /read/?id=anthropic-agent-memory</a> — 拆解 Anthropic 如何用纯文件 Markdown 目录（L1–L4）构建跨会话 Agent 记忆</li>\n</ul>"
     },
     {
       "id": "02-llm-wiki-vs-rag",
       "issue": "02",
       "title": "从被动 RAG 到主动编译：LLM Wiki 的复利效应",
-      "category": "AI ARCHITECTURE",
+      "category": "实战快评",
       "date": "2026-12-19",
       "readTime": "3 MIN",
-      "summary": "把原始网页切块塞进向量库只是查资料，让 Agent 持续把碎片编译成互联的常青卡片，才真正产生知识复利。",
+      "summary": "【实验室实战快评】提炼 LLM Wiki 三层心法：切块向量化只是临时查资料，让 Agent 持续把碎片编译成互联的常青卡片才产生知识复利（完整对比与代码实操见互动课堂 llm-03）。",
       "tags": [
         "LLM Wiki",
         "RAG",
-        "Agent"
+        "Agent",
+        "实战快评"
       ],
       "readingId": "",
-      "html": "<p>传统的个人知识库 AI 玩法几乎清一色是<strong>被动 RAG</strong>：把几百篇收藏文章切块向量化，每次提问时临时拼出几个片段让模型现算答案。</p>\n<p>这种做法有两个明显天花板：信息噪音越积越多，而且模型每次都在重复做同一件事——<strong>知识没有发生沉淀与演进</strong>。</p>\n<h2>把知识库当作持续重构的代码库</h2>\n<p>更前沿的思路是 <strong>LLM Wiki</strong> 模式：把 Markdown 仓库看作代码库，把 AI 当成有纪律的维护者。</p>\n<ul>\n<li><strong>输入层（Inbox / Clippings）</strong>：所有未经筛选的网页剪藏、视频要点与零散灵感先落进收件箱，不污染主库。</li>\n<li><strong>编译层（Synthesize）</strong>：AI 定期或按需读取收件箱，核实一手开源仓库或官方文档，剥离情绪和水分，提炼成结构化原子笔记。</li>\n<li><strong>维护层（Lint &amp; Link）</strong>：随着笔记增长，定期做语义去重、合并重叠概念、补齐孤岛笔记的双向链接。</li>\n</ul>\n<h2>为什么纯文本依然是终点</h2>\n<p>模型每隔半年就会迭代一代，客户端也会更替，但<strong>本地纯文本 Markdown + 结构化元数据</strong>永远可迁移、可版本控制、可被下一代更强的 Agent 直接接管。</p>\n<blockquote>检索解决的是“找得到”，编译解决的才是“越用越聪明”。</blockquote>"
+      "html": "<p>传统的个人知识库 AI 玩法几乎清一色是<strong>被动 RAG</strong>：把几百篇收藏文章切块向量化，每次提问时临时拼出几个片段让模型现算答案。</p>\n<p>这种做法有两个明显天花板：信息噪音越积越多，而且模型每次都在重复做同一件事——<strong>知识没有发生沉淀与演进</strong>。</p>\n<h2>把知识库当作持续重构的代码库</h2>\n<p>更前沿的思路是 <strong>LLM Wiki</strong> 模式：把 Markdown 仓库看作代码库，把 AI 当成有纪律的维护者。</p>\n<ul>\n<li><strong>输入层（Inbox / Clippings）</strong>：所有未经筛选的网页剪藏、视频要点与零散灵感先落进收件箱，不污染主库。</li>\n<li><strong>编译层（Synthesize）</strong>：AI 定期或按需读取收件箱，核实一手开源仓库或官方文档，剥离情绪和水分，提炼成结构化原子笔记。</li>\n<li><strong>维护层（Lint &amp; Link）</strong>：随着笔记增长，定期做语义去重、合并重叠概念、补齐孤岛笔记的双向链接。</li>\n</ul>\n<h2>为什么纯文本依然是终点</h2>\n<p>模型每隔半年就会迭代一代，客户端也会更替，但<strong>本地纯文本 Markdown + 结构化元数据</strong>永远可迁移、可版本控制、可被下一代更强的 Agent 直接接管。</p>\n<blockquote>检索解决的是“找得到”，编译解决的才是“越用越聪明”。</blockquote>\n<hr />\n<h2>延伸联动：动手实操与一线实证</h2>\n<ul>\n<li><strong>互动课堂（Course 03 · 动手跑代码）</strong>：<a href=\"/learn/?id=llm-03\">直达链接 /learn/?id=llm-03</a> — 《外部知识怎么喂给模型：RAG 向量检索 vs Karpathy LLM Wiki》</li>\n<li><strong>精读馆（NO.02 · 原文实证）</strong>：<a href=\"/read/?id=anthropic-agent-memory\">直达链接 /read/?id=anthropic-agent-memory</a> — 完整收录 Anthropic 35 万文件 Stainless 语料实测（Wiki + Search 达标率 61% vs 53%，每题省 ~20,000 tokens）</li>\n<li><strong>精读馆（NO.03 · 编排总纲）</strong>：<a href=\"/read/?id=building-effective-agents\">直达链接 /read/?id=building-effective-agents</a> — 《Building effective agents》Augmented LLM 与工作流设计原则</li>\n</ul>"
     },
     {
       "id": "03-pi5-homelab-architecture",
       "issue": "03",
       "title": "单板机 HomeLab 极简实践：NVMe、容器与零公网端口",
-      "category": "HOMELAB / EDGE",
+      "category": "实战快评",
       "date": "2026-12-19",
       "readTime": "4 MIN",
-      "summary": "一台低功耗 ARM64 单板机如何稳定承担 24 小时个人基础设施：存储介质避坑、容器瘦身与加密隧道思路。",
+      "summary": "【实验室实战快评】一台低功耗 ARM64 单板机如何稳定承担 24 小时个人基础设施：存储介质避坑、容器瘦身与加密隧道思路，划清本地调度与云端大模型算力边界。",
       "tags": [
         "Raspberry Pi",
         "Docker",
-        "Self-Hosting"
+        "Self-Hosting",
+        "实战快评"
       ],
       "readingId": "",
-      "html": "<p>一台 8 GB 内存的单板机配合几瓦的待机功耗，完全足以支撑个人全天候的边缘基础设施，但前提是把架构做“减法”。</p>\n<h2>三个决定长期稳定性的工程细节</h2>\n<ul>\n<li><strong>远离 MicroSD 跑常驻容器</strong>：Docker 日志、数据库与监控面板的高频随机写入会迅速耗尽 SD 卡寿命。通过 PCIe HAT 挂载 NVMe SSD，不仅 IO 延迟降一个量级，系统稳定性也截然不同。</li>\n<li><strong>监控做减法，不堆叠重复面板</strong>：轻量级指标监控配合服务存活探针就足够覆盖 95% 需求，省下的内存与 CPU 可以留给真正产生价值的服务（如稍后阅读归档、离线转写与自动化调度）。</li>\n<li><strong>零公网端口暴露</strong>：与其在路由器上折腾端口映射和 DDNS，不如用加密隧道（Tunnel）提供按需 HTTPS 入口，再配合 Mesh VPN 做私有内网直连，把攻击面压到最小。</li>\n</ul>\n<h2>算力边界的清醒认知</h2>\n<p>ARM64 边缘设备最适合充当<strong>永不掉线的调度器、轻量解析器与异地备份节点</strong>：抓网页、抽字幕、跑自动化工作流与定时备份游刃有余；重型推理与多模态理解则交给云端大模型，两者各司其职才是最优解。</p>"
+      "html": "<p>一台 8 GB 内存的单板机配合几瓦的待机功耗，完全足以支撑个人全天候的边缘基础设施，但前提是把架构做“减法”。</p>\n<h2>三个决定长期稳定性的工程细节</h2>\n<ul>\n<li><strong>远离 MicroSD 跑常驻容器</strong>：Docker 日志、数据库与监控面板的高频随机写入会迅速耗尽 SD 卡寿命。通过 PCIe HAT 挂载 NVMe SSD，不仅 IO 延迟降一个量级，系统稳定性也截然不同。</li>\n<li><strong>监控做减法，不堆叠重复面板</strong>：轻量级指标监控配合服务存活探针就足够覆盖 95% 需求，省下的内存与 CPU 可以留给真正产生价值的服务（如稍后阅读归档、离线转写与自动化调度）。</li>\n<li><strong>零公网端口暴露</strong>：与其在路由器上折腾端口映射和 DDNS，不如用加密隧道（Tunnel）提供按需 HTTPS 入口，再配合 Mesh VPN 做私有内网直连，把攻击面压到最小。</li>\n</ul>\n<h2>算力边界的清醒认知</h2>\n<p>ARM64 边缘设备最适合充当<strong>永不掉线的调度器、轻量解析器与异地备份节点</strong>：抓网页、抽字幕、跑自动化工作流与定时备份游刃有余；重型推理与多模态理解则交给云端大模型，两者各司其职才是最优解。</p>\n<hr />\n<h2>延伸联动：从边缘调度到云端 Agent 编排</h2>\n<ul>\n<li><strong>互动课堂（Course 03）</strong>：<a href=\"/learn/?id=llm-05\">直达链接 /learn/?id=llm-05</a> — 《Agent 怎么开发：从 ReAct 循环到 Harness Engineering》（了解如何用沙盒、熔断与确定性脚本托管 Agent 任务）</li>\n<li><strong>精读馆（NO.03）</strong>：<a href=\"/read/?id=building-effective-agents\">直达链接 /read/?id=building-effective-agents</a> — 《Building effective agents》官方双语精读（何时用确定性 Workflow 脚本，何时才交给 LLM）</li>\n</ul>"
     },
     {
       "id": "04-anthropic-agent-memory",
       "issue": "04",
       "title": "The components of agent memory · 原文双语精读与工程批注",
-      "category": "AI ARCHITECTURE",
+      "category": "精读导引",
       "date": "2026-12-20",
       "readTime": "18 MIN",
-      "summary": "Anthropic 研究长文完整英文原文 + 逐段中文精译 + 边栏工程批注（点击进入全屏精读馆）：文件化记忆、Salience、CL-Bench、提示词边界与 Dreaming 五大能力。",
+      "summary": "【精读导引 → 精读馆 NO.02】Anthropic 研究长文完整英文原文 + 逐段中文精译 + 边栏工程批注（点击直达全屏精读馆）：文件化记忆、Salience、CL-Bench、提示词边界与 Dreaming 五大能力。",
       "tags": [
         "Agent Memory",
         "Anthropic",
         "Dreaming",
         "LLM Wiki",
-        "原文精读"
+        "精读导引"
       ],
       "readingId": "anthropic-agent-memory",
-      "html": "<p>在上一篇关于 <strong>LLM Wiki</strong> 的文章里，我们聊过为什么“把碎片编译成互联知识”比被动 RAG 更有复利。2026 年 3 月，Anthropic 研究与工程团队发表了长文 <a href=\"https://www.anthropic.com/research/components-of-agent-memory\" target=\"_blank\" rel=\"noopener noreferrer\">The components of agent memory</a>（Lance Martin 撰），系统性地回答了同一个核心工程问题：<strong>在不改模型权重的前提下，Agent 究竟该如何形成记忆、组织记忆，并让记忆真正服务于未来任务？</strong></p>\n<p>文章开篇引用了克尔凯郭尔的名言：<em>“人生只能回顾着理解，却必须向前生活。”</em> 这句话精准点出了 Agent 记忆设计的根本矛盾——<strong>当下决定记什么，本质上是对“未来需要什么”的一次预测</strong>。写入时信息往往还不完整，价值要到未来才会显现，因此记忆系统必须同时具备“当下的筛选能力”和“事后的回看修正机制”。</p>\n<h2>先划清边界：什么是 Agent Memory</h2>\n<p>工程界经常把长上下文窗口、RAG 检索和对话压缩统称为“记忆”，Anthropic 首先做了一次概念祛魅：</p>\n<ul>\n<li><strong>真正的 Agent Memory</strong>：Agent 从经验（用户交互与任务执行）中获得、<strong>跨会话保留</strong>、以可读上下文形式保存供后续读取的知识。</li>\n<li><strong>明确排除的三类机制</strong>：模型权重更新（训练/微调）、单会话内的上下文学习（in-context learning），以及上下文窗口压缩摘要（compaction）。</li>\n</ul>\n<p>还有一个非常关键的架构区分：<strong>“记忆管理能力”应该内化在模型里</strong>（知道什么时候该读、该改哪条、怎么验证），而<strong>“记忆内容本身”应当独立于模型以文件形式保存</strong>——这样未来切换或升级底层模型时，沉淀下来的经验可以直接继承，不被单一模型锁死。</p>\n<h2>四层文件化记忆架构</h2>\n<p>Anthropic 没有把记忆设计成黑盒向量库，而是拆解成自底向上的四层纯文件组件：</p>\n<ul>\n<li><strong>L1 · Transcripts（原始日志）</strong>：完整、可检索的会话原始事件轨迹，作为事后核对事实的证据底稿。</li>\n<li><strong>L2 · Memory Notes（记忆笔记）</strong>：任务执行过程中，由 Agent 主动判断“什么值得记”后写下的关键观察、验证规则与避坑记录（例如存放在 <code>/memories</code> 目录的 Markdown 文件）。</li>\n<li><strong>L3 · Memory Representations（记忆表示）</strong>：把零散笔记进一步提炼、重构出的高阶结构化知识，例如相互链接的 <strong>Wiki 页面</strong> 或专题手册。</li>\n<li><strong>L4 · Injected Context（注入上下文）</strong>：每次开启新会话时自动加载到上下文顶部的一小段高密度索引或核心规则（如 <code>MEMORY.md</code> / <code>global.md</code>），其余细节按需检索，避免一开局就被历史信息撑爆窗口。</li>\n</ul>\n<p>这套分层并不是强制统一的教条——小项目完全可以裁剪，只保留顶层索引和轻量笔记目录，随复杂度增长再逐步引入 Wiki 编译层。</p>\n<h2>四个反直觉的实证发现</h2>\n<p>这篇博文最值得细读的地方，在于它用扎实的实验数据打破了几个常见的 Agent 工程直觉：</p>\n<h3>1. Salience（重要性筛选）决定上限，少即是多</h3>\n<p>在《宝可梦红版》长程任务测试中，模型需要连续决策上万步：</p>\n<ul>\n<li><strong>全量囤积的代价</strong>：<code>Claude Sonnet 3.7</code> 几乎见什么记什么，连“当前站在哪、刚遇到什么 NPC”这类看一眼屏幕就知道且会立刻过时的状态都存了下来，最终攒出 <strong>413 个文件 / 225 个文件夹</strong>，在过时噪声里打转，只拿到 <strong>1 枚徽章</strong>。</li>\n<li><strong>高信噪比筛选的威力</strong>：更强的模型（如 <code>Fable 5</code>）只写了 <strong>9 个文件（2 个目录）+ 1 个 <code>global.md</code></strong>，专门记录画面里看不出来的长期目标、摸索出的路线与打法，顺利拿到 <strong>4 枚徽章</strong>。</li>\n</ul>\n<h3>2. 能迁移的不是答案，而是“验证闭环”</h3>\n<p>在 <strong>CL-Bench</strong> 数据库任务中，Agent 每答完一题会收到正确反馈，下一题开启全新会话但共享同一个记忆目录：</p>\n<ul>\n<li>早期或较弱模型（如 <code>Sonnet 4.6</code>）往往只堆砌“可能出错的原因”等未验证猜测；但显式给它加上“先读记忆、再验证假设”的提示后，平均分立刻从 <strong>0.364 跃升至 0.641</strong>。</li>\n<li>更强的模型能够自发闭合学习循环——明确区分<strong>已确认事实</strong>与<strong>待验证猜测</strong>，把验证通过的经验写成可迁移规则，并标注验证方式与已知坑点。开启持久记忆后，<code>Opus 5</code> 平均分从 <strong>0.564 提升到 0.828</strong>，<code>Opus 5.5</code> 从 <strong>0.655 提升到 0.838</strong>，<code>Sonnet 5.5</code> 从 <strong>0.644 提升到 0.833</strong>。</li>\n</ul>\n<h3>3. 提示词引导有边界：对强模型限得太死会起反作用</h3>\n<p>实验团队尝试在 Prompt 中强制约束模型“只允许记录失败经验”，结果强模型的收益大幅回撤——<code>Opus 5</code> 跌了 <strong>0.234</strong>，<code>Opus 4.7</code> 跌了 <strong>0.150</strong>。原因很直观：成功试出来的有效路径同样是高价值经验，硬性禁令反而剥夺了强模型的自主筛选优势。</p>\n<p>这给 Agent Harness 设计提了个醒：<strong>弱模型需要显式流程护栏（先读再验），而面对强模型，更合适的做法是交代清楚目标、给足读写工具，放手让它自主选择记录策略。</strong></p>\n<h3>4. 结构化 Wiki + 搜索，既更准又更省 Token</h3>\n<p>在约 <strong>35 万个文件</strong> 的大规模企业语料（Stainless）评测中，仅靠纯搜索的达标率是 <strong>53%</strong>；而先由 Agent 编译维护一套结构化 Wiki、再结合搜索使用，达标率提升至 <strong>61%</strong>，同时<strong>每道题平均节省约 20,000 tokens</strong>。</p>\n<h2>Dreaming：用闲时算力完成离线整理</h2>\n<p>人类大脑在白天由海马体快速捕获经历，到了睡眠阶段再通过回放把短期记忆整合进新皮层。Anthropic 借鉴这一机制，提出 <strong>Dreaming（Sleep-time Compute）</strong>——趁 Agent 空闲或任务结束后，在后台异步回读历史 Transcripts 与现有笔记，重点做五件事：</p>\n<ul>\n<li><strong>核对与纠错</strong>：对照原始轨迹与真实环境反馈，修正记错或已经过时的笔记（靠事实反馈核验，而非模型凭空拍板，避免把正确记忆误删）。</li>\n<li><strong>去重与剪枝</strong>：合并重复条目，清掉失去时效的临时状态。</li>\n<li><strong>编译为 Wiki 表示</strong>：把扁平、分散的经验重构为互链的结构化专题页面。</li>\n<li><strong>提拔顶层上下文</strong>：把下次开局就该立刻看到的核心规则提炼到 Injected Context。</li>\n<li><strong>按目标裁剪细节</strong>：依据当前长期任务目标动态决定保留哪些颗粒度。</li>\n</ul>\n<h2>对 AI Agent 开发的实战启发</h2>\n<p>把这篇研究翻译成日常开发和搭建个人工作流的可执行清单，可以压缩为四条原则：</p>\n<ul>\n<li><strong>文件优先，保持透明</strong>：在引入复杂向量库之前，先用普通 Markdown 目录 + 顶层索引 + 检索跑通闭环，天然可读、可审计、可 Git 版本化。</li>\n<li><strong>记规则，不记流水账</strong>：优先沉淀环境里“看不出来但会反复踩坑”的约束、路径与验证方法，远离瞬时状态囤积。</li>\n<li><strong>把在线推理和离线整理拆开</strong>：在线执行追求快和稳，复盘、纠错、去重与编译 Wiki 交给空闲时的批处理任务（Dreaming）。</li>\n<li><strong>随模型升级松绑约束</strong>：定期审视自己写死在 System Prompt 里的记忆规则，别用上一代模型的防呆限制拖住新一代模型的上限。</li>\n</ul>\n<blockquote>记忆系统的核心不是“存得下多少”，而是用持续的验证与离线整理，让昨天的试错变成明天开局就能直接复用的护城河。</blockquote>"
+      "html": "<p>在上一篇关于 <strong>LLM Wiki</strong> 的文章里，我们聊过为什么“把碎片编译成互联知识”比被动 RAG 更有复利。2026 年 3 月，Anthropic 研究与工程团队发表了长文 <a href=\"https://www.anthropic.com/research/components-of-agent-memory\" target=\"_blank\" rel=\"noopener noreferrer\">The components of agent memory</a>（Lance Martin 撰），系统性地回答了同一个核心工程问题：<strong>在不改模型权重的前提下，Agent 究竟该如何形成记忆、组织记忆，并让记忆真正服务于未来任务？</strong></p>\n<p>文章开篇引用了克尔凯郭尔的名言：<em>“人生只能回顾着理解，却必须向前生活。”</em> 这句话精准点出了 Agent 记忆设计的根本矛盾——<strong>当下决定记什么，本质上是对“未来需要什么”的一次预测</strong>。写入时信息往往还不完整，价值要到未来才会显现，因此记忆系统必须同时具备“当下的筛选能力”和“事后的回看修正机制”。</p>\n<h2>先划清边界：什么是 Agent Memory</h2>\n<p>工程界经常把长上下文窗口、RAG 检索和对话压缩统称为“记忆”，Anthropic 首先做了一次概念祛魅：</p>\n<ul>\n<li><strong>真正的 Agent Memory</strong>：Agent 从经验（用户交互与任务执行）中获得、<strong>跨会话保留</strong>、以可读上下文形式保存供后续读取的知识。</li>\n<li><strong>明确排除的三类机制</strong>：模型权重更新（训练/微调）、单会话内的上下文学习（in-context learning），以及上下文窗口压缩摘要（compaction）。</li>\n</ul>\n<p>还有一个非常关键的架构区分：<strong>“记忆管理能力”应该内化在模型里</strong>（知道什么时候该读、该改哪条、怎么验证），而<strong>“记忆内容本身”应当独立于模型以文件形式保存</strong>——这样未来切换或升级底层模型时，沉淀下来的经验可以直接继承，不被单一模型锁死。</p>\n<h2>四层文件化记忆架构</h2>\n<p>Anthropic 没有把记忆设计成黑盒向量库，而是拆解成自底向上的四层纯文件组件：</p>\n<ul>\n<li><strong>L1 · Transcripts（原始日志）</strong>：完整、可检索的会话原始事件轨迹，作为事后核对事实的证据底稿。</li>\n<li><strong>L2 · Memory Notes（记忆笔记）</strong>：任务执行过程中，由 Agent 主动判断“什么值得记”后写下的关键观察、验证规则与避坑记录（例如存放在 <code>/memories</code> 目录的 Markdown 文件）。</li>\n<li><strong>L3 · Memory Representations（记忆表示）</strong>：把零散笔记进一步提炼、重构出的高阶结构化知识，例如相互链接的 <strong>Wiki 页面</strong> 或专题手册。</li>\n<li><strong>L4 · Injected Context（注入上下文）</strong>：每次开启新会话时自动加载到上下文顶部的一小段高密度索引或核心规则（如 <code>MEMORY.md</code> / <code>global.md</code>），其余细节按需检索，避免一开局就被历史信息撑爆窗口。</li>\n</ul>\n<p>这套分层并不是强制统一的教条——小项目完全可以裁剪，只保留顶层索引和轻量笔记目录，随复杂度增长再逐步引入 Wiki 编译层。</p>\n<h2>四个反直觉的实证发现</h2>\n<p>这篇博文最值得细读的地方，在于它用扎实的实验数据打破了几个常见的 Agent 工程直觉：</p>\n<h3>1. Salience（重要性筛选）决定上限，少即是多</h3>\n<p>在《宝可梦红版》长程任务测试中，模型需要连续决策上万步：</p>\n<ul>\n<li><strong>全量囤积的代价</strong>：<code>Claude Sonnet 3.7</code> 几乎见什么记什么，连“当前站在哪、刚遇到什么 NPC”这类看一眼屏幕就知道且会立刻过时的状态都存了下来，最终攒出 <strong>413 个文件 / 225 个文件夹</strong>，在过时噪声里打转，只拿到 <strong>1 枚徽章</strong>。</li>\n<li><strong>高信噪比筛选的威力</strong>：更强的模型（如 <code>Fable 5</code>）只写了 <strong>9 个文件（2 个目录）+ 1 个 <code>global.md</code></strong>，专门记录画面里看不出来的长期目标、摸索出的路线与打法，顺利拿到 <strong>4 枚徽章</strong>。</li>\n</ul>\n<h3>2. 能迁移的不是答案，而是“验证闭环”</h3>\n<p>在 <strong>CL-Bench</strong> 数据库任务中，Agent 每答完一题会收到正确反馈，下一题开启全新会话但共享同一个记忆目录：</p>\n<ul>\n<li>早期或较弱模型（如 <code>Sonnet 4.6</code>）往往只堆砌“可能出错的原因”等未验证猜测；但显式给它加上“先读记忆、再验证假设”的提示后，平均分立刻从 <strong>0.364 跃升至 0.641</strong>。</li>\n<li>更强的模型能够自发闭合学习循环——明确区分<strong>已确认事实</strong>与<strong>待验证猜测</strong>，把验证通过的经验写成可迁移规则，并标注验证方式与已知坑点。开启持久记忆后，<code>Opus 5</code> 平均分从 <strong>0.564 提升到 0.828</strong>，<code>Opus 5.5</code> 从 <strong>0.655 提升到 0.838</strong>，<code>Sonnet 5.5</code> 从 <strong>0.644 提升到 0.833</strong>。</li>\n</ul>\n<h3>3. 提示词引导有边界：对强模型限得太死会起反作用</h3>\n<p>实验团队尝试在 Prompt 中强制约束模型“只允许记录失败经验”，结果强模型的收益大幅回撤——<code>Opus 5</code> 跌了 <strong>0.234</strong>，<code>Opus 4.7</code> 跌了 <strong>0.150</strong>。原因很直观：成功试出来的有效路径同样是高价值经验，硬性禁令反而剥夺了强模型的自主筛选优势。</p>\n<p>这给 Agent Harness 设计提了个醒：<strong>弱模型需要显式流程护栏（先读再验），而面对强模型，更合适的做法是交代清楚目标、给足读写工具，放手让它自主选择记录策略。</strong></p>\n<h3>4. 结构化 Wiki + 搜索，既更准又更省 Token</h3>\n<p>在约 <strong>35 万个文件</strong> 的大规模企业语料（Stainless）评测中，仅靠纯搜索的达标率是 <strong>53%</strong>；而先由 Agent 编译维护一套结构化 Wiki、再结合搜索使用，达标率提升至 <strong>61%</strong>，同时<strong>每道题平均节省约 20,000 tokens</strong>。</p>\n<h2>Dreaming：用闲时算力完成离线整理</h2>\n<p>人类大脑在白天由海马体快速捕获经历，到了睡眠阶段再通过回放把短期记忆整合进新皮层。Anthropic 借鉴这一机制，提出 <strong>Dreaming（Sleep-time Compute）</strong>——趁 Agent 空闲或任务结束后，在后台异步回读历史 Transcripts 与现有笔记，重点做五件事：</p>\n<ul>\n<li><strong>核对与纠错</strong>：对照原始轨迹与真实环境反馈，修正记错或已经过时的笔记（靠事实反馈核验，而非模型凭空拍板，避免把正确记忆误删）。</li>\n<li><strong>去重与剪枝</strong>：合并重复条目，清掉失去时效的临时状态。</li>\n<li><strong>编译为 Wiki 表示</strong>：把扁平、分散的经验重构为互链的结构化专题页面。</li>\n<li><strong>提拔顶层上下文</strong>：把下次开局就该立刻看到的核心规则提炼到 Injected Context。</li>\n<li><strong>按目标裁剪细节</strong>：依据当前长期任务目标动态决定保留哪些颗粒度。</li>\n</ul>\n<h2>对 AI Agent 开发的实战启发</h2>\n<p>把这篇研究翻译成日常开发和搭建个人工作流的可执行清单，可以压缩为四条原则：</p>\n<ul>\n<li><strong>文件优先，保持透明</strong>：在引入复杂向量库之前，先用普通 Markdown 目录 + 顶层索引 + 检索跑通闭环，天然可读、可审计、可 Git 版本化。</li>\n<li><strong>记规则，不记流水账</strong>：优先沉淀环境里“看不出来但会反复踩坑”的约束、路径与验证方法，远离瞬时状态囤积。</li>\n<li><strong>把在线推理和离线整理拆开</strong>：在线执行追求快和稳，复盘、纠错、去重与编译 Wiki 交给空闲时的批处理任务（Dreaming）。</li>\n<li><strong>随模型升级松绑约束</strong>：定期审视自己写死在 System Prompt 里的记忆规则，别用上一代模型的防呆限制拖住新一代模型的上限。</li>\n</ul>\n<blockquote>记忆系统的核心不是“存得下多少”，而是用持续的验证与离线整理，让昨天的试错变成明天开局就能直接复用的护城河。</blockquote>\n<hr />\n<h2>三层内容联动导航</h2>\n<ul>\n<li><strong>精读馆（NO.02 · 全文双语精读）</strong>：<a href=\"/read/?id=anthropic-agent-memory\">直达链接 /read/?id=anthropic-agent-memory</a> — 完整英文原文、15 张官方实证图表与逐段批注</li>\n<li><strong>精读馆（NO.03 · Agent 编排总纲）</strong>：<a href=\"/read/?id=building-effective-agents\">直达链接 /read/?id=building-effective-agents</a> — 《Building effective agents》工作流分类与 ACI 工具设计法则</li>\n<li><strong>互动课堂（Course 03）</strong>：<a href=\"/learn/?id=llm-05\">直达链接 /learn/?id=llm-05</a> — 《Agent 怎么开发：从 ReAct 循环到 Harness Engineering》；<a href=\"/learn/?id=llm-03\">直达链接 /learn/?id=llm-03</a> — 《RAG 向量检索 vs Karpathy LLM Wiki》</li>\n</ul>"
     },
     {
       "id": "05-attention-is-all-you-need",
       "issue": "05",
       "title": "Attention Is All You Need · 2026 演进视角原文精读",
-      "category": "AI ARCHITECTURE",
+      "category": "精读导引",
       "date": "2026-12-20",
       "readTime": "25 MIN",
-      "summary": "保留 arXiv:1706.03762 完整英文原文、官方架构图与核心公式表格（点击进入全屏精读馆），逐节标清哪些已过时、2026 现代大模型换成了什么，以及与 Agent Context 的底层关联。",
+      "summary": "【精读导引 → 精读馆 NO.01】arXiv:1706.03762 完整英文原文、官方架构图与核心公式表格（点击直达全屏精读馆），逐节标清哪些已过时、2026 现代大模型换成了什么，以及与 Agent Context 的底层关联。",
       "tags": [
         "Transformer",
         "Attention",
         "LLM Foundation",
-        "原文精读"
+        "精读导引"
       ],
       "readingId": "attention-is-all-you-need",
-      "html": "<p>2017 年 Google 发表的 <a href=\"https://arxiv.org/abs/1706.03762\" target=\"_blank\" rel=\"noopener noreferrer\">Attention Is All You Need</a> 奠定了今天所有大语言模型与多模态 AI 的底层骨架。</p>\n<p>站在 2026 年重读它，最重要的不是背 2017 年的机器翻译参数，而是看清<strong>哪些核心思想依然是第一性原理（Scaled Dot-Product、Multi-Head、O(1) 路径长度）</strong>，以及<strong>哪些工程细节已经被现代 LLM 迭代替换（Decoder-only、Pre-RMSNorm、RoPE、GQA/MLA、SwiGLU+MoE、FlashAttention）</strong>。</p>\n<blockquote>本篇已完整收录于全屏精读馆（含完整 8 节英文原文、官方架构图 Fig.1–2、Table 1–3 与 2026 边栏演进批注）。</blockquote>"
+      "html": "<p>2017 年 Google 发表的 <a href=\"https://arxiv.org/abs/1706.03762\" target=\"_blank\" rel=\"noopener noreferrer\">Attention Is All You Need</a> 奠定了今天所有大语言模型与多模态 AI 的底层骨架。</p>\n<p>站在 2026 年重读它，最重要的不是背 2017 年的机器翻译参数，而是看清<strong>哪些核心思想依然是第一性原理（Scaled Dot-Product、Multi-Head、O(1) 路径长度）</strong>，以及<strong>哪些工程细节已经被现代 LLM 迭代替换（Decoder-only、Pre-RMSNorm、RoPE、GQA/MLA、SwiGLU+MoE、FlashAttention）</strong>。</p>\n<blockquote>本篇已完整收录于全屏精读馆（含完整 8 节英文原文、官方架构图 Fig.1–2、Table 1–3 与 2026 边栏演进批注）。</blockquote>\n<hr />\n<h2>三层内容联动导航</h2>\n<ul>\n<li><strong>精读馆（NO.01 · 全文双语精读）</strong>：<a href=\"/read/?id=attention-is-all-you-need\">直达链接 /read/?id=attention-is-all-you-need</a> — 《Attention Is All You Need》完整原文与 2026 演进对照</li>\n<li><strong>互动课堂（Course 02 桥梁课）</strong>：<a href=\"/learn/?id=ml-10\">直达链接 /learn/?id=ml-10</a> — 《长句子一长就忘前文：Transformer 与自注意力机制（通往大模型之桥）》</li>\n</ul>"
+    },
+    {
+      "id": "06-building-effective-agents",
+      "issue": "06",
+      "title": "Anthropic《Building effective agents》：工作流 vs 自主 Agent 架构标尺",
+      "category": "精读导引",
+      "date": "2026-12-21",
+      "readTime": "16 MIN",
+      "summary": "【精读导引 → 精读馆 NO.03】完整英文原文、8 张官方架构图与 2026 工程对照批注（点击直达全屏精读馆）。拆解五大可组合工作流、何时才该升级为自主 Agent，以及像打磨 UI 一样防呆设计 ACI 工具接口。",
+      "tags": [
+        "Anthropic",
+        "Workflows",
+        "ACI",
+        "Harness",
+        "精读导引"
+      ],
+      "readingId": "building-effective-agents",
+      "html": "<p>生产级 AI Agent 系统的胜负手从来不是堆砌复杂的框架，而是<strong>遵循“渐进式复杂度”铁律</strong>：能用单次检索增强调用解决的不用多步，能用确定性代码编排的工作流（Workflows）解决的不要盲目放权给自主循环（Autonomous Agents）。</p>\n<blockquote>本篇已完整收录于全屏精读馆 NO.03（含全文英文原文、逐段中文精译、8 张自托管官方架构图与 15 条 2026 演进对照批注）。</blockquote>\n<hr />\n<h2>三层内容联动导航</h2>\n<ul>\n<li><strong>精读馆（NO.03 · 全文双语精读）</strong>：<a href=\"/read/?id=building-effective-agents\">打开《Building effective agents》全屏双语精读 →</a></li>\n<li><strong>互动课堂（Course 03 配套实操）</strong>：<a href=\"/learn/?id=llm-05\">进入课堂 llm-05：从 ReAct 循环到 Harness Engineering →</a> · <a href=\"/learn/?id=llm-07\">进入课堂 llm-07：多 Agent 协作边界与 Eval 评测 →</a></li>\n</ul>"
     }
   ]
 }

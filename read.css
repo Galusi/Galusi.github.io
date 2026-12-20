@@ -5,6 +5,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   --bg: #fafbff;
   --surface: #ffffff;
   --surface-alt: #f2f5fb;
@@ -39,6 +40,7 @@
 }
 
 [data-theme="ink"] {
+  color-scheme: dark;
   --bg: #0a0d14;
   --surface: #111622;
   --surface-alt: #171e2f;

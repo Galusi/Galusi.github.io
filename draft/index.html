@@ -6,8 +6,14 @@
   <title>DRAFT — ALUSI LAB</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=77f16d76" />
   <style>
+    :root {
+      color-scheme: light;
+    }
+    [data-theme="ink"] {
+      color-scheme: dark;
+    }
     .pad-shell {
       max-width: 1120px;
       margin: 0 auto;
@@ -437,7 +443,8 @@
 
       <div class="pad-nav-right">
         <a href="/" class="pad-pill mono">← 返回主页</a>
-        <a href="/read/" class="pad-pill mono">精读馆</a>
+        <a href="/learn/" class="pad-pill">互动课堂</a>
+        <a href="/read/" class="pad-pill">精读馆</a>
         <button id="lock-btn" class="pad-pill mono" type="button" hidden>锁定</button>
         <button id="theme-toggle" class="pad-pill mono" type="button">
           <span id="theme-label">INK</span>
@@ -879,12 +886,59 @@
         dirtyIds.clear();
         renderGrid();
         setStatus("已同步私密 Gist", "ok");
+        await importQueuedQuickNotes();
         return true;
+      }
+
+      async function importQueuedQuickNotes() {
+        const rawQueue = localStorage.getItem("alusi-local-quick-notes");
+        if (!rawQueue) return;
+        let queued;
+        try {
+          queued = JSON.parse(rawQueue);
+        } catch {
+          return;
+        }
+        if (!Array.isArray(queued) || queued.length === 0) return;
+
+        const TARGET_TITLE = "课堂与精读随手记";
+        let targetBox = boxes.find((b) => b.title === TARGET_TITLE);
+        if (!targetBox) {
+          targetBox = {
+            id: makeId(),
+            title: TARGET_TITLE,
+            content: "",
+            pinned: true,
+            updatedAt: new Date().toISOString(),
+          };
+          boxes.unshift(targetBox);
+        }
+
+        const wasEmpty = !targetBox.content;
+        for (const item of queued) {
+          if (!item || typeof item !== "object") continue;
+          const ts = item.ts || new Date().toISOString().slice(0, 16).replace("T", " ");
+          const sourceTitle = item.sourceTitle || "随手记";
+          const sourceLine = item.sourceUrl ? `来源: ${item.sourceUrl}\n` : "";
+          const entry = `\n\n### [${ts}] ${sourceTitle}\n${sourceLine}${item.text || ""}`;
+          targetBox.content = (targetBox.content || "") + entry;
+        }
+        if (wasEmpty) {
+          targetBox.content = targetBox.content.replace(/^\n+/, "");
+        }
+        targetBox.updatedAt = new Date().toISOString();
+
+        const saved = await saveSingleBox(targetBox);
+        if (saved) {
+          localStorage.removeItem("alusi-local-quick-notes");
+          renderGrid();
+          setStatus("✓ 已自动汇入本机暂存的随手记", "ok");
+        }
       }
 
       // Conflict-safe single-box save (re-reads remote list and merges only this box)
       async function saveSingleBox(box) {
-        if (busy) return;
+        if (busy) return false;
         busy = true;
         setStatus(`正在保存「${box.title || "草稿"}」…`);
         try {
@@ -916,7 +970,9 @@
             dirtyIds.delete(updatedBox.id);
             renderGrid();
             setStatus(`已保存「${updatedBox.title}」`, "ok");
+            return true;
           }
+          return false;
         } finally {
           busy = false;
         }

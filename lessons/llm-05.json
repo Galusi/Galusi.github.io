@@ -84,8 +84,8 @@
       },
       "callout": {
         "kind": "info",
-        "title": "单次循环稳了，下一步解决跨会话记忆与多 Agent 评测",
-        "text": "这个 ReAct 循环退出后，它的 `history` 就清空了——明天再找它，它已经忘了你是谁、你偏好什么代码风格。接下来的 **llm-06** 深入 Anthropic 长期记忆体系，随后收官课 **llm-07** 讲透多 Agent 协作边界与自动化 Eval 评测流水线！"
+        "title": "延伸精读 & 下一课：从工程宪章到跨会话记忆",
+        "text": "想把今天学的 **Workflows vs Agents**、五大编排模式与 **ACI 工具防呆设计（Poka-yoke）**吃透，强烈建议前往 **精读馆 NO.03《Building effective agents》**（路径：`/read/?id=building-effective-agents`），阅读 Anthropic 官方工程宪章的完整双语原文、8 张官方架构图与 2026 演进批注！另外，这个 ReAct 循环退出后 `history` 就会清空——接下来的 **llm-06**（`/read/?id=anthropic-agent-memory`）深入 Anthropic 长期记忆体系，随后收官课 **llm-07** 讲透多 Agent 协作边界与自动化 Eval 评测流水线。"
       }
     }
   ],

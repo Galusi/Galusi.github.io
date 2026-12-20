@@ -42,6 +42,28 @@
       ],
       "sourceUrl": "https://www.anthropic.com/research/components-of-agent-memory",
       "sectionCount": 11
+    },
+    {
+      "id": "building-effective-agents",
+      "issue": "03",
+      "category": "AI AGENT / ARCHITECTURE",
+      "titleEn": "Building effective agents",
+      "titleZh": "构建高效 AI Agent：Anthropic 生产级工作流与自治架构双语精读",
+      "author": "Erik Schluntz & Barry Zhang · Anthropic Engineering",
+      "publishedDate": "2024-12-19",
+      "addedDate": "2026-12-21",
+      "readTime": "16 MIN",
+      "summary": "Anthropic 工程经典《Building effective agents》完整英文原文 + 逐段中文精译 + 8 张自托管官方架构图 + 2026 工程对照批注。确立“Workflows vs Agents”黄金分类法、五大可组合工作流模式，以及决定生产成败的 ACI 工具接口防呆设计。",
+      "tags": [
+        "AI Agents",
+        "Workflows",
+        "Anthropic",
+        "ACI",
+        "Harness Engineering",
+        "MCP"
+      ],
+      "sourceUrl": "https://www.anthropic.com/engineering/building-effective-agents",
+      "sectionCount": 9
     }
   ]
 }
