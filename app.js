@@ -548,6 +548,7 @@
       { label: "切换实验台：05 无监督聚类（K-Means vs DBSCAN）", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("cluster"); location.hash = "#lab"; } },
       { label: "切换实验台：06 一维高斯过程与贝叶斯优化（GP + UCB）", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("bo"); location.hash = "#lab"; } },
       { label: "进入互动课堂（4 门系统机理课 + 真 Python 沙盒）", tag: "LEARN", run: () => { location.href = "/learn/"; } },
+      { label: "进入交互式知识图谱（机器学习 / 大数据 / 工业视觉 / 动力电池）", tag: "ATLAS", run: () => { window.open("https://galusi.github.io/atlas/", "_blank", "noopener,noreferrer"); } },
       { label: "打开私密草稿本（跨设备 Gist 同步草稿箱）", tag: "DRAFT", run: () => { location.href = "/draft/"; } },
       { label: "打开工具：JSON 格式化", tag: "TOOL", run: () => { openTool("json"); location.hash = "#toolkit"; } },
       { label: "打开工具：Base64 / URL / 时间戳", tag: "TOOL", run: () => { openTool("codec"); location.hash = "#toolkit"; } },
