@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2026-12-20T03:02:21.591Z",
+  "updatedAt": "2026-12-21T03:02:26.793Z",
   "issues": [
+    {
+      "date": "2026-12-21",
+      "title": "GitHub 精选 · 2026-12-21",
+      "items": [
+        {
+          "repo": "1jehuang/jcode",
+          "url": "https://github.com/1jehuang/jcode",
+          "stars": "23.1k",
+          "gain": "今日 +180",
+          "category": "AI AGENT / RUST",
+          "summary": "基于 Rust 编写的高性能编码 Agent 运行框架，专为重度多智能体协同开发流打造；启动快、资源占用低，适合日常编程与自动化任务编排参考。"
+        },
+        {
+          "repo": "ag-ui-protocol/ag-ui",
+          "url": "https://github.com/ag-ui-protocol/ag-ui",
+          "stars": "23.4k",
+          "gain": "今日 +57",
+          "category": "AI AGENT / 交互协议",
+          "summary": "开源的 Agent-User 交互协议（AG-UI），标准化后端智能体与前端应用间的流式状态同步、工具调用与人机协同界面接入，适合搭建个人网页或产线 AI 工具前端。"
+        },
+        {
+          "repo": "roboflow/supervision",
+          "url": "https://github.com/roboflow/supervision",
+          "stars": "52.2k",
+          "gain": "日均 +35.2",
+          "category": "工业视觉 / CV 工具链",
+          "summary": "模型无关的 Python 计算机视觉工具库，内置高分辨率图像切片推理（SAHI）、检测框/掩码面积统计与数据集格式转换，非常适合极片与焊点微小缺陷检测及量化分析。"
+        },
+        {
+          "repo": "pybamm-team/PyBaMM",
+          "url": "https://github.com/pybamm-team/PyBaMM",
+          "stars": "1.8k",
+          "gain": "日均 +0.6",
+          "category": "电池研发 / 科学计算",
+          "summary": "开源 Python 锂电池电化学物理建模框架，支持 DFN/P2D、单粒子模型及 EIS 阻抗仿真；可将机理仿真数据与机器学习代理模型结合，契合电芯设计参数定量分析。"
+        },
+        {
+          "repo": "glanceapp/glance",
+          "url": "https://github.com/glanceapp/glance",
+          "stars": "38.7k",
+          "gain": "日均 +40.1",
+          "category": "HOMELAB / 树莓派",
+          "summary": "Go 编写的轻量级自托管信息聚合仪表盘，单容器零依赖即可整合服务器监控、Docker 状态、GitHub 动态与 RSS 订阅，非常适合部署在树莓派 5（8GB + NVMe）日常巡检。"
+        }
+      ]
+    },
     {
       "date": "2026-12-20",
       "title": "GitHub 精选 · 2026-12-20",
