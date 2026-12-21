@@ -6,7 +6,8 @@
   <title>互动课堂 · ACADEMY — ALUSI LAB</title>
   <meta name="description" content="ALUSI LAB 互动学习课堂：问题驱动、机理优先的交互式课程平台，内置浏览器真 Python 3 + NumPy 沙盒与算法实验画布。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/learn.css?v=682f2d58" />
+  <link rel="stylesheet" href="/learn.css?v=19893fc6" />
+  <link rel="preload" as="fetch" crossorigin="anonymous" href="/lessons/curriculum.json" />
 </head>
 <body class="learn-body">
   <header class="learn-topbar">
@@ -102,6 +103,8 @@
 
         <div id="lesson-sections" class="lesson-sections"></div>
 
+        <section id="lesson-reading-link" class="reading-bridge-card" hidden></section>
+
         <section id="lesson-quiz" class="quiz-card" hidden>
           <div class="mono quiz-kicker">QUICK CHECK · 2 分钟直觉自测</div>
           <h2 class="quiz-heading">确认你真的吃透了底层机理</h2>
@@ -120,6 +123,6 @@
   </div>
 
   <script src="/sync-state.js?v=b5e1a564"></script>
-  <script type="module" src="/learn.js?v=99d0f966"></script>
+  <script type="module" src="/learn.js?v=cb28111c"></script>
 </body>
 </html>

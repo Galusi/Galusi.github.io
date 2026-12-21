@@ -113,6 +113,7 @@
   }
 
   function ensureBaseDict() {
+    window.removeEventListener("scroll", onScrollPreload);
     if (baseDict) return Promise.resolve(baseDict);
     if (!baseDictPromise) {
       baseDictPromise = fetch("/vocab-dict.json")
@@ -129,13 +130,15 @@
     return baseDictPromise;
   }
 
-  // Start loading context immediately; defer 1.3MB full dict until browser is idle or first word lookup
-  loadContextDict();
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(() => ensureBaseDict(), { timeout: 4000 });
-  } else {
-    setTimeout(() => ensureBaseDict(), 2200);
+  // Start loading context immediately; defer 1.3MB full dict until user scrolls into article or clicks a word
+  function onScrollPreload() {
+    if (window.scrollY > 240) {
+      window.removeEventListener("scroll", onScrollPreload);
+      ensureBaseDict();
+    }
   }
+  loadContextDict();
+  window.addEventListener("scroll", onScrollPreload, { passive: true });
 
   // 4. Smart Lookup & English Lemmatizer
   function resolveCtx(word) {

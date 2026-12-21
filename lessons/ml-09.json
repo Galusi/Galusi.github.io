@@ -29,7 +29,8 @@
       ],
       "formula": {
         "label": "2D 卷积核滑动计算与输出尺寸",
-        "text": "Y[i, j] = Σ_u Σ_v X[i·S + u, j·S + v] · K[u, v] + b   ｜   H_out = ⌊(H + 2P − k) / S⌋ + 1"
+        "text": "Y[i, j] = Σ_u Σ_v X[i·S + u, j·S + v] · K[u, v] + b   ｜   H_out = ⌊(H + 2P − k) / S⌋ + 1",
+        "html": "<i>Y</i>[<i>i</i>, <i>j</i>] = ∑<sub><i>u</i></sub> ∑<sub><i>v</i></sub> <i>X</i>[<i>i</i>·<i>S</i> + <i>u</i>, <i>j</i>·<i>S</i> + <i>v</i>] · <i>K</i>[<i>u</i>, <i>v</i>] + <i>b</i><span class=\"m-sep\">｜</span><i>H</i><sub>out</sub> = ⌊<span class=\"m-frac\"><span class=\"m-num\"><i>H</i> + 2<i>P</i> − <i>k</i></span><span class=\"m-den\"><i>S</i></span></span>⌋ + 1"
       },
       "table": {
         "headers": ["视觉任务范式", "模型输出什么", "核心机制 / 评估指标", "标注成本", "典型落地场景"],

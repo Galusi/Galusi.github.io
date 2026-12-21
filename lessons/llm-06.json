@@ -1,0 +1,133 @@
+{
+  "id": "llm-06",
+  "track": "llm",
+  "num": "06",
+  "why": "哲学家克尔凯郭尔说：“人生只能回顾着理解，却必须向前生活。”这句话精准命中了 Agent 长期记忆最致命的矛盾：在线干活时，模型根本不知道手头哪条信息下周还有用。如果什么都往外存，弱模型在《宝可梦红版》1 万多步测试里（Sonnet 3.7）狂写了 413 个文件、225 个文件夹，结果在过时流水账里彻底迷路只拿到 1 枚徽章；而强筛选策略（Fable 5）只写了 10 个文件就拿下 4 枚徽章！",
+  "title": "Agent 长期记忆与 Dreaming 离线整理架构",
+  "subtitle": "把 Anthropic《The components of agent memory》工程研究拆透成可落地架构：划清记忆边界与四层文件化金字塔、吃透 Salience 筛选与 CL-Bench「猜想-反馈验证」闭环、避开提示词过度限死陷阱，并用 Dreaming 离线整理沉淀跨会话复利。",
+  "duration": "12 MIN",
+  "objectives": [
+    "划清真正的 Agent 长期记忆与模型权重、单会话上下文、Compaction 压缩的本质边界，掌握 L1–L4 四层文件化记忆金字塔与顶层注入红线",
+    "理解 Salience（显著性筛选）与 CL-Bench「猜测 → 环境反馈验证 → 沉淀可迁移规则」闭环，并用 Python 跑通记忆信噪比对比实验",
+    "掌握提示词引导的边界（避免过度限死强模型），以及借鉴人脑睡眠机制的 Dreaming 离线整理五项核心任务与防误判机制"
+  ],
+  "sections": [
+    {
+      "heading": "1. 划清概念边界与四层文件化记忆金字塔（L1 → L4）",
+      "body": [
+        "工程界常把长上下文、RAG 向量库和对话摘要混为一谈。Anthropic 先做了一次正本清源：**真正的 Agent Memory，是指 Agent 从历史任务与交互中提炼、跨会话持久保留、并以人类/模型可读的上下文形式存储，供未来会话按需读取的知识**。它明确排除三件事：① **权重更新**（微调/预训练改变参数，不是外置记忆）；② **单会话上下文学习（ICL）**（关掉窗口就清空）；③ **上下文压缩（Compaction）**（只是为了塞进当前单次会话窗口而做的临时摘要，任务结束即废弃）。",
+        "更重要的是把**「记忆管理能力」**和**「记忆内容本身」**解耦：知道什么时候该查、该改哪条、怎么核验，这是模型内化的能力；而沉淀下来的知识则以**纯文件（Markdown + 目录索引）**保存在模型外部。这样当底座模型从这一代升级到下一代时，历史积累的经验资产可以无缝继承，不会被单一模型或黑盒库锁死。",
+        "这套文件化记忆自然长成自底向上的**四层金字塔**：从底层的 **L1 Transcripts（原始轨迹日志）**留作证据底稿，到工作时动态提炼的 **L2 Memory Notes（记忆笔记）**，再到批处理编译成互链知识网络的 **L3 Memory Representations（如 Karpathy LLM Wiki）**，最后只有最浓缩的目录路由和硬约束留在每次开局自动加载的 **L4 Injected Context（注入上下文）**里。"
+      ],
+      "formula": {
+        "label": "记忆信噪比与顶层注入硬预算",
+        "text": "SNR_mem = N_reusable / (N_reusable + N_ephemeral)   ｜   L4_budget ≤ min(200 行, 25 KB)  （细节下沉 L2/L3，顶层只留索引）",
+        "html": "<i>SNR</i><sub>mem</sub> = <span class=\"m-frac\"><span class=\"m-num\"><i>N</i><sub>reusable</sub></span><span class=\"m-den\"><i>N</i><sub>reusable</sub> + <i>N</i><sub>ephemeral</sub></span></span> <span class=\"m-sep\">｜</span> <i>L</i><sub>4</sub> ≤ min(200 行, 25 KB) <span class=\"m-note\">（细节下沉，顶层只留索引）</span>"
+      },
+      "table": {
+        "headers": [
+          "记忆层级",
+          "存储载体与代表形式",
+          "读取时机与频率",
+          "工程红线与典型内容"
+        ],
+        "rows": [
+          [
+            "L1 · Transcripts（原始日志）",
+            "完整会话 JSONL / 轨迹事件流",
+            "仅在离线整理或事后审计回溯时检索",
+            "永不直接塞进新会话；保留真实工具报错与环境返回作为纠错底稿"
+          ],
+          [
+            "L2 · Memory Notes（记忆笔记）",
+            "`/memories/*.md` 扁平或分类笔记",
+            "任务中按主题或路径按需检索读取",
+            "只记“屏幕/代码里一眼看不出来”的避坑约束与已验证路径，拒绝流水账"
+          ],
+          [
+            "L3 · Representations（结构化表示）",
+            "互链专题页 / 编译式 LLM Wiki",
+            "跨项目或大规模知识库先查索引再钻取",
+            "在 35 万文件级语料（Stainless）中，Wiki+搜索达标率 61% vs 纯搜索 53%，每题省约 2 万 tokens"
+          ],
+          [
+            "L4 · Injected Context（开局注入）",
+            "`MEMORY.md` / `global.md` 顶层入口",
+            "每次开启新会话时自动加载到 System Prompt",
+            "Claude Code 红线：仅注入 `MEMORY.md` 前 **200 行或 25 KB**，只放目录指针与铁律"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "2. Salience 筛选与 CL-Bench「猜想 → 反馈验证」闭环（附 Python 沙盒）",
+      "body": [
+        "为什么存得越多反而越笨？因为记忆系统的第一杀手是**低显著性噪声（Low Salience）**：像“我现在站在 `(12, 4)`”“刚跟张三打过招呼”这类下一分钟就过时的**瞬时状态（Ephemeral State）**，或者未经核实的一厢情愿猜测，一旦塞进记忆目录，就会在后续会话里持续误导注意力。在《宝可梦红版》1 万多步长程测试里，`Sonnet 3.7` 写了 **413 个文件 / 225 个目录**，只拿 **1 枚徽章**；而学会高信噪比筛选的 `Fable 5` 只写了 **9 个文件 + 1 个 `global.md`（共 10 个文件）**，却顺利拿下 **4 枚徽章**。",
+        "真正能跨会话产生复利的，不是随手记下的现象，而是**经过环境客观反馈验证的可迁移规则**。在 **CL-Bench** 跨会话数据库评测中，Agent 每次答题后会收到真实反馈，再带着记忆开启下一题：弱模型 `Sonnet 4.6` 一开始只会记“可能哪里错了”的未验证猜测，但当 Harness 显式加上“**先读记忆 → 再针对猜想做环境验证**”的引导后，得分立刻从 **`0.364` 跃升至 `0.641`**；更强的模型能自发完成这一闭环，开启记忆后 `Opus 5` 从 **`0.564 → 0.828`**，`Opus 5.5` 从 **`0.655 → 0.838`**，`Sonnet 5.5` 从 **`0.644 → 0.833`**。",
+        "👇 **动手运行下面的 Python 记忆模拟器**：先直接点运行看 20 步跨会话 Agent 中「流水账全量记录（NaiveLogger）」与「显著性+验证闭环记忆（SalienceMemory）」的 Token 开销与规则迁移率差距，再完成下方 **🎯 进阶挑战** 升级你的 `select_salient_notes` 过滤器！"
+      ],
+      "code": {
+        "id": "llm06-code",
+        "title": "Python 模拟：NaiveLogger vs SalienceMemory 跨会话对比 + 显著性筛选挑战",
+        "starter": "# 模拟 20 步多会话 Agent 事件流：\n# ephemeral=True 表示瞬时状态（如当前坐标/血量），verified=True 表示已获环境客观反馈验证\nEVENTS = [\n    {\"step\": 1,  \"text\": \"pos=(12,4), hp=95\", \"ephemeral\": True,  \"verified\": True,  \"impact\": 10},\n    {\"step\": 2,  \"text\": \"猜想：石系道馆可能怕水系（待实测）\", \"ephemeral\": False, \"verified\": False, \"impact\": 90},\n    {\"step\": 3,  \"text\": \"规则：月见山北口绕过草丛可直达华蓝市 [验证：实测通行]\", \"ephemeral\": False, \"verified\": True, \"impact\": 85},\n    {\"step\": 4,  \"text\": \"pos=(13,4), encountered Rattata\", \"ephemeral\": True, \"verified\": True, \"impact\": 15},\n    {\"step\": 5,  \"text\": \"pos=(14,5), bag_slots=7\", \"ephemeral\": True, \"verified\": True, \"impact\": 12},\n    {\"step\": 6,  \"text\": \"规则：SQL 查询必须带 tenant_id 索引否则全表超时 [验证：EXPLAIN 耗时 18ms]\", \"ephemeral\": False, \"verified\": True, \"impact\": 95},\n    {\"step\": 7,  \"text\": \"pos=(16,8), npc=Youngster\", \"ephemeral\": True, \"verified\": True, \"impact\": 8},\n    {\"step\": 8,  \"text\": \"猜想：接口 502 可能是 Redis 挂了（未查日志）\", \"ephemeral\": False, \"verified\": False, \"impact\": 88},\n    {\"step\": 9,  \"text\": \"pos=(18,9), step_cost=1\", \"ephemeral\": True, \"verified\": True, \"impact\": 5},\n    {\"step\": 10, \"text\": \"规则：pytest 需传 -m fast 跳过硬件仿真 [验证：CI 通过]\", \"ephemeral\": False, \"verified\": True, \"impact\": 80},\n    {\"step\": 11, \"text\": \"pos=(19,9), hp=72\", \"ephemeral\": True, \"verified\": True, \"impact\": 9},\n    {\"step\": 12, \"text\": \"pos=(20,10), weather=clear\", \"ephemeral\": True, \"verified\": True, \"impact\": 6},\n    {\"step\": 13, \"text\": \"猜想：重启 Worker 或许能恢复（未验证）\", \"ephemeral\": False, \"verified\": False, \"impact\": 70},\n    {\"step\": 14, \"text\": \"pos=(21,11), gold=320\", \"ephemeral\": True, \"verified\": True, \"impact\": 11},\n    {\"step\": 15, \"text\": \"规则：导出 CSV 需加 utf-8-sig BOM 头否则 Excel 乱码 [验证：打开正常]\", \"ephemeral\": False, \"verified\": True, \"impact\": 75},\n    {\"step\": 16, \"text\": \"pos=(22,11), hp=70\", \"ephemeral\": True, \"verified\": True, \"impact\": 7},\n    {\"step\": 17, \"text\": \"pos=(23,12), tick=17\", \"ephemeral\": True, \"verified\": True, \"impact\": 4},\n    {\"step\": 18, \"text\": \"pos=(24,12), npc_idle=True\", \"ephemeral\": True, \"verified\": True, \"impact\": 3},\n    {\"step\": 19, \"text\": \"pos=(25,13), step_cost=1\", \"ephemeral\": True, \"verified\": True, \"impact\": 5},\n    {\"step\": 20, \"text\": \"pos=(26,14), arrived=Cerulean\", \"ephemeral\": True, \"verified\": True, \"impact\": 20}\n]\n\nclass NaiveLogger:\n    def __init__(self):\n        self.notes = []\n    def ingest(self, ev):\n        # 流水账模式：不管是不是瞬时状态或猜测，统统存盘\n        self.notes.append(ev)\n\nclass SalienceMemory:\n    def __init__(self):\n        self.notes = []\n    def ingest(self, ev):\n        # 显著性筛选：只晋升「非瞬时」且「经过环境验证」的可迁移规则\n        if (not ev[\"ephemeral\"]) and ev[\"verified\"]:\n            self.notes.append(ev)\n\nnaive = NaiveLogger()\nsalient = SalienceMemory()\nfor ev in EVENTS:\n    naive.ingest(ev)\n    salient.ingest(ev)\n\ndef report(name, notes):\n    tokens = sum(len(n[\"text\"]) * 2 for n in notes)\n    valid = sum(1 for n in notes if (not n[\"ephemeral\"]) and n[\"verified\"])\n    snr = valid / len(notes) if notes else 0.0\n    print(f\"[{name}] 条目={len(notes):2d} | 估算注入Tokens={tokens:4d} | 有效规则={valid} | 信噪比SNR={snr:.1%}\")\n\nprint(\"=== 20 步多会话记忆对比 ===\")\nreport(\"NaiveLogger   \", naive.notes)\nreport(\"SalienceMemory\", salient.notes)\n\n# 🎯 进阶挑战：改写下面的 select_salient_notes(events, max_notes=3)\n# 要求：1) 过滤掉 ephemeral=True 的瞬时状态 和 verified=False 的未验证猜测\n#       2) 将剩余可迁移规则按 impact 从高到低排序\n#       3) 最多返回 max_notes 条规则文本列表 [str, ...]\ndef select_salient_notes(events, max_notes=3):\n    # 当前基线写法有缺陷：直接硬取前 max_notes 条（混入了坐标和未验证猜测！）\n    return [ev[\"text\"] for ev in events[:max_notes]]\n\nprint(\"\\n当前 select_salient_notes 输出:\")\nfor i, txt in enumerate(select_salient_notes(EVENTS, max_notes=3), 1):\n    print(f\"  {i}. {txt}\")",
+        "test": "picked = select_salient_notes(EVENTS, max_notes=3)\nassert isinstance(picked, list), '返回值必须是字符串列表'\nassert len(picked) == 3, f'期望返回 3 条规则，实际得到 {len(picked)} 条'\nexpected = [\n    '规则：SQL 查询必须带 tenant_id 索引否则全表超时 [验证：EXPLAIN 耗时 18ms]',\n    '规则：月见山北口绕过草丛可直达华蓝市 [验证：实测通行]',\n    '规则：pytest 需传 -m fast 跳过硬件仿真 [验证：CI 通过]'\n]\nassert picked == expected, f'筛选或排序结果不符:\\n期望: {expected}\\n实际: {picked}'\n\nedge_events = [\n    {'text': 'pos=(1,1)', 'ephemeral': True, 'verified': True, 'impact': 99},\n    {'text': '猜想：未验证', 'ephemeral': False, 'verified': False, 'impact': 95},\n    {'text': '规则：唯一有效项', 'ephemeral': False, 'verified': True, 'impact': 10}\n]\nassert select_salient_notes(edge_events, max_notes=5) == ['规则：唯一有效项'], '必须过滤掉高 impact 的瞬时状态与未验证猜测'\nassert select_salient_notes(edge_events[:2], max_notes=3) == [], '全为噪声时应返回空列表'\nprint('PASS: Salience 记忆筛选器通过全部验证！')",
+        "solution": "EVENTS = [\n    {\"step\": 1,  \"text\": \"pos=(12,4), hp=95\", \"ephemeral\": True,  \"verified\": True,  \"impact\": 10},\n    {\"step\": 2,  \"text\": \"猜想：石系道馆可能怕水系（待实测）\", \"ephemeral\": False, \"verified\": False, \"impact\": 90},\n    {\"step\": 3,  \"text\": \"规则：月见山北口绕过草丛可直达华蓝市 [验证：实测通行]\", \"ephemeral\": False, \"verified\": True, \"impact\": 85},\n    {\"step\": 4,  \"text\": \"pos=(13,4), encountered Rattata\", \"ephemeral\": True, \"verified\": True, \"impact\": 15},\n    {\"step\": 5,  \"text\": \"pos=(14,5), bag_slots=7\", \"ephemeral\": True, \"verified\": True, \"impact\": 12},\n    {\"step\": 6,  \"text\": \"规则：SQL 查询必须带 tenant_id 索引否则全表超时 [验证：EXPLAIN 耗时 18ms]\", \"ephemeral\": False, \"verified\": True, \"impact\": 95},\n    {\"step\": 7,  \"text\": \"pos=(16,8), npc=Youngster\", \"ephemeral\": True, \"verified\": True, \"impact\": 8},\n    {\"step\": 8,  \"text\": \"猜想：接口 502 可能是 Redis 挂了（未查日志）\", \"ephemeral\": False, \"verified\": False, \"impact\": 88},\n    {\"step\": 9,  \"text\": \"pos=(18,9), step_cost=1\", \"ephemeral\": True, \"verified\": True, \"impact\": 5},\n    {\"step\": 10, \"text\": \"规则：pytest 需传 -m fast 跳过硬件仿真 [验证：CI 通过]\", \"ephemeral\": False, \"verified\": True, \"impact\": 80},\n    {\"step\": 11, \"text\": \"pos=(19,9), hp=72\", \"ephemeral\": True, \"verified\": True, \"impact\": 9},\n    {\"step\": 12, \"text\": \"pos=(20,10), weather=clear\", \"ephemeral\": True, \"verified\": True, \"impact\": 6},\n    {\"step\": 13, \"text\": \"猜想：重启 Worker 或许能恢复（未验证）\", \"ephemeral\": False, \"verified\": False, \"impact\": 70},\n    {\"step\": 14, \"text\": \"pos=(21,11), gold=320\", \"ephemeral\": True, \"verified\": True, \"impact\": 11},\n    {\"step\": 15, \"text\": \"规则：导出 CSV 需加 utf-8-sig BOM 头否则 Excel 乱码 [验证：打开正常]\", \"ephemeral\": False, \"verified\": True, \"impact\": 75},\n    {\"step\": 16, \"text\": \"pos=(22,11), hp=70\", \"ephemeral\": True, \"verified\": True, \"impact\": 7},\n    {\"step\": 17, \"text\": \"pos=(23,12), tick=17\", \"ephemeral\": True, \"verified\": True, \"impact\": 4},\n    {\"step\": 18, \"text\": \"pos=(24,12), npc_idle=True\", \"ephemeral\": True, \"verified\": True, \"impact\": 3},\n    {\"step\": 19, \"text\": \"pos=(25,13), step_cost=1\", \"ephemeral\": True, \"verified\": True, \"impact\": 5},\n    {\"step\": 20, \"text\": \"pos=(26,14), arrived=Cerulean\", \"ephemeral\": True, \"verified\": True, \"impact\": 20}\n]\n\nclass NaiveLogger:\n    def __init__(self):\n        self.notes = []\n    def ingest(self, ev):\n        self.notes.append(ev)\n\nclass SalienceMemory:\n    def __init__(self):\n        self.notes = []\n    def ingest(self, ev):\n        if (not ev[\"ephemeral\"]) and ev[\"verified\"]:\n            self.notes.append(ev)\n\nnaive = NaiveLogger()\nsalient = SalienceMemory()\nfor ev in EVENTS:\n    naive.ingest(ev)\n    salient.ingest(ev)\n\ndef report(name, notes):\n    tokens = sum(len(n[\"text\"]) * 2 for n in notes)\n    valid = sum(1 for n in notes if (not n[\"ephemeral\"]) and n[\"verified\"])\n    snr = valid / len(notes) if notes else 0.0\n    print(f\"[{name}] 条目={len(notes):2d} | 估算注入Tokens={tokens:4d} | 有效规则={valid} | 信噪比SNR={snr:.1%}\")\n\nprint(\"=== 20 步多会话记忆对比 ===\")\nreport(\"NaiveLogger   \", naive.notes)\nreport(\"SalienceMemory\", salient.notes)\n\ndef select_salient_notes(events, max_notes=3):\n    candidates = [ev for ev in events if (not ev.get(\"ephemeral\")) and ev.get(\"verified\")]\n    candidates.sort(key=lambda ev: ev.get(\"impact\", 0), reverse=True)\n    return [ev[\"text\"] for ev in candidates[:max_notes]]\n\nprint(\"\\n筛选后的 Top 3 可迁移记忆:\")\nfor i, txt in enumerate(select_salient_notes(EVENTS, max_notes=3), 1):\n    print(f\"  {i}. {txt}\")"
+      }
+    },
+    {
+      "heading": "3. 提示词引导边界与 Dreaming 离线整理五件事",
+      "body": [
+        "**反直觉踩坑：不要用死板 Prompt 捆住强模型的手脚**。很多开发者喜欢在 System Prompt 里下死命令，比如“**只允许记录失败踩坑经验**”。Anthropic 实测发现，这条规则反而让强模型收益大幅倒退——`Opus 5` 得分暴跌 **`0.234`**，`Opus 4.7` 暴跌 **`0.150`**！因为“试通了哪条高效路径”和“踩过什么坑”一样值钱。工程铁律是：**弱模型需要显式流程护栏（先读再验），而强模型只需明确目标和读写工具，放手让它自主权衡**。",
+        "**Dreaming（离线睡眠整理 / Sleep-time Compute）**：人类白天用海马体快速记账，夜晚睡眠时才回放整合并写入新皮层。同理，把“在线干活（追求快和稳）”与“离线整理（批处理复盘）”拆开，在 Agent 空闲或任务结束后异步运行 Dreaming，重点做五件事：\n- **① 回看日志纠错**：重新翻阅 L1 Transcripts，找出旧笔记里与后来事实矛盾的过时条目并修正；\n- **② 提炼新笔记与去重**：把散落在对话里的有效路径提纯成 L2 新笔记，合并重复规则、删除瞬时噪声；\n- **③ 编译为互联 Wiki（L3）**：把零散 Markdown 笔记重构成结构化、带双向链接的专题手册或知识图谱；\n- **④ 提拔顶层索引（L4）**：把最高频的铁律和导航指针精炼进 `MEMORY.md`（守住 200 行 / 25 KB 红线）；\n- **⑤ 按长期目标裁剪细节**：根据用户当前主线项目动态调整保留颗粒度，过时支线归档下沉。",
+        "**Dreaming 的生死防线：回到真实环境验证，严防模型“脑补否决”旧记忆**。离线回顾时如果发现新旧笔记冲突，绝不能让模型单凭直觉“拍脑袋”把一条原本正确的规则删掉——必须对照 L1 原始工具输出，或触发一次轻量沙盒/环境实测拿到客观反馈后再修订，才能保证记忆库越整理越准，而不是越整理越失真。"
+      ],
+      "callout": {
+        "kind": "tip",
+        "title": "记忆系统上线四步检查单",
+        "text": "① **文件优先、可审计**：先用 Markdown 目录 + Git 版本化跑通闭环，别一上来就建黑盒向量库；② **只晋升可迁移规则 + 验证方法**，坚决拦住瞬时坐标/日志流水账；③ **守住 L4 开局注入 ≤ 200 行 / 25 KB**；④ **在线执行与 Dreaming 离线整理分离**，任何记忆修改优先以客观环境反馈为仲裁。"
+      }
+    }
+  ],
+  "readingLink": {
+    "badge": "EXTENDED DEEP READING · 延伸精读原文",
+    "title": "精读馆 NO.02《The components of agent memory》",
+    "desc": "学完本节核心架构后，推荐到精读馆通读 Anthropic 研究长文的完整英文原文、逐段双语精译与 15 张官方实证图表。",
+    "href": "/read/?id=anthropic-agent-memory",
+    "cta": "打开精读馆通读完整原文 →"
+  },
+  "quiz": [
+    {
+      "q": "根据 Anthropic 对 Agent 记忆的边界划分，下列哪一项属于真正的 Agent Memory（长期记忆）？",
+      "options": [
+        "把最近 50 轮对话压缩成 300 字放进当前窗口（Compaction）继续聊",
+        "任务结束时把本轮验证通过的“数据库索引避坑规则”写入外部 Markdown，并在下次全新会话按需检索读取",
+        "在输入 Prompt 里给 3 个 Few-shot 示例让模型当场模仿格式（ICL）",
+        "收集一万条日志重新微调模型的 LoRA 权重"
+      ],
+      "answer": 1,
+      "explain": "Agent Memory 的三大核心特征是：从经验获得、跨会话持久保存、以可读外置上下文形式供后续调用；Compaction、单会话 ICL 和权重更新均被明确排除。"
+    },
+    {
+      "q": "在《宝可梦红版》与 CL-Bench 实验中，为什么记忆写得最多的模型（413 个文件）反而只拿到 1 枚徽章，而强模型在被强制“只允许记失败”时得分也会大跌？",
+      "options": [
+        "因为文件系统不支持超过 100 个文件；强模型不喜欢看错误",
+        "全量囤积瞬时状态会制造大量过时噪声淹没高价值信号（低 Salience）；而强行禁止记录成功经验会剥夺强模型提炼有效可迁移路径的自主判断优势",
+        "因为记忆越多模型推理速度越慢导致硬件过热",
+        "因为应该完全禁用记忆，全部改用模型参数硬记"
+      ],
+      "answer": 1,
+      "explain": "记忆的关键在于 Salience（信噪比）与「猜想→反馈验证」闭环：瞬时状态会稀释注意力，而机械禁令（只记失败）会砍掉高价值的成功模式，限制强模型上限。"
+    },
+    {
+      "q": "在实施 Dreaming（离线睡眠整理）时，如果模型发现旧笔记和最新任务状态似乎有冲突，最安全的工程处理方式是？",
+      "options": [
+        "让模型根据当前感觉直接把旧笔记覆盖删除",
+        "停止所有离线整理，永远只追加不修改",
+        "对照 L1 原始轨迹日志或回到真实环境/测试中用客观反馈验证后再修订，避免模型拍脑袋误删正确记忆",
+        "把所有 L1 原始日志全部复制到 L4 的 MEMORY.md 顶部"
+      ],
+      "answer": 2,
+      "explain": "离线阶段脱离了实时交互，模型如果凭空推理很容易产生误判；只有锚定 L1 原始证据和真实环境反馈验证，才能让 Dreaming 安全地纠错与演进。"
+    }
+  ]
+}

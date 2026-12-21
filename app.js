@@ -181,19 +181,27 @@
       .replace(/\*([^*]+)\*/g, "<em>$1</em>")
       .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   }
+  function parseTableRow(rowLine) {
+    return rowLine.trim().slice(1, -1).split("|").map((c) => c.trim());
+  }
+  function isTableSeparator(rowLine) {
+    const cells = parseTableRow(rowLine);
+    return cells.length > 0 && cells.every((c) => /^:?-{1,}:?$/.test(c));
+  }
   function renderMd(md) {
     const lines = md.split(/\r?\n/);
     const out = [];
     let inCode = false;
     let codeBuf = [];
-    let inList = false;
+    let listTag = null;
     const endList = () => {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
+      if (listTag) {
+        out.push(`</${listTag}>`);
+        listTag = null;
       }
     };
-    for (const line of lines) {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
       if (line.trim().startsWith("```")) {
         endList();
         if (!inCode) {
@@ -214,7 +222,33 @@
         endList();
         continue;
       }
-      if (t.startsWith("### ")) {
+      if (t.startsWith("|") && t.endsWith("|") && t.length >= 2) {
+        const tableLines = [t];
+        let j = i + 1;
+        while (j < lines.length) {
+          const nt = lines[j].trim();
+          if (nt.startsWith("|") && nt.endsWith("|") && nt.length >= 2) {
+            tableLines.push(nt);
+            j++;
+          } else {
+            break;
+          }
+        }
+        if (tableLines.length >= 2 && isTableSeparator(tableLines[1])) {
+          endList();
+          const headers = parseTableRow(tableLines[0]);
+          const bodyRows = tableLines.slice(2).map(parseTableRow);
+          const thead = `<thead><tr>${headers.map((h) => `<th>${inlineMd(h)}</th>`).join("")}</tr></thead>`;
+          const tbody = `<tbody>${bodyRows.map((row) => `<tr>${row.map((c) => `<td>${inlineMd(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+          out.push(`<div class="tbl-wrap"><table>${thead}${tbody}</table></div>`);
+          i = j - 1;
+          continue;
+        }
+      }
+      if (t.startsWith("#### ")) {
+        endList();
+        out.push(`<h4>${inlineMd(t.slice(5))}</h4>`);
+      } else if (t.startsWith("### ")) {
         endList();
         out.push(`<h3>${inlineMd(t.slice(4))}</h3>`);
       } else if (t.startsWith("## ")) {
@@ -224,11 +258,22 @@
         endList();
         out.push(`<blockquote>${inlineMd(t.slice(2))}</blockquote>`);
       } else if (t.startsWith("- ") || t.startsWith("* ")) {
-        if (!inList) {
+        if (listTag && listTag !== "ul") endList();
+        if (!listTag) {
           out.push("<ul>");
-          inList = true;
+          listTag = "ul";
         }
         out.push(`<li>${inlineMd(t.slice(2))}</li>`);
+      } else if (/^\d+\.\s+/.test(t)) {
+        if (listTag && listTag !== "ol") endList();
+        if (!listTag) {
+          out.push("<ol>");
+          listTag = "ol";
+        }
+        out.push(`<li>${inlineMd(t.replace(/^\d+\.\s+/, ""))}</li>`);
+      } else if (/^---+$/.test(t)) {
+        endList();
+        out.push("<hr />");
       } else {
         endList();
         out.push(`<p>${inlineMd(t)}</p>`);
@@ -623,9 +668,13 @@
     }
   }
 
-  fetch("/api/radar")
-    .then((r) => (r.ok ? r.json() : fetch("/radar.json").then((r2) => (r2.ok ? r2.json() : { issues: [] }))))
-    .catch(() => fetch("/radar.json").then((r2) => (r2.ok ? r2.json() : { issues: [] })))
+  const isGhPages = location.hostname.endsWith("github.io");
+  const loadStaticRadar = () => fetch("/radar.json").then((r2) => (r2.ok ? r2.json() : { issues: [] }));
+  (isGhPages
+    ? loadStaticRadar()
+    : fetch("/api/radar")
+        .then((r) => (r.ok ? r.json() : loadStaticRadar()))
+        .catch(loadStaticRadar))
     .then((data) => {
       radarIssues = data.issues || [];
       if (!radarIssues.length) {

@@ -77,7 +77,7 @@
           "lessons": [
             { "id": "ml-08", "num": "08", "title": "人工提不出特征怎么办：神经网络、反向传播与残差连接", "duration": "10 MIN", "status": "ready", "summary": "多层非线性如何自动逐层学特征？反向传播分锅机理与 ResNet 跳线救场。" },
             { "id": "ml-09", "num": "09", "title": "图像像素太多全连接炸显存：卷积网络（CNN）与视觉检测范式", "duration": "10 MIN", "status": "ready", "summary": "局部感受野与权值共享如何看懂图片，对比分类、YOLO 检测与缺陷分割。" },
-            { "id": "ml-10", "num": "10", "title": "长句子一长就忘前文：Transformer 与自注意力机制（通往大模型之桥）", "duration": "22 MIN", "status": "reading", "href": "/read/?id=attention-is-all-you-need", "summary": "直连精读馆 NO.01：原论文双语精读 + 2026 演进对照；学完顺畅衔接 Course 03 大模型与 Agent。" }
+            { "id": "ml-10", "num": "10", "title": "长句子一长就忘前文：Transformer 与自注意力机制（通往大模型之桥）", "duration": "12 MIN", "status": "ready", "summary": "内嵌 Q/K/V 缩放交互实验与因果掩码代码，对比 2017 原版与 2026 现代 LLM 演进，并附精读馆 NO.01 原文导引。" }
           ]
         }
       ]
@@ -109,7 +109,7 @@
           "name": "阶段三 · 可靠 Agent 开发、记忆与评测",
           "lessons": [
             { "id": "llm-05", "num": "05", "title": "Agent 怎么开发：从 ReAct 循环到 Harness Engineering", "duration": "10 MIN", "status": "ready", "summary": "为什么好 Agent 80% 功夫在 Harness（环境反馈、客观验证器、熔断与沙盒）而非玄学提示词。" },
-            { "id": "llm-06", "num": "06", "title": "Agent 长期记忆与 Dreaming 离线整理架构", "duration": "18 MIN", "status": "reading", "href": "/read/?id=anthropic-agent-memory", "summary": "直连精读馆 NO.02：Anthropic 四层记忆体系、Salience 筛选与 Dreaming 精读。" },
+            { "id": "llm-06", "num": "06", "title": "Agent 长期记忆与 Dreaming 离线整理架构", "duration": "12 MIN", "status": "ready", "summary": "吃透 Anthropic 四层文件化记忆、Salience 筛选与 Dreaming 离线整理；含 Python 记忆模拟器，并附精读馆 NO.02 延伸入口。" },
             { "id": "llm-07", "num": "07", "title": "多 Agent 协作边界与 Eval 评测体系：如何防止越改越差", "duration": "10 MIN", "status": "ready", "summary": "单 Agent vs 多 Agent 拆分铁律，以及如何用自动化回归 Eval 量化评估每一次改动。" }
           ]
         }

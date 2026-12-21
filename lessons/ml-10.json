@@ -1,0 +1,141 @@
+{
+  "id": "ml-10",
+  "track": "ml",
+  "num": "10",
+  "why": "2017 年以前处理文本序列全靠 RNN 和 LSTM 像「传递接力棒」一样逐词往后算：句子一长，前面几十个词的信息在接力中不断衰减遗忘，而且第 100 个词必须等前 99 个词算完才能动工，彻底锁死了 GPU 并行算力。Self-Attention 让序列里任意两个词「一步直连」（路径长度 O(1)），既治好了长程失忆，又让千亿参数并行预训练成为可能，直接引爆大模型时代！",
+  "title": "Transformer 与自注意力机制：通往大模型之桥",
+  "subtitle": "从 RNN 串行瓶颈出发，用 Q/K/V 动态检索直觉 + 交互式缩放实验 + 手写 NumPy 注意力与因果掩码代码，彻底吃透 Scaled Dot-Product Attention、Multi-Head 分工，并看清 2017 原版到 2026 现代 LLM 的五大关键演进。",
+  "duration": "12 MIN",
+  "objectives": [
+    "建立 Q / K / V（查询-键-值）动态软检索的物理直觉，看懂 Self-Attention 为何把任意两词的通信路径压缩到 O(1)",
+    "通过交互画布与 Python 实测，理解为何点积必须除以 √d_k（防 Softmax 饱和梯度归零）、Multi-Head 多头分工以及 Decoder 因果掩码写法",
+    "掌握 2017 原版 Transformer 到 2026 现代大模型（Decoder-only、Pre-RMSNorm、RoPE、GQA/MLA、SwiGLU+MoE）的演进脉络，无缝衔接 Course 03"
+  ],
+  "sections": [
+    {
+      "heading": "1. 自注意力核心直觉：Q / K / V 动态软检索 + 交互实验",
+      "body": [
+        "传统查字典是「精确匹配」：拿着键 `Key` 找到唯一命中的值 `Value`。而 **Self-Attention（自注意力）**是一场全员参与的「**加权动态检索**」：句子里的每个 Token 都会通过三组线性投影矩阵，同时分饰三个角色：\n- **Q（Query，查询意图）**：“我现在需要从上下文里找什么样的信息来理解自己？”（例如代词 `it` 想找“前面指代的动物”）；\n- **K（Key，被检索标签）**：“我这个词能对外提供什么语义身份特征？”（例如 `animal` 的实体标签、`tired` 的状态标签）；\n- **V（Value，内容载荷）**：“一旦你决定关注我，我实际贡献给你的语义向量内容。”",
+        "计算时，用当前词的 `Q` 去和所有词的 `K` 做点积打分（相似度越高分数越大），除以缩放因子 `√d_k` 后送入 `softmax` 归一化成总和为 `1` 的注意力权重，最后按权重对所有 `V` 加权求和——任意距离的两个词一步直接交换信息，彻底告别 RNN 的接力棒衰减。",
+        "👇 **在下面的交互画布里亲自试验**：切换代词 `it` 的候选指代语境（`tired` vs `wide`），再拖动 `√d_k` 缩放滑块，实时观察注意力热力线与权重分布如何锐化或崩溃："
+      ],
+      "formula": {
+        "label": "Scaled Dot-Product Attention（缩放点积注意力）",
+        "text": "Attention(Q, K, V) = softmax(Q Kᵀ / √d_k) V   ｜   最大信号路径长度 O(1)",
+        "html": "Attention(<i>Q</i>, <i>K</i>, <i>V</i>) = softmax(<span class=\"m-frac\"><span class=\"m-num\"><i>Q</i><i>K</i><sup>T</sup></span><span class=\"m-den\"><span class=\"m-sqrt\"><span class=\"m-rad\"><i>d</i><sub>k</sub></span></span></span></span>)<i>V</i> <span class=\"m-sep\">｜</span> <span class=\"m-note\">（任意两词直连 <i>O</i>(1)）</span>"
+      },
+      "widget": {
+        "type": "attn",
+        "caption": "点击切换 tired / wide 语境观察指代聚焦，拖动 √d_k 缩放系数观察 Softmax 权重分布变化"
+      }
+    },
+    {
+      "heading": "2. 为什么必须除以 √d_k？Multi-Head 分工与手写因果掩码（Python 沙盒）",
+      "body": [
+        "**为什么一定要除以 `√d_k`？** 假设 `Q` 和 `K` 的每个分量都是均值为 `0`、方差为 `1` 的独立随机变量，那么 `d_k` 维点积 `q · k = Σ q_i k_i` 的方差就会随维度线性膨胀为 **`d_k`**（标准差为 **`√d_k`**）！当 `d_k = 64` 甚至 `128` 时，点积随手跳到 `±20` 以上。送进 `exp(x)` 的 **Softmax** 后，最大的一项权重会瞬间飙到 `0.9999+`，其余项全部塌缩成 `0.0000`——此时 Softmax 处于**极度饱和区，反向传播梯度趋近于 0，模型根本学不动**！除以 `√d_k` 正好把点积方差重新拉回 `1`，保住平滑概率与健康梯度。",
+        "**Multi-Head Attention（多头注意力）**：单组 `(Q, K, V)` 一次只能聚焦一种关联视角。Transformer 把 `d_model` 拆成 `h` 个独立子空间（比如 8 个或 32 个头）并行计算：有的头专盯代词指代（`it` → `animal`），有的头专盯动词主宾搭配，有的头专盯紧邻局部修饰，最后拼在一起做一次线性融合，既丰富了表达又不增加总计算量。",
+        "👇 **运行下面的 NumPy 代码实测**：直接点击运行，对比 `d_k = 64` 时「不缩放」与「除以 `√d_k`」的注意力权重分布、最大权重塌缩与信息熵；然后完成 **🎯 进阶挑战**，手写带**因果掩码（Causal Mask）**的自注意力函数，让每个词只能看当前及历史词、绝对不能偷看未来！"
+      ],
+      "code": {
+        "id": "ml10-code",
+        "title": "NumPy 实测 √d_k 缩放救场 + 挑战：实现 Decoder 因果掩码注意力",
+        "starter": "import math\nimport numpy as np\n\n# 1. 构造 4 个 Token、维度 d_k = 64 的确定性 Q / K / V（分量近似均值 0、方差 1）\nT, d_k = 4, 64\nQ = np.array([[math.sin((i + 1) * 1.3 + (j + 1) * 1.7) * 1.8 for j in range(d_k)] for i in range(T)])\nK = np.array([[math.sin((i + 1) * 0.8 + (j + 1) * 1.7 + i * 0.35) * 1.2 + math.cos(j * 0.9 - i * 1.1) * 1.3 for j in range(d_k)] for i in range(T)])\nV = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [2.0, -1.0]])\n\ndef row_softmax(scores):\n    rows, cols = scores.shape\n    out = np.zeros((rows, cols))\n    for r in range(rows):\n        row = scores[r]\n        m = np.max(row)\n        e = np.exp(row - m)\n        out[r] = e / np.sum(e)\n    return out\n\ndef row_entropy(weights):\n    # 衡量第一行注意力分布的平滑度（熵越小越塌缩成“独热”）\n    p = weights[0]\n    ent = 0.0\n    for j in range(len(p)):\n        val = float(p[j])\n        if val > 1e-12:\n            ent -= val * math.log(val)\n    return ent\n\nraw_scores = np.dot(Q, K.T)\nw_unscaled = row_softmax(raw_scores)\nw_scaled = row_softmax(raw_scores / math.sqrt(d_k))\n\nprint(\"=== d_k = 64 注意力缩放对比（观察第 0 个 Token）===\")\nprint(\"不缩放分数范围: min =\", round(float(np.min(raw_scores)), 2), \"max =\", round(float(np.max(raw_scores)), 2))\nprint(\"不缩放权重[0] :\", [round(float(x), 4) for x in w_unscaled[0]], \"| 熵 =\", round(row_entropy(w_unscaled), 4))\nprint(\"除以√d_k权重[0]:\", [round(float(x), 4) for x in w_scaled[0]], \"| 熵 =\", round(row_entropy(w_scaled), 4))\n\n# 🎯 进阶挑战：补全下方的 causal_attention(Q, K, V)\n# 要求：1) 计算 scores = (Q · K^T) / sqrt(d_k)\n#       2) 构造因果掩码：对于 j > i（未来位置），给 scores[i, j] 加上 -1e9\n#          （注意：当前运行时不支持 np.triu，请用纯 Python 双层循环构造 mask！）\n#       3) 对每行做 row_softmax，再乘以 V 返回输出矩阵 (T, d_v)\ndef causal_attention(Q, K, V):\n    dk = Q.shape[1]\n    scores = np.dot(Q, K.T) / math.sqrt(dk)\n    # TODO: 当前缺少因果掩码，导致第 0 个词偷看到了未来词！请在此补全上三角 -1e9 掩码\n    weights = row_softmax(scores)\n    return np.dot(weights, V)\n\nprint(\"\\n当前 causal_attention 输出 (未加掩码前第 0 行也会混入未来 V):\")\nprint(causal_attention(Q, K, V))",
+        "test": "Q_t = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [0.5, 0.5]])\nK_t = np.array([[1.0, 0.0], [2.0, 1.0], [1.0, 2.0], [3.0, 3.0]])\nV_eye = np.eye(4)\n\nout = causal_attention(Q_t, K_t, V_eye)\nassert out.shape == (4, 4), f'输出形状应为 (4, 4)，实际为 {out.shape}'\n\n# Token 0 只能看 Token 0 -> 权重必为 [1, 0, 0, 0]\nassert abs(float(out[0, 0]) - 1.0) < 1e-5, f'第 0 个 Token 只能关注自己，但 out[0,0]={float(out[0,0])}'\nfor i in range(4):\n    row_sum = float(np.sum(out[i]))\n    assert abs(row_sum - 1.0) < 1e-4, f'第 {i} 行注意力权重和应为 1.0，实际为 {row_sum}'\n    for j in range(i + 1, 4):\n        assert abs(float(out[i, j])) < 1e-6, f'未来位置 ({i}, {j}) 权重应为 0，实际泄露为 {float(out[i, j])}'\n\n# 防泄露验证：篡改未来 Token 3 的 K 和 V，Token 0~2 的输出必须纹丝不动\nK_mut = np.array([[1.0, 0.0], [2.0, 1.0], [1.0, 2.0], [999.0, -999.0]])\nV_mut = np.array([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [500.0, 500.0, 500.0, 500.0]])\nout_mut = causal_attention(Q_t, K_mut, V_mut)\nfor i in range(3):\n    for j in range(4):\n        assert abs(float(out[i, j]) - float(out_mut[i, j])) < 1e-6, f'篡改未来 Token 3 影响了历史位置 ({i}, {j})'\n\nprint('PASS: 因果掩码注意力实现完美，零未来信息泄露！')",
+        "solution": "import math\nimport numpy as np\n\nT, d_k = 4, 64\nQ = np.array([[math.sin((i + 1) * 1.3 + (j + 1) * 1.7) * 1.8 for j in range(d_k)] for i in range(T)])\nK = np.array([[math.sin((i + 1) * 0.8 + (j + 1) * 1.7 + i * 0.35) * 1.2 + math.cos(j * 0.9 - i * 1.1) * 1.3 for j in range(d_k)] for i in range(T)])\nV = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [2.0, -1.0]])\n\ndef row_softmax(scores):\n    rows, cols = scores.shape\n    out = np.zeros((rows, cols))\n    for r in range(rows):\n        row = scores[r]\n        m = np.max(row)\n        e = np.exp(row - m)\n        out[r] = e / np.sum(e)\n    return out\n\ndef row_entropy(weights):\n    p = weights[0]\n    ent = 0.0\n    for j in range(len(p)):\n        val = float(p[j])\n        if val > 1e-12:\n            ent -= val * math.log(val)\n    return ent\n\nraw_scores = np.dot(Q, K.T)\nw_unscaled = row_softmax(raw_scores)\nw_scaled = row_softmax(raw_scores / math.sqrt(d_k))\n\nprint(\"=== d_k = 64 注意力缩放对比（观察第 0 个 Token）===\")\nprint(\"不缩放分数范围: min =\", round(float(np.min(raw_scores)), 2), \"max =\", round(float(np.max(raw_scores)), 2))\nprint(\"不缩放权重[0] :\", [round(float(x), 4) for x in w_unscaled[0]], \"| 熵 =\", round(row_entropy(w_unscaled), 4))\nprint(\"除以√d_k权重[0]:\", [round(float(x), 4) for x in w_scaled[0]], \"| 熵 =\", round(row_entropy(w_scaled), 4))\n\ndef causal_attention(Q, K, V):\n    t_q, dk = Q.shape\n    t_k = K.shape[0]\n    scores = np.dot(Q, K.T) / math.sqrt(dk)\n    mask = np.array([[-1e9 if j > i else 0.0 for j in range(t_k)] for i in range(t_q)])\n    weights = row_softmax(scores + mask)\n    return np.dot(weights, V)\n\nprint(\"\\n加上因果掩码后的输出:\")\nprint(causal_attention(Q, K, V))"
+      }
+    },
+    {
+      "heading": "3. 从 2017 原版到 2026 现代 LLM：哪些没变，哪些已经升级换代？",
+      "body": [
+        "站在 2026 年回看 2017 年 Google 论文《Attention Is All You Need》：它的**第一性原理**——Scaled Dot-Product 注意力、Multi-Head 并行与残差连接——依然是今天所有顶尖大模型的绝对心脏；但为了冲上千亿参数、百万字上下文和极致推理吞吐，几乎所有外围模块都已经完成了五次工程换代："
+      ],
+      "table": {
+        "headers": [
+          "结构部件",
+          "2017 原版 Transformer",
+          "2026 现代大模型（GPT / Claude / Llama / DeepSeek）",
+          "工程演进动因"
+        ],
+        "rows": [
+          [
+            "整体架构",
+            "Encoder-Decoder 双塔 + Cross-Attention",
+            "Decoder-only（仅保留带因果掩码的单塔）",
+            "统一自回归“预测下一个词”范式，上下文学习与代码/推理通用性最强"
+          ],
+          [
+            "归一化位置与公式",
+            "Post-LN：`LayerNorm(x + Sublayer(x))`",
+            "Pre-RMSNorm：`x + Sublayer(RMSNorm(x))`",
+            "深层梯度不爆炸，且 RMSNorm 省去均值计算大幅提升算子速度"
+          ],
+          [
+            "位置编码",
+            "绝对正余弦编码（Sinusoidal）",
+            "RoPE 旋转位置编码",
+            "自然编码相对距离，支持百万级超长上下文外推"
+          ],
+          [
+            "注意力显存与算子",
+            "标准 MHA（每个头独立存 K/V）",
+            "GQA 分组共享 KV / MLA 低秩潜空间压缩 + FlashAttention",
+            "推理时 KV Cache 显存砍掉 70%–90%，同时避免大矩阵写回显存"
+          ],
+          [
+            "FFN 前馈网络",
+            "两层稠密线性层 + ReLU",
+            "SwiGLU 门控激活 + MoE 混合专家稀疏路由",
+            "总知识容量冲上数千亿，但每个 Token 只激活 5%–10% 参数兼顾速度"
+          ]
+        ]
+      },
+      "callout": {
+        "kind": "info",
+        "title": "恭喜通关 Course 02！下一站：Course 03 大模型与 Agent 工程课",
+        "text": "你已经走完了「传统 ML → 优化器 → 树模型/聚类/贝叶斯优化 → 神经网络 → CNN → Transformer 自注意力」的全链路底层机理！下一门课的第一节 **`llm-01`《大模型 2017 → 2026 演进全景》** 将从这套 Transformer 骨架直接接棒，串清规模涌现、对话对齐、o1/R1 推理时计算与 Agentic 工程时代。"
+      }
+    }
+  ],
+  "readingLink": {
+    "badge": "EXTENDED DEEP READING · 延伸精读原文",
+    "title": "精读馆 NO.01《Attention Is All You Need》",
+    "desc": "掌握自注意力机理后，推荐进精读馆通读 2017 完整英文原论文、官方架构图、核心公式与 2026 演进对照批注。",
+    "href": "/read/?id=attention-is-all-you-need",
+    "cta": "打开精读馆通读完整原文 →"
+  },
+  "quiz": [
+    {
+      "q": "在 Scaled Dot-Product Attention 中，为什么一定要把 QK^T 除以 √d_k，而不是直接送进 Softmax？",
+      "options": [
+        "为了把矩阵维度从 d_k 压缩成 1 维标量",
+        "当 d_k 较大时点积方差线性膨胀，导致极少数项数值极大，Softmax 饱和成近似 one-hot、反向传播梯度接近零；除以 √d_k 可将方差拉回 1",
+        "因为 Softmax 不接受大于 10 的数字输入",
+        "为了把 Decoder 的未来词掩码掉"
+      ],
+      "answer": 1,
+      "explain": "独立同分布分量点积方差等于 d_k。不除以 √d_k 会让大维度下的点积剧烈分散，把 Softmax 推入梯度几乎为零的饱和区导致训练停滞。"
+    },
+    {
+      "q": "实现自回归语言模型的 Causal Attention（因果注意力）时，对未来位置 j > i 的注意力分数加 -1e9 必须在哪个步骤之前完成？",
+      "options": [
+        "在 Softmax 归一化之后再加 -1e9",
+        "在 Softmax 归一化之前加到 QK^T / √d_k 上，这样 exp(-1e9) ≈ 0 才能保证未来位置的权重彻底归零且其余历史权重之和仍为 1",
+        "在乘以 V 矩阵之后再加 -1e9",
+        "只在推理阶段加，训练阶段不需要"
+      ],
+      "answer": 1,
+      "explain": "如果在 Softmax 之后加，概率分布已经被破坏且无法归一；必须在 Softmax 之前把未来位置置为极小负数（-1e9），经 exp 后权重归零，归一化总和仍严格等于 1。"
+    },
+    {
+      "q": "对比 2017 原版 Transformer，2026 现代大模型普遍采用 GQA / MLA 与 Pre-RMSNorm 的核心工程原因分别是？",
+      "options": [
+        "GQA/MLA 为了让每个 Token 激活更多参数；Pre-RMSNorm 为了增加计算量",
+        "GQA/MLA 压缩推理阶段庞大的 KV Cache 显存占用；Pre-RMSNorm 让深层网络训练更稳定且去掉均值计算加速算子",
+        "两者都是为了把模型改回 RNN 结构",
+        "两者都只在图像处理 CNN 里使用"
+      ],
+      "answer": 1,
+      "explain": "长上下文推理的瓶颈在于 KV Cache 显存带宽，GQA/MLA 通过共享或低秩压缩大幅减负；Pre-RMSNorm 则是千层深网稳定训练与硬件提速的标配。"
+    }
+  ]
+}

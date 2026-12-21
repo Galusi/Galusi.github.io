@@ -38,7 +38,8 @@
       ],
       "formula": {
         "label": "UCB 采集函数",
-        "text": "x_next = argmax [ μ(x) + κ · σ(x) ]   （均值高=开发 Exploitation，方差大=探索 Exploration）"
+        "text": "x_next = argmax [ μ(x) + κ · σ(x) ]   （均值高=开发 Exploitation，方差大=探索 Exploration）",
+        "html": "<i>x</i><sub>next</sub> = argmax [ <i>μ</i>(<i>x</i>) + <i>κ</i> · <i>σ</i>(<i>x</i>) ] <span class=\"m-note\">（均值高 = 开发 Exploitation，方差大 = 探索 Exploration）</span>"
       },
       "table": {
         "headers": ["概念 / 旋钮", "它控制什么", "工程直觉"],
@@ -57,7 +58,9 @@
       "code": {
         "id": "ml07-code",
         "title": "纯 Python + NumPy 体验 RBF 核不确定性与 UCB 选点",
-        "starter": "import numpy as np\nimport math\n\n# 已经做完的 3 次昂贵实验 (x, 性能分 y)\nobs_x = [0.15, 0.22, 0.85]\nobs_y = [0.82, 0.86, 0.55]\n\n# 试着把 kappa 在 0.3（保守开发）和 3.0（大胆探索）之间切换运行！\nkappa = 2.0\nlength_scale = 0.14\n\ndef rbf(a, b): return math.exp(-((a - b) ** 2) / (2 * length_scale ** 2))\n\n# 在 5 个候选方案里打分\ncandidates = [0.20, 0.35, 0.55, 0.70, 0.90]\nbest_x, best_ucb = None, -1e9\nprint(f\"当前探索系数 kappa = {kappa}\")\nfor x in candidates:\n    ks = [rbf(x, ox) for ox in obs_x]\n    w_sum = sum(ks) + 1e-6\n    # 简化均值估计 + 离已知点越远不确定性 sigma 越大\n    mu = sum(k * y for k, y in zip(ks, obs_y)) / w_sum\n    sigma = math.sqrt(max(0.01, 1.0 - max(ks) ** 2)) * 0.4\n    ucb = mu + kappa * sigma\n    print(f\"  候选 x={x:.2f} | 预测均值 μ={mu:.3f} | 不确定 σ={sigma:.3f} | UCB={ucb:.3f}\")\n    if ucb > best_ucb:\n        best_ucb, best_x = ucb, x\n\nprint(f\"=> 下一次宝贵实验推荐测: x = {best_x:.2f} (UCB={best_ucb:.3f})\")"
+        "starter": "import numpy as np\nimport math\n\n# 已经做完的 3 次昂贵实验 (x, 性能分 y)\nobs_x = [0.15, 0.22, 0.85]\nobs_y = [0.82, 0.86, 0.55]\n\n# 🎯 进阶验证挑战：把探索系数 kappa 从保守的 0.5 调大（如 2.0~3.0），驱动采集函数跳向未知盲区 x=0.55！\nkappa = 0.5\nlength_scale = 0.14\n\ndef rbf(a, b): return math.exp(-((a - b) ** 2) / (2 * length_scale ** 2))\n\n# 在 5 个候选方案里打分\ncandidates = [0.20, 0.35, 0.55, 0.70, 0.90]\nbest_x, best_ucb = None, -1e9\nprint(f\"当前探索系数 kappa = {kappa}\")\nfor x in candidates:\n    ks = [rbf(x, ox) for ox in obs_x]\n    w_sum = sum(ks) + 1e-6\n    # 简化均值估计 + 离已知点越远不确定性 sigma 越大\n    mu = sum(k * y for k, y in zip(ks, obs_y)) / w_sum\n    sigma = math.sqrt(max(0.01, 1.0 - max(ks) ** 2)) * 0.4\n    ucb = mu + kappa * sigma\n    print(f\"  候选 x={x:.2f} | 预测均值 μ={mu:.3f} | 不确定 σ={sigma:.3f} | UCB={ucb:.3f}\")\n    if ucb > best_ucb:\n        best_ucb, best_x = ucb, x\n\nprint(f\"=> 下一次宝贵实验推荐测: x = {best_x:.2f} (UCB={best_ucb:.3f})\")",
+        "test": "assert best_x == 0.55, f\"当前 kappa={kappa} 仍偏向已知区推荐 x={best_x:.2f}，请增大 kappa 以探索高不确定性盲区 x=0.55！\"\nprint(f\"✓ 验证通过！kappa={kappa} 成功驱动 UCB 探索未知盲区 x={best_x:.2f}\")",
+        "solution": "import numpy as np\nimport math\n\nobs_x = [0.15, 0.22, 0.85]\nobs_y = [0.82, 0.86, 0.55]\n\nkappa = 2.0\nlength_scale = 0.14\n\ndef rbf(a, b): return math.exp(-((a - b) ** 2) / (2 * length_scale ** 2))\n\ncandidates = [0.20, 0.35, 0.55, 0.70, 0.90]\nbest_x, best_ucb = None, -1e9\nprint(f\"当前探索系数 kappa = {kappa}\")\nfor x in candidates:\n    ks = [rbf(x, ox) for ox in obs_x]\n    w_sum = sum(ks) + 1e-6\n    mu = sum(k * y for k, y in zip(ks, obs_y)) / w_sum\n    sigma = math.sqrt(max(0.01, 1.0 - max(ks) ** 2)) * 0.4\n    ucb = mu + kappa * sigma\n    print(f\"  候选 x={x:.2f} | 预测均值 μ={mu:.3f} | 不确定 σ={sigma:.3f} | UCB={ucb:.3f}\")\n    if ucb > best_ucb:\n        best_ucb, best_x = ucb, x\n\nprint(f\"=> 下一次宝贵实验推荐测: x = {best_x:.2f} (UCB={best_ucb:.3f})\")"
       },
       "callout": {
         "kind": "info",

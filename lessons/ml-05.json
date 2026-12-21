@@ -29,7 +29,8 @@
       ],
       "formula": {
         "label": "GBDT 串行残差迭代 & SHAP 精确可加归因",
-        "text": "F_m(x) = F_(m-1)(x) + η · h_m(x)  （h_m 拟合残差 r_i = y_i − F_(m-1)(x_i)）   |   f(x) = E[f(X)] + Σ φ_j(x)"
+        "text": "F_m(x) = F_(m-1)(x) + η · h_m(x)  （h_m 拟合残差 r_i = y_i − F_(m-1)(x_i)）   |   f(x) = E[f(X)] + Σ φ_j(x)",
+        "html": "<i>F</i><sub><i>m</i></sub>(<i>x</i>) = <i>F</i><sub><i>m</i>−1</sub>(<i>x</i>) + <i>η</i> · <i>h</i><sub><i>m</i></sub>(<i>x</i>) <span class=\"m-note\">（<i>h</i><sub><i>m</i></sub> 拟合残差 <i>r</i><sub><i>i</i></sub> = <i>y</i><sub><i>i</i></sub> − <i>F</i><sub><i>m</i>−1</sub>(<i>x</i><sub><i>i</i></sub>)）</span><span class=\"m-sep\">｜</span><i>f</i>(<i>x</i>) = 𝔼[<i>f</i>(<i>X</i>)] + ∑ <i>φ</i><sub><i>j</i></sub>(<i>x</i>)"
       },
       "table": {
         "headers": ["模型 / 工具", "组织方式", "主攻矛盾", "核心特点与适用场景"],

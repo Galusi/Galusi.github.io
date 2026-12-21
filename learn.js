@@ -1,5 +1,3 @@
-import { loadMicroPython } from "/py/micropython.mjs";
-
 // 1. Theme Sync
 const themeBtn = document.getElementById("theme-toggle");
 const themeLabel = document.getElementById("theme-label");
@@ -26,29 +24,29 @@ async function ensurePython() {
   if (!mpPromise) {
     pyPill?.classList.add("loading");
     if (pyText) pyText.textContent = "加载 PYTHON…";
-    mpPromise = loadMicroPython({
-      url: "/py/micropython-ulab.wasm",
-      stdout: (line) => activeStdout.push(line),
-      stderr: (line) => activeStderr.push(line),
-    })
-      .then((mp) => {
-        mp.runPython(`
+    mpPromise = (async () => {
+      const { loadMicroPython } = await import("/py/micropython.mjs");
+      const mp = await loadMicroPython({
+        url: "/py/micropython-ulab.wasm",
+        stdout: (line) => activeStdout.push(line),
+        stderr: (line) => activeStderr.push(line),
+      });
+      mp.runPython(`
 import sys
 from ulab import numpy as _np
 sys.modules["numpy"] = _np
 `);
-        mpInstance = mp;
-        pyPill?.classList.remove("loading");
-        pyPill?.classList.add("ready");
-        if (pyText) pyText.textContent = "PYTHON 3 + NUMPY";
-        return mp;
-      })
-      .catch((e) => {
-        mpPromise = null;
-        pyPill?.classList.remove("loading");
-        if (pyText) pyText.textContent = "PYTHON 重试";
-        throw e;
-      });
+      mpInstance = mp;
+      pyPill?.classList.remove("loading");
+      pyPill?.classList.add("ready");
+      if (pyText) pyText.textContent = "PYTHON 3 + NUMPY";
+      return mp;
+    })().catch((e) => {
+      mpPromise = null;
+      pyPill?.classList.remove("loading");
+      if (pyText) pyText.textContent = "PYTHON 重试";
+      throw e;
+    });
   }
   return mpPromise;
 }
@@ -408,6 +406,8 @@ function mountInlineWidget(container, type) {
   let W = 500;
   let H = 290;
   let rafId = 0;
+  let onResizeRedraw = null;
+  const reducedMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
 
   function resize() {
     const r = cWrap.getBoundingClientRect();
@@ -417,21 +417,29 @@ function mountInlineWidget(container, type) {
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    onResizeRedraw?.();
   }
   resize();
   const ro = new ResizeObserver(resize);
   ro.observe(cWrap);
+  const mo = new MutationObserver(() => onResizeRedraw?.());
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   const pal = () => {
     const dark = document.documentElement.getAttribute("data-theme") === "ink";
     return {
       dark,
       bg: dark ? "#0d121d" : "#f4f7ff",
+      surface: dark ? "#111622" : "#ffffff",
+      ink: dark ? "#eef2ff" : "#0b1220",
       muted: dark ? "#94a3b8" : "#64748b",
+      grid: dark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)",
+      border: dark ? "rgba(148,163,184,0.24)" : "rgba(15,23,42,0.16)",
       accent: dark ? "#60a5fa" : "#2563eb",
       accentSoft: dark ? "rgba(96,165,250,0.22)" : "rgba(37,99,235,0.16)",
       emerald: dark ? "#34d399" : "#059669",
       amber: dark ? "#fbbf24" : "#d97706",
+      rose: dark ? "#fb7185" : "#e11d48",
     };
   };
 
@@ -681,6 +689,7 @@ function mountInlineWidget(container, type) {
       renderBO();
     });
     cap.textContent = "点击画布任意 x 手动采样 · 拖动 κ 看橙色峰移动";
+    onResizeRedraw = renderBO;
     renderBO();
   } else if (type === "battery") {
     // Interactive Electrode Design Trade-off & Discharge Polarization Simulator (100% textbook electrochemistry)
@@ -820,12 +829,899 @@ function mountInlineWidget(container, type) {
     rSl.addEventListener("input", () => { crate = Number(rSl.value); rV.textContent = `${crate.toFixed(1)}C`; renderBat(); });
     nSl.addEventListener("input", () => { npRatio = Number(nSl.value); nV.textContent = npRatio.toFixed(2); renderBat(); });
     cap.textContent = "试着把压实拉高到 3.5 + 倍率拉到 3C，看极化掉压与析锂预警";
+    onResizeRedraw = renderBat;
     renderBat();
+  } else if (type === "rocking_chair") {
+    let mode = "charge";
+    let soc = 40;
+    let phase = 0;
+    const rawOcv = (x) => 3.05 + 0.88 * x + 0.16 * Math.tanh((x - 0.15) * 7) + 0.09 * x * x;
+    const ocv0 = rawOcv(0), ocv1 = rawOcv(1);
+    const getOcv = (sPct) => {
+      const s = Math.max(0, Math.min(1, sPct / 100));
+      return 3.05 + ((rawOcv(s) - ocv0) / (ocv1 - ocv0)) * (4.18 - 3.05);
+    };
+
+    bar.innerHTML = `
+      <div class="widget-btns">
+        <button class="w-btn active" data-rc="charge">⚡ 充电 (Charge)</button>
+        <button class="w-btn" data-rc="discharge">🔋 放电 (Discharge)</button>
+      </div>
+      <label class="mono" style="font-size:11.5px;color:var(--ink-muted);display:flex;align-items:center;gap:6px;">
+        <span>SOC 荷电状态</span>
+        <input id="wrc-soc" type="range" min="0" max="100" step="1" value="40" style="width:110px;accent-color:var(--accent)">
+        <span id="wrc-soc-v">40%</span>
+      </label>
+    `;
+
+    const drawArrow = (x1, y1, x2, y2, color) => {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      g.strokeStyle = color;
+      g.fillStyle = color;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(x1, y1);
+      g.lineTo(x2, y2);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(x2, y2);
+      g.lineTo(x2 - 7 * Math.cos(ang - 0.45), y2 - 7 * Math.sin(ang - 0.45));
+      g.lineTo(x2 - 7 * Math.cos(ang + 0.45), y2 - 7 * Math.sin(ang + 0.45));
+      g.closePath();
+      g.fill();
+    };
+
+    const renderRC = () => {
+      const P = pal();
+      g.fillStyle = P.bg;
+      g.fillRect(0, 0, W, H);
+
+      const sFrac = soc / 100;
+      const isCharge = mode === "charge";
+      const canMove = isCharge ? soc < 100 : soc > 0;
+      if (!reducedMotion && canMove) phase = (phase + 0.018) % 1;
+
+      const padX = Math.max(20, W * 0.06);
+      const cellTop = 76;
+      const cellH = H - cellTop - 22;
+      const cellW = W - padX * 2;
+      const catX = padX;
+      const catW = cellW * 0.30;
+      const sepX = catX + catW;
+      const sepW = cellW * 0.40;
+      const anoX = sepX + sepW;
+      const anoW = cellW * 0.30;
+
+      // Top external circuit wire
+      const wireY = 30;
+      const catMidX = catX + catW * 0.5;
+      const anoMidX = anoX + anoW * 0.5;
+      g.strokeStyle = P.border;
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(catMidX, cellTop);
+      g.lineTo(catMidX, wireY);
+      g.lineTo(anoMidX, wireY);
+      g.lineTo(anoMidX, cellTop);
+      g.stroke();
+
+      // Load / Charger node in center of top wire
+      const midX = (catMidX + anoMidX) / 2;
+      g.fillStyle = P.surface;
+      g.strokeStyle = isCharge ? P.accent : P.amber;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.roundRect(midX - 46, wireY - 14, 92, 28, 14);
+      g.fill();
+      g.stroke();
+      g.fillStyle = isCharge ? P.accent : P.amber;
+      g.font = '700 11px "JetBrains Mono", monospace';
+      g.textAlign = "center";
+      g.fillText(isCharge ? "⚡ 外部充电器" : (soc > 5 ? "💡 负载做功" : "💡 负载(耗尽)"), midX, wireY + 4);
+
+      // Moving electrons e- along external circuit
+      const eCount = 5;
+      for (let i = 0; i < eCount; i++) {
+        const t = (i / eCount + (isCharge ? phase : 1 - phase)) % 1;
+        const ex = catMidX + t * (anoMidX - catMidX);
+        if (Math.abs(ex - midX) < 50) continue;
+        g.fillStyle = P.amber;
+        g.beginPath();
+        g.arc(ex, wireY, 7, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "#0b1220";
+        g.font = '700 9px "JetBrains Mono", monospace';
+        g.fillText("e⁻", ex, wireY + 3);
+      }
+      // Electron direction hint on top wire
+      drawArrow(isCharge ? midX - 88 : midX - 64, wireY - 18, isCharge ? midX - 64 : midX - 88, wireY - 18, P.amber);
+      g.fillStyle = P.amber;
+      g.font = '600 10px "JetBrains Mono", monospace';
+      g.fillText(isCharge ? "e⁻ 外电路 →" : "← e⁻ 外电路", midX - 76, wireY - 22);
+
+      // Top-right live OCV & Anode lithiation readout
+      const vOcv = getOcv(soc);
+      g.fillStyle = P.ink;
+      g.font = '700 11.5px "JetBrains Mono", monospace';
+      g.textAlign = "right";
+      g.fillText(`OCV ${vOcv.toFixed(2)}V · 负极嵌锂 ${soc}%`, W - padX, 20);
+
+      // Cathode box (left)
+      g.fillStyle = P.dark ? "rgba(96,165,250,0.09)" : "rgba(37,99,235,0.07)";
+      g.strokeStyle = P.accent;
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.roundRect(catX, cellTop, catW, cellH, 10);
+      g.fill();
+      g.stroke();
+
+      // Electrolyte + Separator (middle)
+      g.fillStyle = P.dark ? "rgba(52,211,153,0.05)" : "rgba(5,150,105,0.04)";
+      g.fillRect(sepX, cellTop, sepW, cellH);
+      const sepMid = sepX + sepW / 2;
+      g.save();
+      g.strokeStyle = P.muted;
+      g.setLineDash([5, 4]);
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(sepMid, cellTop + 8);
+      g.lineTo(sepMid, cellTop + cellH - 8);
+      g.stroke();
+      g.restore();
+
+      // Anode Graphite box (right) - subtle gold tint at high lithiation
+      const goldAlpha = 0.05 + 0.16 * sFrac;
+      g.fillStyle = `rgba(217,119,6,${goldAlpha})`;
+      g.strokeStyle = sFrac > 0.65 ? P.amber : P.emerald;
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.roundRect(anoX, cellTop, anoW, cellH, 10);
+      g.fill();
+      g.stroke();
+
+      // Lattice layers inside Cathode & Anode + stored Li+ ions
+      const rows = 5, cols = 3;
+      const catFillCount = Math.round((1 - sFrac) * rows * cols);
+      const anoFillCount = Math.round(sFrac * rows * cols);
+
+      for (let r = 0; r < rows; r++) {
+        const ly = cellTop + 34 + (r * (cellH - 54)) / (rows - 1);
+        g.strokeStyle = P.dark ? "rgba(148,163,184,0.28)" : "rgba(15,23,42,0.18)";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(catX + 10, ly);
+        g.lineTo(catX + catW - 10, ly);
+        g.moveTo(anoX + 10, ly);
+        g.lineTo(anoX + anoW - 10, ly);
+        g.stroke();
+      }
+
+      const drawIon = (x, y, glow) => {
+        if (glow) {
+          g.fillStyle = P.dark ? "rgba(52,211,153,0.26)" : "rgba(37,99,235,0.20)";
+          g.beginPath();
+          g.arc(x, y, 10, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.fillStyle = P.emerald;
+        g.beginPath();
+        g.arc(x, y, 6.2, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "#ffffff";
+        g.font = '700 7.5px "JetBrains Mono", monospace';
+        g.textAlign = "center";
+        g.fillText("Li⁺", x, y + 2.6);
+      };
+
+      for (let i = 0; i < rows * cols; i++) {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        const ly = cellTop + 34 + (r * (cellH - 54)) / (rows - 1);
+        const cx = catX + 20 + (c * (catW - 40)) / (cols - 1);
+        const ax = anoX + 20 + (c * (anoW - 40)) / (cols - 1);
+        if (i < catFillCount) drawIon(cx, ly - 7, false);
+        if (i < anoFillCount) drawIon(ax, ly - 7, false);
+      }
+
+      // Drifting Li+ ions across electrolyte & separator
+      if (canMove) {
+        for (let k = 0; k < 4; k++) {
+          const frac = (k / 4 + (isCharge ? phase : 1 - phase)) % 1;
+          const ix = sepX + 14 + frac * (sepW - 28);
+          const iy = cellTop + 44 + ((k * 37) % Math.max(40, cellH - 76)) + Math.sin((frac + k) * Math.PI * 2) * 5;
+          drawIon(ix, iy, true);
+        }
+      }
+
+      // Internal flow arrow & labels
+      const arrY = cellTop + cellH - 18;
+      drawArrow(isCharge ? sepMid - 34 : sepMid + 34, arrY, isCharge ? sepMid + 34 : sepMid - 34, arrY, P.emerald);
+      g.fillStyle = P.ink;
+      g.font = `700 ${W < 400 ? 10 : 11}px "JetBrains Mono", monospace`;
+      g.textAlign = "center";
+      g.fillText(W < 400 ? "正极晶格" : "正极层状晶格", catX + catW / 2, cellTop + 17);
+      g.fillText(W < 400 ? "负极石墨" : "负极石墨层", anoX + anoW / 2, cellTop + 17);
+      g.fillStyle = P.muted;
+      g.font = `600 ${W < 400 ? 9 : 10}px "JetBrains Mono", monospace`;
+      g.fillText(W < 400 ? "隔膜(只过Li⁺)" : "隔膜：只过 Li⁺ 不过 e⁻", sepMid, cellTop + 17);
+      if (!canMove) {
+        g.fillStyle = P.amber;
+        g.fillText(isCharge ? "已满充 100%" : "已放空 0%", sepMid, cellTop + cellH / 2);
+      }
+
+      met.textContent = `${isCharge ? "⚡ 充电态" : "🔋 放电态"} · SOC ${soc}% · OCV ${vOcv.toFixed(2)}V · ${isCharge ? "Li⁺ 内走正→负，e⁻ 外走正→负" : "Li⁺ 内走负→正，e⁻ 外走负→正"}`;
+    };
+
+    bar.querySelectorAll("[data-rc]").forEach((b) =>
+      b.addEventListener("click", () => {
+        mode = b.dataset.rc;
+        bar.querySelectorAll("[data-rc]").forEach((x) => x.classList.toggle("active", x === b));
+        renderRC();
+      })
+    );
+    const socSl = bar.querySelector("#wrc-soc"), socV = bar.querySelector("#wrc-soc-v");
+    socSl.addEventListener("input", () => {
+      soc = Number(socSl.value);
+      socV.textContent = `${soc}%`;
+      renderRC();
+    });
+    cap.textContent = "切换充放电或拖动 SOC，观察内部 Li⁺ 与外电路 e⁻ 的同步摇椅迁移";
+    onResizeRedraw = renderRC;
+    if (reducedMotion) {
+      renderRC();
+    } else {
+      const loop = () => {
+        renderRC();
+        rafId = requestAnimationFrame(loop);
+      };
+      rafId = requestAnimationFrame(loop);
+    }
+  } else if (type === "chem_compare") {
+    let dvMv = 12;
+    let soc0 = 50;
+
+    const ocvNcm = (s) => 3.35 + 0.85 * s + 0.08 * Math.tanh((s - 0.14) * 10) - 0.12 * Math.exp(-s * 18) + 0.06 * s * s;
+    const ocvLfp = (s) => 3.27 + 0.045 * s - 0.34 * Math.exp(-s * 24) + 0.36 * Math.exp(-(1 - s) * 26);
+
+    const findBlindZone = (fn, sCenter, dv) => {
+      const v0 = fn(sCenter);
+      let sMin = sCenter, sMax = sCenter;
+      for (let i = 0; i <= 1000; i++) {
+        const s = i / 1000;
+        if (Math.abs(fn(s) - v0) <= dv) {
+          if (s < sMin) sMin = s;
+          if (s > sMax) sMax = s;
+        }
+      }
+      return { v0, sMin, sMax, halfPct: ((sMax - sMin) * 100) / 2 };
+    };
+
+    bar.innerHTML = `
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;width:100%;" class="mono">
+        <label style="font-size:11.5px;color:var(--ink-muted);display:flex;align-items:center;gap:6px;">
+          <span>电压采样误差 ±ΔV</span>
+          <input id="wcc-dv" type="range" min="5" max="30" step="1" value="12" style="width:92px;accent-color:var(--accent)">
+          <span id="wcc-dv-v">±12 mV</span>
+        </label>
+        <label style="font-size:11.5px;color:var(--ink-muted);display:flex;align-items:center;gap:6px;">
+          <span>当前真值 SOC</span>
+          <input id="wcc-soc" type="range" min="15" max="85" step="1" value="50" style="width:92px;accent-color:var(--accent)">
+          <span id="wcc-soc-v">50%</span>
+        </label>
+      </div>
+    `;
+
+    const renderCC = () => {
+      const P = pal();
+      g.fillStyle = P.bg;
+      g.fillRect(0, 0, W, H);
+
+      const dv = dvMv / 1000;
+      const s0 = soc0 / 100;
+      const zNcm = findBlindZone(ocvNcm, s0, dv);
+      const zLfp = findBlindZone(ocvLfp, s0, dv);
+
+      const padL = 44, padR = 18, padT = 24, padB = 42;
+      const pw = W - padL - padR;
+      const ph = H - padT - padB;
+      const vMin = 2.8, vMax = 4.3;
+      const toX = (s) => padL + s * pw;
+      const toY = (v) => padT + ((vMax - v) / (vMax - vMin)) * ph;
+
+      // Grid
+      g.strokeStyle = P.grid;
+      g.lineWidth = 1;
+      for (const v of [3.0, 3.3, 3.6, 3.9, 4.2]) {
+        const py = toY(v);
+        g.beginPath(); g.moveTo(padL, py); g.lineTo(W - padR, py); g.stroke();
+        g.fillStyle = P.muted;
+        g.font = '10px "JetBrains Mono", monospace';
+        g.textAlign = "right";
+        g.fillText(`${v.toFixed(1)}V`, padL - 6, py + 3);
+      }
+      for (const p of [0, 20, 40, 60, 80, 100]) {
+        const px = toX(p / 100);
+        g.beginPath(); g.moveTo(px, padT); g.lineTo(px, padT + ph); g.stroke();
+      }
+
+      // Voltage error horizontal bands
+      g.fillStyle = P.dark ? "rgba(96,165,250,0.16)" : "rgba(37,99,235,0.12)";
+      g.fillRect(padL, toY(zNcm.v0 + dv), pw, toY(zNcm.v0 - dv) - toY(zNcm.v0 + dv));
+      g.fillStyle = P.dark ? "rgba(52,211,153,0.18)" : "rgba(5,150,105,0.14)";
+      g.fillRect(padL, toY(zLfp.v0 + dv), pw, toY(zLfp.v0 - dv) - toY(zLfp.v0 + dv));
+
+      // Shaded blind zones projected to SOC axis
+      const lfpX1 = toX(zLfp.sMin), lfpX2 = toX(zLfp.sMax);
+      const ncmX1 = toX(zNcm.sMin), ncmX2 = toX(zNcm.sMax);
+      g.fillStyle = P.dark ? "rgba(52,211,153,0.22)" : "rgba(5,150,105,0.18)";
+      g.fillRect(lfpX1, toY(zLfp.v0 + dv), Math.max(2, lfpX2 - lfpX1), padT + ph - toY(zLfp.v0 + dv));
+      g.fillStyle = P.dark ? "rgba(96,165,250,0.22)" : "rgba(37,99,235,0.18)";
+      g.fillRect(ncmX1, toY(zNcm.v0 + dv), Math.max(2, ncmX2 - ncmX1), padT + ph - toY(zNcm.v0 + dv));
+
+      // Draw OCV curves
+      const drawCurve = (fn, color) => {
+        g.strokeStyle = color;
+        g.lineWidth = 2.6;
+        g.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const s = i / 120;
+          const px = toX(s), py = toY(fn(s));
+          i ? g.lineTo(px, py) : g.moveTo(px, py);
+        }
+        g.stroke();
+      };
+      drawCurve(ocvNcm, P.accent);
+      drawCurve(ocvLfp, P.emerald);
+
+      // Selected SOC vertical line & dots
+      const sx = toX(s0);
+      g.save();
+      g.strokeStyle = P.amber;
+      g.setLineDash([4, 3]);
+      g.beginPath(); g.moveTo(sx, padT); g.lineTo(sx, padT + ph); g.stroke();
+      g.restore();
+
+      for (const [val, col] of [[zNcm.v0, P.accent], [zLfp.v0, P.emerald]]) {
+        g.fillStyle = col;
+        g.beginPath(); g.arc(sx, toY(val), 4.8, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.stroke();
+      }
+
+      // Bottom blind-zone comparison bars
+      const barY1 = padT + ph + 7;
+      const barY2 = padT + ph + 18;
+      g.fillStyle = P.emerald;
+      g.fillRect(lfpX1, barY1, Math.max(3, lfpX2 - lfpX1), 6);
+      g.fillStyle = P.accent;
+      g.fillRect(ncmX1, barY2, Math.max(3, ncmX2 - ncmX1), 6);
+
+      g.font = '700 10px "JetBrains Mono", monospace';
+      g.textAlign = "left";
+      g.fillStyle = P.emerald;
+      g.fillText(`LFP盲区 ±${zLfp.halfPct.toFixed(1)}%`, Math.min(W - padR - 92, lfpX2 + 5), barY1 + 6);
+      g.fillStyle = P.accent;
+      g.fillText(`NCM ±${zNcm.halfPct.toFixed(1)}%`, Math.min(W - padR - 72, ncmX2 + 5), barY2 + 6);
+
+      // Legend & X-axis label
+      g.fillStyle = P.accent;
+      g.fillText("━━ NCM811 (斜坡)", padL, 14);
+      g.fillStyle = P.emerald;
+      g.fillText("━━ LFP (3.3V 平坦平台)", padL + 118, 14);
+      g.fillStyle = P.muted;
+      g.textAlign = "center";
+      g.fillText("SOC 0% → 100%", padL + pw / 2, H - 5);
+
+      met.textContent = `±${dvMv} mV 误差下：LFP 估算盲区 ±${zLfp.halfPct.toFixed(1)}% SOC vs NCM811 仅 ±${zNcm.halfPct.toFixed(1)}% SOC`;
+    };
+
+    const dvSl = bar.querySelector("#wcc-dv"), dvV = bar.querySelector("#wcc-dv-v");
+    const socSl = bar.querySelector("#wcc-soc"), socV = bar.querySelector("#wcc-soc-v");
+    dvSl.addEventListener("input", () => { dvMv = Number(dvSl.value); dvV.textContent = `±${dvMv} mV`; renderCC(); });
+    socSl.addEventListener("input", () => { soc0 = Number(socSl.value); socV.textContent = `${soc0}%`; renderCC(); });
+    cap.textContent = "LFP 平台区极平坦，微小电压误差会被放大成巨大 SOC 盲区";
+    onResizeRedraw = renderCC;
+    renderCC();
+  } else if (type === "bat_dcir") {
+    let crate = 2.0;
+    let dcir = 1.2;
+    let cePct = 99.95;
+
+    bar.innerHTML = `
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;width:100%;" class="mono">
+        <label style="font-size:11px;color:var(--ink-muted);display:flex;align-items:center;gap:4px;">
+          <span>倍率</span>
+          <input id="wdc-cr" type="range" min="0.2" max="5.0" step="0.2" value="2.0" style="width:72px;accent-color:var(--accent)">
+          <span id="wdc-cr-v">2.0C</span>
+        </label>
+        <label style="font-size:11px;color:var(--ink-muted);display:flex;align-items:center;gap:4px;">
+          <span>内阻 DCIR</span>
+          <input id="wdc-r" type="range" min="0.5" max="3.0" step="0.1" value="1.2" style="width:72px;accent-color:var(--accent)">
+          <span id="wdc-r-v">1.2mΩ</span>
+        </label>
+        <label style="font-size:11px;color:var(--ink-muted);display:flex;align-items:center;gap:4px;">
+          <span>库仑效率 CE</span>
+          <input id="wdc-ce" type="range" min="99.80" max="99.99" step="0.01" value="99.95" style="width:78px;accent-color:var(--accent)">
+          <span id="wdc-ce-v">99.95%</span>
+        </label>
+      </div>
+    `;
+
+    const renderDC = () => {
+      const P = pal();
+      g.fillStyle = P.bg;
+      g.fillRect(0, 0, W, H);
+
+      const I = 100 * crate;
+      const rOhm = dcir * 1e-3;
+      const dV = I * rOhm;
+      const vTerm = Math.max(0, 3.2 - dV);
+      const pHeat = I * I * rOhm;
+      const heatMult = crate * crate;
+      const ce = cePct / 100;
+      const n80 = Math.log(0.8) / Math.log(ce);
+
+      const splitX = Math.round(W * 0.44);
+      g.strokeStyle = P.grid;
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(splitX, 14); g.lineTo(splitX, H - 14); g.stroke();
+
+      // LEFT PANEL: Polarization ΔV & Joule Heat I²R
+      const lx = 16, lw = splitX - 30;
+      g.fillStyle = P.ink;
+      g.font = '700 11px "JetBrains Mono", monospace';
+      g.textAlign = "left";
+      g.fillText("100Ah/3.2V 极化压降 ΔV=I·R", lx, 24);
+
+      const vBarY = 36, vBarH = 26;
+      const vMaxScale = 3.4;
+      const termW = Math.max(4, (vTerm / vMaxScale) * lw);
+      const dropW = Math.max(2, (dV / vMaxScale) * lw);
+      g.fillStyle = P.grid;
+      g.beginPath(); g.roundRect(lx, vBarY, lw, vBarH, 6); g.fill();
+      g.fillStyle = P.accent;
+      g.beginPath(); g.roundRect(lx, vBarY, termW, vBarH, 6); g.fill();
+      g.fillStyle = P.rose;
+      g.fillRect(lx + termW, vBarY, Math.min(lw - termW, dropW), vBarH);
+
+      g.fillStyle = P.ink;
+      g.font = '600 10.5px "JetBrains Mono", monospace';
+      g.fillText(`端电压 ${vTerm.toFixed(2)}V  (压降 -${Math.round(dV * 1000)}mV)`, lx, vBarY + 42);
+
+      // Joule Heat gauge
+      const hTitleY = 114;
+      g.fillStyle = P.ink;
+      g.font = '700 11px "JetBrains Mono", monospace';
+      g.fillText("焦耳热功率 P = I²·R", lx, hTitleY);
+
+      const heatColor = heatMult >= 9 ? P.rose : heatMult >= 3 ? P.amber : P.emerald;
+      const hBarY = 126, hBarH = 26;
+      const hFrac = Math.min(1, pHeat / 250);
+      g.fillStyle = P.grid;
+      g.beginPath(); g.roundRect(lx, hBarY, lw, hBarH, 6); g.fill();
+      g.fillStyle = heatColor;
+      g.beginPath(); g.roundRect(lx, hBarY, Math.max(6, hFrac * lw), hBarH, 6); g.fill();
+
+      g.fillStyle = P.ink;
+      g.font = '600 11px "JetBrains Mono", monospace';
+      g.fillText(`P_heat = ${pHeat.toFixed(1)} W`, lx, hBarY + 44);
+
+      g.fillStyle = heatColor;
+      g.font = '700 13px "JetBrains Mono", monospace';
+      g.fillText(`相对 1C 发热倍数 = C² = ${heatMult.toFixed(1)}×`, lx, hBarY + 68);
+
+      g.fillStyle = P.muted;
+      g.font = '10px "JetBrains Mono", monospace';
+      g.fillText(`电流 I = ${Math.round(I)} A`, lx, H - 14);
+
+      // RIGHT PANEL: SOH(N) = CE^N (0..2000 cycles)
+      const rx = splitX + 42, rR = W - 16, rT = 28, rB = H - 30;
+      const rw = rR - rx, rh = rB - rT;
+      const toX = (n) => rx + (n / 2000) * rw;
+      const toY = (soh) => rT + ((100 - soh) / 50) * rh;
+
+      g.fillStyle = P.ink;
+      g.font = '700 11px "JetBrains Mono", monospace';
+      g.textAlign = "left";
+      g.fillText("复利衰减 SOH(N) = CE^N", rx, 17);
+
+      g.strokeStyle = P.grid;
+      g.lineWidth = 1;
+      for (const s of [60, 70, 80, 90, 100]) {
+        const py = toY(s);
+        g.beginPath(); g.moveTo(rx, py); g.lineTo(rR, py); g.stroke();
+        g.fillStyle = P.muted;
+        g.font = '9.5px "JetBrains Mono", monospace';
+        g.textAlign = "right";
+        g.fillText(`${s}%`, rx - 5, py + 3);
+      }
+
+      // 80% EOL dashed line
+      g.save();
+      g.strokeStyle = P.rose;
+      g.setLineDash([4, 4]);
+      g.beginPath(); g.moveTo(rx, toY(80)); g.lineTo(rR, toY(80)); g.stroke();
+      g.restore();
+
+      // CE^N curve
+      g.strokeStyle = P.accent;
+      g.lineWidth = 2.4;
+      g.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const n = (i / 100) * 2000;
+        const soh = Math.max(50, 100 * Math.pow(ce, n));
+        const px = toX(n), py = toY(soh);
+        i ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.stroke();
+
+      // Intersection dot at N_80%
+      if (n80 <= 2000) {
+        const nx = toX(n80), ny = toY(80);
+        g.save();
+        g.strokeStyle = P.amber;
+        g.setLineDash([3, 3]);
+        g.beginPath(); g.moveTo(nx, ny); g.lineTo(nx, rB); g.stroke();
+        g.restore();
+        g.fillStyle = P.rose;
+        g.beginPath(); g.arc(nx, ny, 5, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.stroke();
+        g.fillStyle = P.rose;
+        g.font = '700 10.5px "JetBrains Mono", monospace';
+        g.textAlign = nx > rx + rw * 0.68 ? "right" : "left";
+        g.fillText(`N_80% = ${Math.round(n80)} 圈`, nx + (nx > rx + rw * 0.68 ? -8 : 8), ny - 8);
+      } else {
+        g.fillStyle = P.emerald;
+        g.font = '700 10.5px "JetBrains Mono", monospace';
+        g.textAlign = "right";
+        g.fillText(`N_80% = ${Math.round(n80)} 圈`, rR - 4, toY(80) - 8);
+      }
+
+      g.fillStyle = P.muted;
+      g.font = '9.5px "JetBrains Mono", monospace';
+      g.textAlign = "center";
+      g.fillText("循环圈数 N (0 → 2000)", rx + rw / 2, H - 8);
+
+      met.textContent = `I=${Math.round(I)}A · ΔV=${Math.round(dV * 1000)}mV · 发热=${pHeat.toFixed(1)}W (${heatMult.toFixed(1)}×) ｜ N_80% = ${Math.round(n80)} 圈`;
+    };
+
+    const crSl = bar.querySelector("#wdc-cr"), crV = bar.querySelector("#wdc-cr-v");
+    const rSl = bar.querySelector("#wdc-r"), rV = bar.querySelector("#wdc-r-v");
+    const ceSl = bar.querySelector("#wdc-ce"), ceV = bar.querySelector("#wdc-ce-v");
+    crSl.addEventListener("input", () => { crate = Number(crSl.value); crV.textContent = `${crate.toFixed(1)}C`; renderDC(); });
+    rSl.addEventListener("input", () => { dcir = Number(rSl.value); rV.textContent = `${dcir.toFixed(1)}mΩ`; renderDC(); });
+    ceSl.addEventListener("input", () => { cePct = Number(ceSl.value); ceV.textContent = `${cePct.toFixed(2)}%`; renderDC(); });
+    cap.textContent = "100Ah/3.2V 电芯：电流翻倍发热变 4 倍；CE 差 0.05% 寿命差数倍";
+    onResizeRedraw = renderDC;
+    renderDC();
+  } else if (type === "bat_aging") {
+    let temp = 25;
+    let crate = 1.0;
+    let upperSoc = 100;
+
+    const evalAging = (T, cr, uSoc) => {
+      const arrh = Math.exp(0.028 * (T - 25));
+      const socFac = 0.85 + 0.015 * Math.max(0, uSoc - 80) + (uSoc >= 95 ? 0.10 : 0);
+      const rateSei = 1 + 0.10 * Math.max(0, cr - 1.0);
+      const lowTempFac = T < 16 ? Math.pow((18 - T) / 9, 1.35) : 0.2 * Math.exp(-(T - 16) / 8);
+      const uSocStress = 0.8 + 0.02 * Math.max(0, uSoc - 80);
+      const platingIdx = lowTempFac * Math.pow(cr, 1.4) * uSocStress;
+      const hasKnee = platingIdx > 1.15;
+      const nKnee = hasKnee ? Math.max(120, Math.round(1150 / Math.pow(platingIdx, 0.85))) : Infinity;
+
+      const sohAt = (n) => {
+        const sei = 0.45 * arrh * socFac * rateSei * Math.sqrt(n);
+        const cliff = n > nKnee ? 1.8 * (platingIdx - 0.9) * (Math.exp((n - nKnee) / 220) - 1) : 0;
+        return Math.max(40, 100 - sei - cliff);
+      };
+
+      let n80 = null;
+      for (let n = 0; n <= 1500; n += 5) {
+        if (sohAt(n) <= 80) { n80 = n; break; }
+      }
+      return { sohAt, hasKnee: hasKnee && nKnee < 1460, nKnee, n80 };
+    };
+
+    bar.innerHTML = `
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;width:100%;" class="mono">
+        <label style="font-size:11px;color:var(--ink-muted);display:flex;align-items:center;gap:4px;">
+          <span>温度 T</span>
+          <input id="wba-t" type="range" min="0" max="55" step="1" value="25" style="width:72px;accent-color:var(--accent)">
+          <span id="wba-t-v">25°C</span>
+        </label>
+        <label style="font-size:11px;color:var(--ink-muted);display:flex;align-items:center;gap:4px;">
+          <span>充电倍率</span>
+          <input id="wba-cr" type="range" min="0.5" max="3.0" step="0.1" value="1.0" style="width:72px;accent-color:var(--accent)">
+          <span id="wba-cr-v">1.0C</span>
+        </label>
+        <label style="font-size:11px;color:var(--ink-muted);display:flex;align-items:center;gap:4px;">
+          <span>上限 SOC</span>
+          <input id="wba-soc" type="range" min="80" max="100" step="5" value="100" style="width:68px;accent-color:var(--accent)">
+          <span id="wba-soc-v">100%</span>
+        </label>
+      </div>
+    `;
+
+    const renderBA = () => {
+      const P = pal();
+      g.fillStyle = P.bg;
+      g.fillRect(0, 0, W, H);
+
+      const ref = evalAging(25, 1.0, 90);
+      const cur = evalAging(temp, crate, upperSoc);
+
+      const padL = 44, padR = 18, padT = 24, padB = 30;
+      const pw = W - padL - padR;
+      const ph = H - padT - padB;
+      const toX = (n) => padL + (n / 1500) * pw;
+      const toY = (soh) => padT + ((100 - Math.max(50, Math.min(100, soh))) / 50) * ph;
+
+      // Grid
+      g.strokeStyle = P.grid;
+      g.lineWidth = 1;
+      for (const s of [50, 60, 70, 80, 90, 100]) {
+        const py = toY(s);
+        g.beginPath(); g.moveTo(padL, py); g.lineTo(W - padR, py); g.stroke();
+        g.fillStyle = P.muted;
+        g.font = '10px "JetBrains Mono", monospace';
+        g.textAlign = "right";
+        g.fillText(`${s}%`, padL - 6, py + 3);
+      }
+
+      // 80% EOL line
+      g.save();
+      g.strokeStyle = P.rose;
+      g.setLineDash([4, 4]);
+      g.beginPath(); g.moveTo(padL, toY(80)); g.lineTo(W - padR, toY(80)); g.stroke();
+      g.restore();
+
+      // Reference curve (25°C / 1C / 90% SOC)
+      g.save();
+      g.strokeStyle = P.muted;
+      g.setLineDash([5, 4]);
+      g.lineWidth = 1.8;
+      g.beginPath();
+      for (let i = 0; i <= 150; i++) {
+        const n = i * 10;
+        const px = toX(n), py = toY(ref.sohAt(n));
+        i ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.stroke();
+      g.restore();
+
+      // Current condition curve
+      const curveColor = cur.hasKnee ? P.rose : temp >= 40 ? P.amber : P.accent;
+      g.strokeStyle = curveColor;
+      g.lineWidth = 2.8;
+      g.beginPath();
+      let started = false;
+      for (let i = 0; i <= 150; i++) {
+        const n = i * 10;
+        const sVal = cur.sohAt(n);
+        if (sVal < 50 && started) {
+          g.lineTo(toX(n), toY(50));
+          break;
+        }
+        const px = toX(n), py = toY(sVal);
+        if (!started) { g.moveTo(px, py); started = true; }
+        else g.lineTo(px, py);
+      }
+      g.stroke();
+
+      // Knee point marker
+      if (cur.hasKnee) {
+        const kx = toX(cur.nKnee);
+        const ky = toY(cur.sohAt(cur.nKnee));
+        g.fillStyle = P.rose;
+        g.beginPath(); g.arc(kx, ky, 6, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#fff"; g.lineWidth = 1.8; g.stroke();
+        g.font = '700 10.5px "JetBrains Mono", monospace';
+        g.textAlign = cur.nKnee > 1050 ? "right" : "left";
+        g.fillText(`拐点 Knee (${cur.nKnee}圈)`, kx + (cur.nKnee > 1050 ? -10 : 10), ky - 8);
+      }
+
+      // Legend & axes
+      g.fillStyle = P.muted;
+      g.font = '600 10px "JetBrains Mono", monospace';
+      g.textAlign = "left";
+      g.fillText("虚线=25°C/1C/90% 温和基准   红虚线=80% EOL", padL, 14);
+      g.textAlign = "center";
+      g.fillText("循环圈数 N (0 → 1500)", padL + pw / 2, H - 8);
+
+      const mech = cur.hasKnee ? "⚠️ 低温快充析锂跳水" : temp >= 40 ? "高温 SEI 加速" : "温和 SEI";
+      const n80Str = cur.n80 !== null ? `~${cur.n80} 圈` : ">1500 圈";
+      met.textContent = `预估 80% 寿命 ${n80Str} · 主导机理：${mech}`;
+    };
+
+    const tSl = bar.querySelector("#wba-t"), tV = bar.querySelector("#wba-t-v");
+    const crSl = bar.querySelector("#wba-cr"), crV = bar.querySelector("#wba-cr-v");
+    const socSl = bar.querySelector("#wba-soc"), socV = bar.querySelector("#wba-soc-v");
+    tSl.addEventListener("input", () => { temp = Number(tSl.value); tV.textContent = `${temp}°C`; renderBA(); });
+    crSl.addEventListener("input", () => { crate = Number(crSl.value); crV.textContent = `${crate.toFixed(1)}C`; renderBA(); });
+    socSl.addEventListener("input", () => { upperSoc = Number(socSl.value); socV.textContent = `${upperSoc}%`; renderBA(); });
+    cap.textContent = "把温度拉到 0~10°C + 提高充电倍率，观察析锂跳水拐点";
+    onResizeRedraw = renderBA;
+    renderBA();
+  } else if (type === "attn") {
+    let ending = "tired";
+    let scaled = true;
+    let focusIdx = 7; // "it"
+    let chipBoxes = [];
+
+    bar.innerHTML = `
+      <div class="widget-btns">
+        <button class="w-btn active" data-as="tired">…too tired</button>
+        <button class="w-btn" data-as="wide">…too wide</button>
+      </div>
+      <div class="widget-btns">
+        <button class="w-btn active" data-asc="1">标准 ÷√d_k</button>
+        <button class="w-btn" data-asc="0">关闭缩放 (d_k=64)</button>
+      </div>
+    `;
+
+    const getTokens = () => ["The", "animal", "didn't", "cross", "the", "street", "because", "it", "was", "too", ending];
+    const getWeights = (tokens) => {
+      const logits = tokens.map(() => 0.2);
+      if (focusIdx === 7) {
+        logits[1] = ending === "tired" ? 3.1 : 0.7;
+        logits[5] = ending === "wide" ? 3.1 : 0.7;
+        logits[7] = 1.6;
+        logits[10] = 1.9;
+        logits[3] = 0.6;
+      } else if (focusIdx === 10) {
+        logits[ending === "tired" ? 1 : 5] = 2.9;
+        logits[9] = 2.2;
+        logits[7] = 1.7;
+        logits[10] = 1.4;
+      } else if (focusIdx === 3) {
+        logits[1] = 2.6;
+        logits[5] = 2.5;
+        logits[2] = 1.5;
+        logits[3] = 1.3;
+      } else {
+        logits[focusIdx] = 2.5;
+        if (focusIdx > 0) logits[focusIdx - 1] = 1.3;
+        if (focusIdx < tokens.length - 1) logits[focusIdx + 1] = 1.3;
+        logits[1] = Math.max(logits[1], 0.9);
+        logits[5] = Math.max(logits[5], 0.9);
+      }
+      const mult = scaled ? 1 : 8; // √64 = 8 when unscaled
+      const scaledLogits = logits.map((v) => v * mult);
+      const maxL = Math.max(...scaledLogits);
+      const exps = scaledLogits.map((v) => Math.exp(v - maxL));
+      const sum = exps.reduce((a, b) => a + b, 0);
+      return exps.map((e) => e / sum);
+    };
+
+    const renderAttn = () => {
+      const P = pal();
+      g.fillStyle = P.bg;
+      g.fillRect(0, 0, W, H);
+
+      const tokens = getTokens();
+      const weights = getWeights(tokens);
+      const entropy = -weights.reduce((s, p) => (p > 1e-9 ? s + p * Math.log2(p) : s), 0);
+
+      // Compute token chip layout along bottom
+      const padX = 14;
+      const usableW = W - padX * 2;
+      const chipGap = Math.max(3, Math.min(8, usableW * 0.008));
+      g.font = '600 11.5px "JetBrains Mono", monospace';
+      const widths = tokens.map((t) => Math.max(26, g.measureText(t).width + 12));
+      const totalRaw = widths.reduce((a, b) => a + b, 0) + chipGap * (tokens.length - 1);
+      const scaleW = totalRaw > usableW ? usableW / totalRaw : 1;
+      const finalWidths = widths.map((w) => w * scaleW);
+      const finalGap = chipGap * scaleW;
+      const totalW = finalWidths.reduce((a, b) => a + b, 0) + finalGap * (tokens.length - 1);
+      let curX = (W - totalW) / 2;
+      const chipY = H - 50;
+      const chipH = 28;
+      chipBoxes = [];
+      for (let i = 0; i < tokens.length; i++) {
+        chipBoxes.push({ x: curX, y: chipY, w: finalWidths[i], h: chipH, cx: curX + finalWidths[i] / 2 });
+        curX += finalWidths[i] + finalGap;
+      }
+
+      // Draw curved attention arcs from focusIdx to all tokens
+      const src = chipBoxes[focusIdx];
+      for (let i = 0; i < tokens.length; i++) {
+        const w = weights[i];
+        if (w < 0.008) continue;
+        const dst = chipBoxes[i];
+        g.save();
+        g.strokeStyle = i === 5 && ending === "wide" ? P.emerald : P.accent;
+        g.globalAlpha = Math.max(0.12, Math.min(0.95, w * 1.45));
+        g.lineWidth = Math.max(1.1, w * 10);
+        g.beginPath();
+        if (i === focusIdx) {
+          g.moveTo(src.cx - 4, chipY);
+          g.bezierCurveTo(src.cx - 18, chipY - 48, src.cx + 18, chipY - 48, src.cx + 4, chipY);
+        } else {
+          const dist = Math.abs(dst.cx - src.cx);
+          const arcTop = Math.max(46, chipY - 38 - dist * 0.42);
+          g.moveTo(src.cx, chipY);
+          g.quadraticCurveTo((src.cx + dst.cx) / 2, arcTop, dst.cx, chipY);
+        }
+        g.stroke();
+        g.restore();
+      }
+
+      // Draw token chips & probability labels
+      for (let i = 0; i < tokens.length; i++) {
+        const box = chipBoxes[i];
+        const w = weights[i];
+        const isFocus = i === focusIdx;
+        g.fillStyle = isFocus
+          ? P.accent
+          : w > 0.12
+          ? (P.dark ? `rgba(52,211,153,${0.12 + w * 0.5})` : `rgba(37,99,235,${0.08 + w * 0.36})`)
+          : P.surface;
+        g.strokeStyle = isFocus ? P.accent : w > 0.2 ? P.emerald : P.border;
+        g.lineWidth = isFocus ? 2 : 1.2;
+        g.beginPath();
+        g.roundRect(box.x, box.y, box.w, box.h, 8);
+        g.fill();
+        g.stroke();
+
+        g.fillStyle = isFocus ? "#ffffff" : P.ink;
+        g.font = `${isFocus ? "700" : "500"} ${scaleW < 0.85 ? 10 : 11.5}px "JetBrains Mono", monospace`;
+        g.textAlign = "center";
+        g.fillText(tokens[i], box.cx, box.y + 18);
+
+        if (w >= 0.03 || i === 1 || i === 5) {
+          g.fillStyle = w >= 0.25 ? (ending === "wide" && i === 5 ? P.emerald : P.accent) : P.muted;
+          g.font = '700 10px "JetBrains Mono", monospace';
+          g.fillText(`${(w * 100).toFixed(w > 0.99 ? 1 : 0)}%`, box.cx, box.y + box.h + 14);
+        }
+      }
+
+      // Top annotations: animal vs street weights + entropy readout
+      g.textAlign = "left";
+      g.fillStyle = P.accent;
+      g.font = '700 11px "JetBrains Mono", monospace';
+      g.fillText(`animal ${(weights[1] * 100).toFixed(1)}%  vs  street ${(weights[5] * 100).toFixed(1)}%`, 16, 22);
+
+      g.textAlign = "right";
+      g.fillStyle = scaled ? P.emerald : P.rose;
+      g.fillText(`熵 H=${entropy.toFixed(2)} bits${scaled ? "" : " (梯度饱和!)"}`, W - 16, 22);
+
+      let top1 = 0;
+      weights.forEach((v, idx) => { if (v > weights[top1]) top1 = idx; });
+      met.textContent = `Q="${tokens[focusIdx]}" · Top1="${tokens[top1]}" (${(weights[top1] * 100).toFixed(1)}%) · 熵 ${entropy.toFixed(2)} bits${scaled ? "" : " ⚠️ 分布坍缩"}`;
+    };
+
+    bar.querySelectorAll("[data-as]").forEach((b) =>
+      b.addEventListener("click", () => {
+        ending = b.dataset.as;
+        bar.querySelectorAll("[data-as]").forEach((x) => x.classList.toggle("active", x === b));
+        renderAttn();
+      })
+    );
+    bar.querySelectorAll("[data-asc]").forEach((b) =>
+      b.addEventListener("click", () => {
+        scaled = b.dataset.asc === "1";
+        bar.querySelectorAll("[data-asc]").forEach((x) => x.classList.toggle("active", x === b));
+        renderAttn();
+      })
+    );
+    cv.addEventListener("pointerdown", (e) => {
+      const r = cv.getBoundingClientRect();
+      const px = e.clientX - r.left;
+      const py = e.clientY - r.top;
+      const hit = chipBoxes.findIndex((b) => px >= b.x && px <= b.x + b.w && py >= b.y - 6 && py <= b.y + b.h + 10);
+      if (hit >= 0) {
+        focusIdx = hit;
+        renderAttn();
+      }
+    });
+    cap.textContent = "点击底部任意词切换查询向量 Q · 切换 tired/wide 看指代消解与 √d_k 缩放";
+    onResizeRedraw = renderAttn;
+    renderAttn();
   }
 
   activeWidgetCleanups.push(() => {
     if (rafId) cancelAnimationFrame(rafId);
     ro.disconnect();
+    mo.disconnect();
   });
 }
 
@@ -877,7 +1773,8 @@ function renderLessonDoc(course, meta, doc) {
     let html = `<h2>${escapeHtml(sec.heading)}</h2>`;
     for (const p of sec.body || []) html += `<p>${formatInline(p)}</p>`;
     if (sec.formula) {
-      html += `<div class="formula-box"><div class="formula-label mono">${escapeHtml(sec.formula.label || "FORMULA")}</div><div class="formula-text">${escapeHtml(sec.formula.text)}</div></div>`;
+      const formulaBody = sec.formula.html ? sec.formula.html : escapeHtml(sec.formula.text);
+      html += `<div class="formula-box"><div class="formula-label mono">${escapeHtml(sec.formula.label || "FORMULA")}</div><div class="formula-text">${formulaBody}</div></div>`;
     }
     if (sec.table) {
       const th = (sec.table.headers || []).map((h) => `<th>${escapeHtml(h)}</th>`).join("");
@@ -1028,6 +1925,27 @@ function renderLessonDoc(course, meta, doc) {
       el.appendChild(cb);
     }
     secRoot.appendChild(el);
+  }
+
+  // Reading Link Extension Banner
+  const readingBox = document.getElementById("lesson-reading-link");
+  if (readingBox) {
+    if (doc.readingLink && doc.readingLink.href) {
+      const rl = doc.readingLink;
+      const desc = rl.description || rl.desc || "";
+      readingBox.hidden = false;
+      readingBox.innerHTML = `
+        <div class="reading-bridge-copy">
+          ${rl.badge ? `<div class="mono reading-bridge-badge">${escapeHtml(rl.badge)}</div>` : ""}
+          ${rl.title ? `<h3 class="reading-bridge-title">${escapeHtml(rl.title)}</h3>` : ""}
+          ${desc ? `<p class="reading-bridge-desc">${escapeHtml(desc)}</p>` : ""}
+        </div>
+        <a class="action-btn primary reading-bridge-cta" href="${escapeHtml(rl.href)}">${escapeHtml(rl.cta || "前往精读馆通读原文 →")}</a>
+      `;
+    } else {
+      readingBox.hidden = true;
+      readingBox.innerHTML = "";
+    }
   }
 
   // Quiz

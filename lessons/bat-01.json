@@ -18,7 +18,11 @@
         "很多人初学电池时，容易把电池想象成一个装满自由电子的桶。但实际上，锂离子电池内部并没有堆着一堆游离的电子，它的核心物理机制是**可逆氧化还原反应**与**锂离子（Li⁺）的摇椅式脱嵌（Intercalation / Deintercalation）**。",
         "你可以把正极和负极想象成两栋建在不同海拔高度上的「锂离子多层停车场」：正极是**低势能的稳定老家**（例如含锂过渡金属氧化物或磷酸盐晶格），负极是**高势能的临时高地**（例如层状石墨晶格 `C₆`）。",
         "- **充电过程（外力抽水上山）**：外部充电器强行把电子 `e⁻` 从正极抽出来、沿外电路推向负极；为了保持电中性，正极晶格里的 `Li⁺` 随之脱出，穿过电解液和隔膜游到负极，与到达的电子汇合并嵌入石墨层间（`C₆ + Li⁺ + e⁻ → LiC₆`）。电能就这样以化学势能的形式存了下来。\n- **放电过程（开闸放水做功）**：接通手机、电机或负载后，处于高能态的 `Li⁺` 自发从石墨负极脱出、游回低能态的正极老家。与此同时，电子 `e⁻` 想跟过去团聚，却被内部绝缘的隔膜和电解液死死挡住——**电子只能绕道外电路流过芯片或电机，把化学能变成驱动世界的电能！**"
-      ]
+      ],
+      "widget": {
+        "type": "rocking_chair",
+        "caption": "切换充电 / 放电模式或拖动进度滑块，观察 Li⁺ 穿越内部电解液与 e⁻ 绕道外电路做功的「摇椅式」协同迁移"
+      }
     },
     {
       "heading": "2. 四大核心部件的分工，以及电压（OCV）从哪来？",
@@ -28,7 +32,8 @@
       ],
       "formula": {
         "label": "开路电压的电化学定义",
-        "text": "OCV = φ_cathode − φ_anode   （正极电势与负极电势之差，单位 V）"
+        "text": "OCV = φ_cathode − φ_anode   （正极电势与负极电势之差，单位 V）",
+        "html": "<i>OCV</i> = <i>φ</i><sub>cathode</sub> − <i>φ</i><sub>anode</sub><span class=\"m-note\">（正极电势与负极电势之差，单位 V）</span>"
       },
       "table": {
         "headers": ["核心部件", "典型教科书材料", "导离子 / 导电子属性", "物理职责与失效后果"],
@@ -49,7 +54,8 @@
       ],
       "formula": {
         "label": "法拉第定律 · 活性材料理论比容量公式",
-        "text": "Q_th (mAh/g) = (n · F) / (3.6 · M)   ｜   F = 96485 C/mol"
+        "text": "Q_th (mAh/g) = (n · F) / (3.6 · M)   ｜   F = 96485 C/mol",
+        "html": "<i>Q</i><sub>th</sub> <span class=\"m-note\">(mAh/g)</span> = <span class=\"m-frac\"><span class=\"m-num\"><i>n</i> · <i>F</i></span><span class=\"m-den\">3.6 · <i>M</i></span></span><span class=\"m-sep\">｜</span><i>F</i> = 96485 <span class=\"m-note\">C/mol</span>"
       },
       "callout": {
         "kind": "tip",
@@ -65,7 +71,9 @@
       "code": {
         "id": "bat01-code",
         "title": "纯 Python 法拉第定律理论比容量与正负极木桶效应核算",
-        "starter": "F = 96485.0  # 法拉第常数 (C/mol)\n\n# 常见元素原子量 (g/mol)\nAW = {\"Li\": 6.941, \"C\": 12.011, \"O\": 15.999, \"Si\": 28.085, \"P\": 30.974, \"Fe\": 55.845}\n\ndef theoretical_capacity(n_li, molar_mass):\n    \"\"\"根据法拉第定律计算理论比容量 (mAh/g)\"\"\"\n    return (n_li * F) / (3.6 * molar_mass)\n\n# 1) 石墨负极 LiC6: 每 6 个 C 存 1 个 Li (按未嵌锂宿主 C6 质量计)\nM_graphite = 6 * AW[\"C\"]\nQ_graphite = theoretical_capacity(1.0, M_graphite)\n\n# 2) 磷酸铁锂正极 LiFePO4: 每 1 个化学式可逆脱嵌 1 个 Li\nM_lfp = AW[\"Li\"] + AW[\"Fe\"] + AW[\"P\"] + 4 * AW[\"O\"]\nQ_lfp = theoretical_capacity(1.0, M_lfp)\n\n# 3) 硅负极室温最高锂化相 Li15Si4: 平均每 1 个 Si 结合 15/4 = 3.75 个 Li\nM_si = AW[\"Si\"]\nQ_si = theoretical_capacity(15.0 / 4.0, M_si)\n\nprint(\"=== 法拉第定律理论比容量核算 ===\")\nprint(f\"石墨负极 (LiC6)    : M = {M_graphite:6.2f} g/mol | n = 1.00 | Q_th = {Q_graphite:7.1f} mAh/g\")\nprint(f\"磷酸铁锂 (LiFePO4) : M = {M_lfp:6.2f} g/mol | n = 1.00 | Q_th = {Q_lfp:7.1f} mAh/g\")\nprint(f\"硅负极 (Li15Si4)   : M = {M_si:6.2f} g/mol | n = 3.75 | Q_th = {Q_si:7.1f} mAh/g\")\n\n# 4) 正负极串联容量调和平均：Q_pair = 1 / (1/Q_cathode + 1/Q_anode)\n# 忽略非活性辅材，对比 180 mAh/g 高压正极分别搭配石墨 vs 硅的活性对总克容量\nQ_cat = 180.0\npair_gr = 1.0 / (1.0 / Q_cat + 1.0 / Q_graphite)\npair_si = 1.0 / (1.0 / Q_cat + 1.0 / Q_si)\nprint(\"\\n=== 木桶短板效应（正极=180 mAh/g 分别搭配石墨 vs 纯硅）===\")\nprint(f\"搭配石墨 (372 mAh/g)  -> 正负极活性对总容量 = {pair_gr:6.1f} mAh/g\")\nprint(f\"搭配纯硅 (3579 mAh/g) -> 正负极活性对总容量 = {pair_si:6.1f} mAh/g (+{(pair_si/pair_gr - 1)*100:.1f}%)\")\nprint(\"结论：负极容量涨了近 10 倍，整体活性容量却只涨了约 40%，瓶颈死死卡在正极！\")"
+        "starter": "F = 96485.0  # 法拉第常数 (C/mol)\n\n# 常见元素原子量 (g/mol)\nAW = {\"Li\": 6.941, \"C\": 12.011, \"O\": 15.999, \"Si\": 28.085, \"P\": 30.974, \"Fe\": 55.845}\n\ndef theoretical_capacity(n_li, molar_mass):\n    \"\"\"根据法拉第定律计算理论比容量 (mAh/g)\"\"\"\n    return (n_li * F) / (3.6 * molar_mass)\n\n# 1) 石墨负极 LiC6: 每 6 个 C 存 1 个 Li (按未嵌锂宿主 C6 质量计)\nM_graphite = 6 * AW[\"C\"]\nQ_graphite = theoretical_capacity(1.0, M_graphite)\n\n# 2) 磷酸铁锂正极 LiFePO4: 每 1 个化学式可逆脱嵌 1 个 Li\nM_lfp = AW[\"Li\"] + AW[\"Fe\"] + AW[\"P\"] + 4 * AW[\"O\"]\nQ_lfp = theoretical_capacity(1.0, M_lfp)\n\n# 3) 硅负极室温最高锂化相 Li15Si4: 平均每 1 个 Si 结合 15/4 = 3.75 个 Li\nM_si = AW[\"Si\"]\nQ_si = theoretical_capacity(15.0 / 4.0, M_si)\n\nprint(\"=== 法拉第定律理论比容量核算 ===\")\nprint(f\"石墨负极 (LiC6)    : M = {M_graphite:6.2f} g/mol | n = 1.00 | Q_th = {Q_graphite:7.1f} mAh/g\")\nprint(f\"磷酸铁锂 (LiFePO4) : M = {M_lfp:6.2f} g/mol | n = 1.00 | Q_th = {Q_lfp:7.1f} mAh/g\")\nprint(f\"硅负极 (Li15Si4)   : M = {M_si:6.2f} g/mol | n = 3.75 | Q_th = {Q_si:7.1f} mAh/g\")\n\n# 4) 正负极串联容量调和平均：Q_pair = 1 / (1/Q_cathode + 1/Q_anode)\n# 忽略非活性辅材，对比 180 mAh/g 高压正极分别搭配石墨 vs 硅的活性对总克容量\nQ_cat = 180.0\npair_gr = 1.0 / (1.0 / Q_cat + 1.0 / Q_graphite)\npair_si = 1.0 / (1.0 / Q_cat + 1.0 / Q_si)\nprint(\"\\n=== 木桶短板效应（正极=180 mAh/g 分别搭配石墨 vs 纯硅）===\")\nprint(f\"搭配石墨 (372 mAh/g)  -> 正负极活性对总容量 = {pair_gr:6.1f} mAh/g\")\nprint(f\"搭配纯硅 (3579 mAh/g) -> 正负极活性对总容量 = {pair_si:6.1f} mAh/g (+{(pair_si/pair_gr - 1)*100:.1f}%)\")\nprint(\"结论：负极容量涨了近 10 倍，整体活性容量却只涨了约 40%，瓶颈死死卡在正极！\")\n\n# 🎯 进阶验证挑战：硅碳复合负极配比核算\n# 将质量分数 w_si 的硅 (Q_si) 与 (1 - w_si) 的石墨 (Q_graphite) 复合，\n# 复合负极克容量 Q_anode = w_si * Q_si + (1 - w_si) * Q_graphite。\n# 请完善 composite_anode_capacity(w_si) 并找出使 Q_anode >= 600 mAh/g 的最小两位小数硅占比 target_w_si：\ndef composite_anode_capacity(w_si):\n    # 默认占位返回石墨基准；挑战：改写为加权混合比容量公式\n    return Q_graphite\n\ntarget_w_si = 0.00  # 挑战：改为使复合负极 >= 600 mAh/g 的最小两位小数硅质量分数\nprint(f\"\\n[挑战当前值] w_si={target_w_si:.2f} -> Q_anode={composite_anode_capacity(target_w_si):.1f} mAh/g\")",
+        "solution": "F = 96485.0  # 法拉第常数 (C/mol)\n\n# 常见元素原子量 (g/mol)\nAW = {\"Li\": 6.941, \"C\": 12.011, \"O\": 15.999, \"Si\": 28.085, \"P\": 30.974, \"Fe\": 55.845}\n\ndef theoretical_capacity(n_li, molar_mass):\n    \"\"\"根据法拉第定律计算理论比容量 (mAh/g)\"\"\"\n    return (n_li * F) / (3.6 * molar_mass)\n\n# 1) 石墨负极 LiC6: 每 6 个 C 存 1 个 Li (按未嵌锂宿主 C6 质量计)\nM_graphite = 6 * AW[\"C\"]\nQ_graphite = theoretical_capacity(1.0, M_graphite)\n\n# 2) 磷酸铁锂正极 LiFePO4: 每 1 个化学式可逆脱嵌 1 个 Li\nM_lfp = AW[\"Li\"] + AW[\"Fe\"] + AW[\"P\"] + 4 * AW[\"O\"]\nQ_lfp = theoretical_capacity(1.0, M_lfp)\n\n# 3) 硅负极室温最高锂化相 Li15Si4: 平均每 1 个 Si 结合 15/4 = 3.75 个 Li\nM_si = AW[\"Si\"]\nQ_si = theoretical_capacity(15.0 / 4.0, M_si)\n\nprint(\"=== 法拉第定律理论比容量核算 ===\")\nprint(f\"石墨负极 (LiC6)    : M = {M_graphite:6.2f} g/mol | n = 1.00 | Q_th = {Q_graphite:7.1f} mAh/g\")\nprint(f\"磷酸铁锂 (LiFePO4) : M = {M_lfp:6.2f} g/mol | n = 1.00 | Q_th = {Q_lfp:7.1f} mAh/g\")\nprint(f\"硅负极 (Li15Si4)   : M = {M_si:6.2f} g/mol | n = 3.75 | Q_th = {Q_si:7.1f} mAh/g\")\n\n# 4) 正负极串联容量调和平均：Q_pair = 1 / (1/Q_cathode + 1/Q_anode)\nQ_cat = 180.0\npair_gr = 1.0 / (1.0 / Q_cat + 1.0 / Q_graphite)\npair_si = 1.0 / (1.0 / Q_cat + 1.0 / Q_si)\nprint(\"\\n=== 木桶短板效应（正极=180 mAh/g 分别搭配石墨 vs 纯硅）===\")\nprint(f\"搭配石墨 (372 mAh/g)  -> 正负极活性对总容量 = {pair_gr:6.1f} mAh/g\")\nprint(f\"搭配纯硅 (3579 mAh/g) -> 正负极活性对总容量 = {pair_si:6.1f} mAh/g (+{(pair_si/pair_gr - 1)*100:.1f}%)\")\nprint(\"结论：负极容量涨了近 10 倍，整体活性容量却只涨了约 40%，瓶颈死死卡在正极！\")\n\ndef composite_anode_capacity(w_si):\n    return w_si * Q_si + (1.0 - w_si) * Q_graphite\n\ntarget_w_si = 0.08\nprint(f\"\\n[挑战当前值] w_si={target_w_si:.2f} -> Q_anode={composite_anode_capacity(target_w_si):.1f} mAh/g\")",
+        "test": "assert abs(composite_anode_capacity(0.0) - Q_graphite) < 1e-6, \"w_si=0 时应等于石墨理论容量 Q_graphite\"\nassert abs(composite_anode_capacity(1.0) - Q_si) < 1e-6, \"w_si=1 时应等于硅理论容量 Q_si\"\nassert abs(composite_anode_capacity(0.10) - (0.10 * Q_si + 0.90 * Q_graphite)) < 1e-4, \"composite_anode_capacity 公式有误\"\nassert 0.0 < target_w_si <= 0.10, \"target_w_si 应在合理区间\"\nassert composite_anode_capacity(target_w_si) >= 600.0, \"target_w_si 对应的复合负极容量需 >= 600 mAh/g\"\nassert composite_anode_capacity(round(target_w_si - 0.01, 2)) < 600.0, \"target_w_si 应是满足 >= 600 mAh/g 的最小两位小数硅占比\"\nprint(\"✓ bat-01 验证通过：硅碳复合负极容量与最小配比核算正确！\")"
       },
       "callout": {
         "kind": "info",

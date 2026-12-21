@@ -29,7 +29,8 @@
       ],
       "formula": {
         "label": "监督学习的核心目标与泛化铁律",
-        "text": "θ* = argmin_θ (1/N) · Σ L( f_θ(x_i), y_i )   |   真正决胜的是未见测试集上的误差 Loss_test"
+        "text": "θ* = argmin_θ (1/N) · Σ L( f_θ(x_i), y_i )   |   真正决胜的是未见测试集上的误差 Loss_test",
+        "html": "<i>θ</i><sup>*</sup> = argmin<sub><i>θ</i></sub> <span class=\"m-frac\"><span class=\"m-num\">1</span><span class=\"m-den\"><i>N</i></span></span> · ∑ <i>L</i>( <i>f</i><sub><i>θ</i></sub>(<i>x</i><sub><i>i</i></sub>), <i>y</i><sub><i>i</i></sub> )<span class=\"m-sep\">｜</span><span class=\"m-note\">真正决胜的是未见测试集上的误差 <i>Loss</i><sub>test</sub></span>"
       },
       "table": {
         "headers": ["模型状态", "训练集误差", "测试集误差", "本质病灶", "工程对症解法"],
