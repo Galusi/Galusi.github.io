@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2026-12-21T03:02:26.793Z",
+  "updatedAt": "2026-12-23T03:02:42.488Z",
   "issues": [
+    {
+      "date": "2026-12-23",
+      "title": "GitHub 精选 · 2026-12-23",
+      "items": [
+        {
+          "repo": "NVIDIA/NOCA",
+          "url": "https://github.com/NVIDIA/NOCA",
+          "stars": "9.0k",
+          "gain": "今日 +2,518",
+          "category": "AI AGENT / COMPUTER USE",
+          "summary": "NVIDIA 开源的 Computer-Use Agent 与 CLI 工具，支持在隔离目标环境中编排桌面、浏览器与终端自动化工作流，适合探索跨端自主执行与自动化测试链路。"
+        },
+        {
+          "repo": "kalil0321/reverse-api-engineer",
+          "url": "https://github.com/kalil0321/reverse-api-engineer",
+          "stars": "8.0k",
+          "gain": "今日 +324",
+          "category": "AI AGENT / 效率工具",
+          "summary": "自动将任意网站请求逆向封装为带类型定义的 API 客户端，原生适配 Claude Code、Codex、Cursor 与 OpenCode，方便把暂无开放接口的网页后台快速接入 Agent 工具链。"
+        },
+        {
+          "repo": "7HHHHH/VisualAD",
+          "url": "https://github.com/7HHHHH/VisualAD",
+          "stars": "151",
+          "gain": "日均 +0.5",
+          "category": "工业视觉 / 缺陷检测",
+          "summary": "CVPR 2026 开源的免语言提示零样本工业异常检测框架，基于 Vision Transformer 直接定位表面缺陷区域，无需繁琐文本提示调优即可迁移至极片、焊点等小样本质检场景。"
+        },
+        {
+          "repo": "pybop-team/PyBOP",
+          "url": "https://github.com/pybop-team/PyBOP",
+          "stars": "221",
+          "gain": "日均 +0.2",
+          "category": "电池研发 / 科学计算",
+          "summary": "PyBaMM 官方生态下的 Python 电池模型参数辨识与优化库，同时支持贝叶斯与频率派优化方法，可将电化学机理仿真与实验曲线拟合打通，契合电芯参数定量标定需求。"
+        },
+        {
+          "repo": "henrygd/beszel",
+          "url": "https://github.com/henrygd/beszel",
+          "stars": "28.3k",
+          "gain": "日均 +31.5",
+          "category": "HOMELAB / 树莓派",
+          "summary": "Go 编写的轻量级自托管服务器与 Docker 容器监控平台（Hub + Agent 架构），支持历史资源曲线与阈值告警、开销极低，非常适合部署在树莓派 5（8GB + NVMe）长期运行。"
+        }
+      ]
+    },
     {
       "date": "2026-12-21",
       "title": "GitHub 精选 · 2026-12-21",
