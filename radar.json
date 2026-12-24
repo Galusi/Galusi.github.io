@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2026-12-23T03:02:42.488Z",
+  "updatedAt": "2026-12-24T03:02:07.222Z",
   "issues": [
+    {
+      "date": "2026-12-24",
+      "title": "GitHub 精选 · 2026-12-24",
+      "items": [
+        {
+          "repo": "earendil-works/pi",
+          "url": "https://github.com/earendil-works/pi",
+          "stars": "129.0k",
+          "gain": "今日 +526",
+          "category": "AI AGENT / 工具链",
+          "summary": "开源 AI Agent 全栈工具包，集成统一 LLM API、Agent 循环调度、TUI 交互与编码 Agent CLI；模块化程度高，适合作为个人编码助手与自动化工作流底层框架参考。"
+        },
+        {
+          "repo": "alibaba/open-code-review",
+          "url": "https://github.com/alibaba/open-code-review",
+          "stars": "60.4k",
+          "gain": "今日 +414",
+          "category": "效率工具 / AI AGENT",
+          "summary": "融合确定性静态分析流水线与 LLM Agent 的混合架构代码审查工具，支持精准行级评论及多语言安全/空指针规则集，兼容 OpenAI 与 Anthropic 接口，提升日常工程代码质量。"
+        },
+        {
+          "repo": "guojiajeremy/Dinomaly",
+          "url": "https://github.com/guojiajeremy/Dinomaly",
+          "stars": "569",
+          "gain": "日均 +0.6",
+          "category": "工业视觉 / 缺陷检测",
+          "summary": "CVPR 2025 开源的多类别无监督工业异常检测框架，纯基于 Vision Transformer 重建思想即可在单一模型下达到单类 SOTA 精度，极简架构非常适合迁移至极片与焊点多类缺陷质检。"
+        },
+        {
+          "repo": "experimental-design/bofire",
+          "url": "https://github.com/experimental-design/bofire",
+          "stars": "434",
+          "gain": "日均 +0.3",
+          "category": "科学计算 / 贝叶斯优化",
+          "summary": "面向真实实验的多目标贝叶斯优化与实验设计（DoE）Python 框架，原生支持复杂工艺约束与代理模型寻优，可直接服务于电芯多因子耦合参数寻优与材料配方迭代。"
+        },
+        {
+          "repo": "amir20/dozzle",
+          "url": "https://github.com/amir20/dozzle",
+          "stars": "15.2k",
+          "gain": "日均 +5.1",
+          "category": "HOMELAB / 树莓派",
+          "summary": "Go 编写的超轻量级 Docker 容器实时日志监控面板，免数据库且不落盘存储日志，支持多节点代理与即时检索，非常适合部署在树莓派 5（8GB + NVMe）日常排查容器状态。"
+        }
+      ]
+    },
     {
       "date": "2026-12-23",
       "title": "GitHub 精选 · 2026-12-23",
