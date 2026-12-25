@@ -289,12 +289,17 @@
           }
           if (b.type === "figure") {
             let figIdx = -1;
+            const labels = Array.isArray(b.labels) ? b.labels : [];
             if (b.img) {
               figIdx = galleryItems.length;
               galleryItems.push({
                 img: b.img,
                 label: b.label || `FIG. ${figIdx + 1}`,
+                en: b.en || "",
+                zh: b.zh || "",
                 cap: b.zh || b.en || "",
+                explain: b.explain || "",
+                labels,
               });
             }
             const imgHtml = b.img
@@ -302,15 +307,45 @@
                    <img class="fig-img" src="${escapeHtml(b.img)}" alt="${escapeHtml(b.alt || b.en)}" loading="lazy" decoding="async" />
                  </div>`
               : "";
+            const hasGuide = Boolean(b.explain || labels.length);
+            const explainHtml = b.explain
+              ? `<div class="fig-explain">
+                   <span class="fig-guide-tag mono">看图解读</span>
+                   <p class="fig-explain-text">${escapeHtml(b.explain)}</p>
+                 </div>`
+              : "";
+            const labelsHtml = labels.length
+              ? `<details class="fig-glossary" open>
+                   <summary class="fig-glossary-sum mono">
+                     <span>图中英文对照 · ${labels.length} 项</span>
+                     <span class="fig-glossary-caret" aria-hidden="true">▾</span>
+                   </summary>
+                   <dl class="fig-labels">
+                     ${labels
+                       .map(
+                         (it) =>
+                           `<div class="fig-label-row"><dt class="mono">${escapeHtml(it.en)}</dt><dd>${escapeHtml(it.zh)}</dd></div>`
+                       )
+                       .join("")}
+                   </dl>
+                 </details>`
+              : "";
+            const guideHtml = hasGuide ? `<div class="fig-guide">${explainHtml}${labelsHtml}</div>` : "";
+            const headRight = `
+              <div class="fig-head-right">
+                ${hasGuide ? '<button class="fig-peek-btn mono" type="button" title="展开/收起本图中文译注与解读">图解</button>' : ""}
+                ${b.img ? '<span class="fig-zoom-hint">点击放大 · 旁注伴读 ⤢</span>' : ""}
+              </div>`;
             return `
               <figure class="fig-block">
                 <div class="fig-head mono">
                   <span class="fig-label">${escapeHtml(b.label || "FIGURE")}</span>
-                  ${b.img ? '<span class="fig-zoom-hint">点击放大 · 支持 ← → 翻图 ⤢</span>' : ""}
+                  ${headRight}
                 </div>
                 ${imgHtml}
                 <p class="fig-en">${escapeHtml(b.en)}</p>
                 <p class="fig-zh">${escapeHtml(b.zh)}</p>
+                ${guideHtml}
               </figure>
             `;
           }
@@ -392,6 +427,15 @@
         const block = btn.closest(".para-block");
         block.classList.toggle("peek-zh");
         btn.textContent = block.classList.contains("peek-zh") ? "收" : "译";
+      });
+    });
+
+    // Per-figure peek button (useful in English-only mode)
+    secContainer.querySelectorAll(".fig-peek-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const fig = btn.closest(".fig-block");
+        fig.classList.toggle("peek-zh");
+        btn.textContent = fig.classList.contains("peek-zh") ? "收起" : "图解";
       });
     });
 
@@ -494,9 +538,15 @@
 
   // 11. Lightbox Gallery & Keyboard shortcuts
   const lightbox = document.getElementById("img-lightbox");
+  const lightboxBody = document.getElementById("lightbox-body");
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxLabel = document.getElementById("lightbox-label");
+  const lightboxCapEn = document.getElementById("lightbox-cap-en");
   const lightboxCap = document.getElementById("lightbox-cap");
+  const lightboxExplainBox = document.getElementById("lightbox-explain-box");
+  const lightboxExplain = document.getElementById("lightbox-explain");
+  const lightboxLabelsBox = document.getElementById("lightbox-labels-box");
+  const lightboxLabels = document.getElementById("lightbox-labels");
   const lightboxPrev = document.getElementById("lightbox-prev");
   const lightboxNext = document.getElementById("lightbox-next");
   let galleryItems = [];
@@ -509,7 +559,29 @@
     lightboxImg.src = item.img;
     lightboxImg.alt = item.cap || item.label || "";
     lightboxLabel.textContent = `${item.label} · ${activeGalleryIdx + 1} / ${galleryItems.length}`;
-    lightboxCap.textContent = item.cap || "";
+    if (lightboxCapEn) {
+      lightboxCapEn.textContent = item.en || "";
+      lightboxCapEn.hidden = !item.en || item.en === item.zh;
+    }
+    lightboxCap.textContent = item.zh || item.en || "";
+    const hasExplain = Boolean(item.explain);
+    const hasLabels = Array.isArray(item.labels) && item.labels.length > 0;
+    if (lightboxExplainBox && lightboxExplain) {
+      lightboxExplainBox.hidden = !hasExplain;
+      lightboxExplain.textContent = item.explain || "";
+    }
+    if (lightboxLabelsBox && lightboxLabels) {
+      lightboxLabelsBox.hidden = !hasLabels;
+      lightboxLabels.innerHTML = hasLabels
+        ? item.labels
+            .map(
+              (it) =>
+                `<div class="lb-label-row"><dt class="mono">${escapeHtml(it.en)}</dt><dd>${escapeHtml(it.zh)}</dd></div>`
+            )
+            .join("")
+        : "";
+    }
+    lightboxBody?.classList.toggle("has-rich-aside", hasExplain || hasLabels);
     if (lightboxPrev) lightboxPrev.hidden = galleryItems.length <= 1;
     if (lightboxNext) lightboxNext.hidden = galleryItems.length <= 1;
     lightbox.hidden = false;

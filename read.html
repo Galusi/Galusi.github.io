@@ -6,7 +6,7 @@
   <title>精读馆 · DEEP READER — ALUSI LAB</title>
   <meta name="description" content="ALUSI LAB 全屏双语精读馆：英文原文、逐段中文精译与边栏工程批注。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/read.css?v=43c8429b" />
+  <link rel="stylesheet" href="/read.css?v=bcfd38b4" />
 </head>
 <body class="read-body">
   <div id="read-progress" class="read-progress" aria-hidden="true"></div>
@@ -196,10 +196,23 @@
           <button id="lightbox-close" class="pill-btn" type="button">ESC 关闭</button>
         </div>
       </div>
-      <div class="lightbox-stage">
-        <img id="lightbox-img" src="" alt="" />
+      <div id="lightbox-body" class="lightbox-body">
+        <div class="lightbox-stage">
+          <img id="lightbox-img" src="" alt="" />
+        </div>
+        <aside id="lightbox-aside" class="lightbox-aside" aria-label="图表解读与英文对照">
+          <div id="lightbox-cap-en" class="lb-cap-en" hidden></div>
+          <div id="lightbox-cap" class="lightbox-cap"></div>
+          <div id="lightbox-explain-box" class="lb-section" hidden>
+            <div class="lb-section-label mono">FIGURE GUIDE · 看图解读</div>
+            <p id="lightbox-explain" class="lb-explain"></p>
+          </div>
+          <div id="lightbox-labels-box" class="lb-section" hidden>
+            <div class="lb-section-label mono">IN-IMAGE GLOSSARY · 图中英文对照</div>
+            <dl id="lightbox-labels" class="lb-labels"></dl>
+          </div>
+        </aside>
       </div>
-      <div id="lightbox-cap" class="lightbox-cap"></div>
     </div>
   </div>
 
@@ -276,7 +289,7 @@
   <div id="vocab-scrim" class="sidebar-scrim" hidden></div>
 
   <script src="/sync-state.js?v=b5e1a564"></script>
-  <script src="/read.js?v=8031ca9a"></script>
+  <script src="/read.js?v=89c8320f"></script>
   <script src="/read-vocab.js?v=65b97840"></script>
 </body>
 </html>
