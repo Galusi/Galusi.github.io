@@ -155,7 +155,7 @@ const SIM_PRESETS = {
     qsAn: 348,
     wAn: 94.5,
     rhoAn: 2.22,
-    cwAn: 7.2,
+    cwAn: 7.8,
     pdAn: 1.42,
     deltaPct: 1.5,
   },
