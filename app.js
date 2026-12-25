@@ -534,6 +534,25 @@
     })
     .catch(() => {});
 
+  let allBatteryCards = [];
+  let batteryIndexPromise = null;
+  function ensureBatteryIndex() {
+    if (batteryIndexPromise) return batteryIndexPromise;
+    batteryIndexPromise = fetch("/battery-codex.json")
+      .then((r) => (r.ok ? r.json() : { cards: [] }))
+      .then((data) => {
+        allBatteryCards = data.cards || [];
+        if (cmdModal && !cmdModal.hidden) renderCmds(cmdInput.value);
+      })
+      .catch(() => {});
+    return batteryIndexPromise;
+  }
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(() => ensureBatteryIndex(), { timeout: 3000 });
+  } else {
+    setTimeout(ensureBatteryIndex, 1800);
+  }
+
   // 5. Command Palette (/ or Cmd+K)
   const cmdModal = document.getElementById("cmd-modal");
   const cmdInput = document.getElementById("cmd-input");
@@ -548,6 +567,8 @@
       { label: "切换实验台：05 无监督聚类（K-Means vs DBSCAN）", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("cluster"); location.hash = "#lab"; } },
       { label: "切换实验台：06 一维高斯过程与贝叶斯优化（GP + UCB）", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("bo"); location.hash = "#lab"; } },
       { label: "进入互动课堂（4 门系统机理课 + 真 Python 沙盒）", tag: "LEARN", run: () => { location.href = "/learn/"; } },
+      { label: "进入电池工程百科（CW/PD/NP 极片耦合推演台 + 电芯剖面 + 系统检索）", tag: "BATTERY", run: () => { location.href = "/battery/"; } },
+      { label: "电池百科：极片-电芯参数耦合实时推演台（克容量 / CW / PD / 孔隙率 / N/P）", tag: "BATTERY", run: () => { location.href = "/battery/#workbench"; } },
       { label: "进入交互式知识图谱（机器学习 / 大数据 / 工业视觉 / 动力电池）", tag: "ATLAS", run: () => { window.open("https://galusi.github.io/atlas/", "_blank", "noopener,noreferrer"); } },
       { label: "打开私密草稿本（跨设备 Gist 同步草稿箱）", tag: "DRAFT", run: () => { location.href = "/draft/"; } },
       { label: "打开工具：JSON 格式化", tag: "TOOL", run: () => { openTool("json"); location.hash = "#toolkit"; } },
@@ -582,12 +603,27 @@
     for (const n of allNotes) {
       base.push({ label: `阅读 NO.${n.issue} · ${n.title}`, tag: "NOTE", run: () => openReader(n) });
     }
+    for (const bc of allBatteryCards) {
+      const aliasStr = Array.isArray(bc.aliases) && bc.aliases.length ? ` (${bc.aliases.slice(0, 2).join(" / ")})` : "";
+      base.push({
+        label: `电池百科 [${bc.abbr}] · ${bc.titleZh} — ${bc.titleEn}${aliasStr}`,
+        searchText: `${bc.id} ${bc.abbr} ${bc.titleZh} ${bc.titleEn} ${(bc.aliases || []).join(" ")} ${bc.intuition || ""} ${bc.formula || ""}`.toLowerCase(),
+        hideOnEmpty: true,
+        tag: "BATTERY",
+        run: () => { location.href = `/battery/#${encodeURIComponent(bc.id)}`; },
+      });
+    }
     return base;
   }
 
   function renderCmds(q = "") {
     const query = q.trim().toLowerCase();
-    const list = getCommands().filter((c) => !query || c.label.toLowerCase().includes(query) || c.tag.toLowerCase().includes(query));
+    const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
+    const list = getCommands().filter((c) => {
+      if (!tokens.length) return !c.hideOnEmpty;
+      const hay = `${c.searchText || ""} ${c.label.toLowerCase()} ${c.tag.toLowerCase()}`;
+      return tokens.every((tk) => hay.includes(tk));
+    });
     cmdList.innerHTML = "";
     for (const item of list) {
       const btn = document.createElement("button");
@@ -603,6 +639,7 @@
   }
 
   function openCmd() {
+    ensureBatteryIndex();
     cmdModal.hidden = false;
     cmdInput.value = "";
     renderCmds("");

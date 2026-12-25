@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>电池百科 · BATTERY CODEX — ALUSI LAB</title>
+  <meta name="description" content="ALUSI LAB 锂离子电池工程机理法典：从正负极晶格、涂布面密度 CW 与压实 PD 耦合推演、电芯微观横截面解剖、十道制造工序到 68 核心词条检索系统。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("alusi-theme") || "paper";
+        document.documentElement.setAttribute("data-theme", t === "ink" ? "ink" : "paper");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/battery.css?v=25369171" />
+  <link rel="preload" as="fetch" crossorigin="anonymous" href="/battery-codex.json" />
+</head>
+<body class="codex-body">
+  <!-- Sticky Frosted Glass Topbar -->
+  <header class="codex-topbar">
+    <div class="topbar-left">
+      <a href="/" class="brand" title="返回 ALUSI LAB 主页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">ALUSI LAB</span>
+      </a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span class="page-badge mono">电池百科 · BATTERY CODEX</span>
+      <nav class="section-jumps" aria-label="页面章节快速跳转">
+        <a href="#workbench" class="jump-link is-active" data-nav-section="workbench">耦合推演台</a>
+        <a href="#anatomy" class="jump-link" data-nav-section="anatomy">电芯解剖与体系</a>
+        <a href="#pipeline" class="jump-link" data-nav-section="pipeline">十道工序</a>
+        <a href="#codex" class="jump-link" data-nav-section="codex">检索词典</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <button id="battery-note-btn" class="pill-btn" type="button" title="随手记一条电池机理或调参笔记到私密草稿本">✎ 随手记</button>
+      <a href="/learn/" class="pill-btn hide-xs">互动课堂</a>
+      <a href="/read/" class="pill-btn hide-xs">精读馆</a>
+      <a href="https://galusi.github.io/atlas/" class="pill-btn hide-md" target="_blank" rel="noopener noreferrer">知识图谱 ↗</a>
+      <button id="theme-toggle" class="pill-btn mono" type="button" aria-label="切换深浅主题">
+        <span class="theme-dot" aria-hidden="true"></span>
+        <span id="theme-label">INK</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="codex-shell">
+    <!-- ===================================================================
+         HERO & COMMAND-GRADE DIAGNOSTIC SEARCH
+         =================================================================== -->
+    <section class="codex-hero" aria-labelledby="codex-hero-title">
+      <div class="hero-top-meta">
+        <span class="kicker-pill mono">LITHIUM-ION BATTERY ENGINEERING CODEX · 电化学与工艺因果手册</span>
+        <div class="hero-telemetry mono" aria-label="百科知识库规模统计">
+          <span><strong id="stat-modules">8</strong> 大模块</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span><strong id="stat-cards">68</strong> 核心词条</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span><strong id="stat-pipeline">10</strong> 道工序链</span>
+        </div>
+      </div>
+
+      <h1 id="codex-hero-title" class="hero-title">从微观晶格与极片孔道，到电芯制造与全生命周期管理</h1>
+      <p class="hero-desc">
+        拒绝孤立地背诵行业黑话缩写。把面密度 CW、压实密度 PD、孔隙迂曲度、N/P 配比公差、界面膜成膜与热失控防线放回同一张物理因果网中实时推演与检索。
+      </p>
+
+      <!-- Instant Command Search Bar -->
+      <div class="search-command-wrap">
+        <div class="search-command-box">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="8.75" cy="8.75" r="5.75" stroke="currentColor" stroke-width="1.7" />
+            <path d="M13.2 13.2L17.2 17.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <input
+            id="codex-search"
+            class="search-input"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="输入缩写、公式或现场问题：CW、PD、N/P、OCV、DCR、SEI、EIS、dQ/dV、析锂、过压…"
+            aria-label="检索电池百科词条、缩写、公式或工程问题"
+          />
+          <button id="search-clear-btn" class="search-clear-btn mono" type="button" hidden>清空 Esc</button>
+          <kbd id="search-kbd-hint" class="search-kbd mono" aria-hidden="true">/ 或 ⌘K</kbd>
+        </div>
+
+        <!-- Instant Top-Match Jump Strip (appears while typing) -->
+        <div id="hero-search-preview" class="hero-search-preview" hidden aria-live="polite"></div>
+      </div>
+
+      <!-- Quick Diagnostic Question Chips -->
+      <div class="quick-q-block">
+        <div class="quick-q-label mono">DIAGNOSTIC QUERIES · 高频工程追问直达</div>
+        <div id="quick-question-list" class="quick-q-chips" role="list"></div>
+      </div>
+
+      <!-- Active Diagnostic Callout Banner -->
+      <div id="diagnostic-banner" class="diagnostic-banner" hidden role="region" aria-label="工程问题诊断提示">
+        <div class="diag-head">
+          <div class="diag-title-wrap">
+            <span class="diag-kicker mono">ACTIVE DIAGNOSTIC · 机理拆解路径</span>
+            <h2 id="diag-q-title" class="diag-title"></h2>
+          </div>
+          <button id="diagnostic-reset-btn" class="pill-btn mono" type="button">重置筛选 ×</button>
+        </div>
+        <p id="diag-q-hint" class="diag-hint"></p>
+        <div class="diag-foot">
+          <div id="diag-q-cards" class="diag-card-chips"></div>
+          <div class="diag-actions">
+            <button id="diag-jump-section-btn" class="action-btn" type="button" hidden>打开对应交互台 →</button>
+            <button id="diag-jump-codex-btn" class="action-btn primary" type="button">查看筛选词条 ↓</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 1 (#workbench): CAUSAL COUPLING GRAPH & LIVE SIMULATOR
+         =================================================================== -->
+    <section id="workbench" class="codex-section" aria-labelledby="workbench-heading">
+      <header class="section-head">
+        <div>
+          <div class="section-kicker mono">01 · ELECTRODE-TO-CELL CAUSAL WORKBENCH</div>
+          <h2 id="workbench-heading" class="section-title">极片—电芯参数耦合关系图谱与双电极实时推演台</h2>
+        </div>
+        <p class="section-lead">
+          点击上方任意节点追踪「上游驱动 → 下游响应」传导路径；拖动下方正负极工艺滑块，实时解算涂厚、孔隙率、Bruggeman 迂曲度、局部最恶 N/P 与叠片单元比能量。
+        </p>
+      </header>
+
+      <!-- Part A: 4-Stage Causal Coupling Node Graph -->
+      <div class="workbench-card graph-panel">
+        <div class="panel-bar">
+          <div class="panel-bar-title">
+            <span class="mono panel-index">PART A</span>
+            <strong>四级物理参数因果传导图</strong>
+          </div>
+          <div class="graph-legend mono" aria-label="节点关系图例">
+            <span class="legend-item is-selected-dot">当前选中</span>
+            <span class="legend-item is-upstream-dot">上游输入驱动</span>
+            <span class="legend-item is-downstream-dot">下游传导响应</span>
+          </div>
+        </div>
+
+        <div class="coupling-scroll-viewport">
+          <div id="coupling-graph-stage" class="coupling-graph-stage">
+            <svg id="coupling-edges-svg" class="coupling-edges-svg" aria-hidden="true"></svg>
+            <div id="coupling-columns" class="coupling-columns"></div>
+          </div>
+        </div>
+
+        <!-- Node Causal Inspector Bar -->
+        <div id="node-inspector" class="node-inspector" aria-live="polite">
+          <div class="ni-main">
+            <div class="ni-head">
+              <span id="ni-stage-badge" class="badge-chip mono">STAGE 2 · 极片工艺旋钮</span>
+              <h3 id="ni-title" class="ni-title">CW 涂布面密度</h3>
+              <span id="ni-live-val" class="ni-live-pill mono">--</span>
+            </div>
+            <div class="ni-formula-row">
+              <span class="ni-label mono">因果方程</span>
+              <code id="ni-formula" class="ni-formula mono">Q_area = CW × w_act × q_s ； L = CW / PD</code>
+            </div>
+            <p id="ni-mechanism" class="ni-mechanism"></p>
+            <div id="ni-relations" class="ni-relations"></div>
+          </div>
+          <div class="ni-side">
+            <button id="ni-jump-btn" class="action-btn primary" type="button">跳转到该词条卡片 ↓</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part B: Live Dual-Electrode Coupled Physics Simulator -->
+      <div class="workbench-card simulator-panel">
+        <div class="panel-bar sim-top-bar">
+          <div class="panel-bar-title">
+            <span class="mono panel-index">PART B</span>
+            <strong>双电极耦合工艺与局部公差物理仿真器</strong>
+          </div>
+
+          <!-- 3 Textbook Presets -->
+          <div id="preset-group" class="seg-group" role="group" aria-label="典型电化学体系预设">
+            <button class="seg-btn is-active" type="button" data-preset="lfp">LFP + 人造石墨</button>
+            <button class="seg-btn" type="button" data-preset="ncm811">高镍 NCM811 + 硅碳</button>
+            <button class="seg-btn" type="button" data-preset="fastcharge">高功率快充 NCM + 快充石墨</button>
+          </div>
+        </div>
+
+        <!-- Unit & Coating Side Lossless Conversion Bar -->
+        <div class="unit-switch-strip">
+          <div class="unit-controls">
+            <div class="unit-ctrl-item">
+              <span class="unit-ctrl-label mono">CW 单位制</span>
+              <div id="unit-toggle-group" class="seg-group compact" role="group" aria-label="涂布面密度单位切换">
+                <button class="seg-btn is-active mono" type="button" data-cw-unit="mg_cm2">mg/cm²</button>
+                <button class="seg-btn mono" type="button" data-cw-unit="g_m2">g/m² (×10)</button>
+              </div>
+            </div>
+            <div class="unit-ctrl-item">
+              <span class="unit-ctrl-label mono">涂布统计口径</span>
+              <div id="side-toggle-group" class="seg-group compact" role="group" aria-label="单双面涂布口径切换">
+                <button class="seg-btn is-active" type="button" data-cw-side="single">单面涂布口径</button>
+                <button class="seg-btn" type="button" data-cw-side="double">双面总涂重 (2×单面)</button>
+              </div>
+            </div>
+          </div>
+          <div id="unit-conversion-banner" class="unit-conversion-banner mono"></div>
+        </div>
+
+        <div class="sim-grid">
+          <!-- Left Column: Sliders -->
+          <div class="sim-controls-col">
+            <!-- Cathode Controls -->
+            <div class="electrode-box cathode-box">
+              <div class="electrode-box-head">
+                <span class="electrode-tag ca-tag mono">CATHODE · 正极参数</span>
+                <span id="ca-fixed-meta" class="electrode-fixed-meta mono">ρ_true 3.50 g/cm³ · V_nom 3.20 V</span>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-label-line">
+                  <label for="sim-qs-ca"><span class="mono">q_s,ca</span> 正极活性克容量</label>
+                  <output id="val-qs-ca" class="slider-val mono" for="sim-qs-ca">158 mAh/g</output>
+                </div>
+                <input id="sim-qs-ca" type="range" min="130" max="230" step="1" value="158" />
+                <div class="slider-bounds mono"><span>130 mAh/g (锰酸锂/LFP)</span><span>230 mAh/g (超高镍/富锂)</span></div>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-label-line">
+                  <label for="sim-w-ca"><span class="mono">w_act,ca</span> 正极活性物质量占比</label>
+                  <output id="val-w-ca" class="slider-val mono" for="sim-w-ca">96.5%</output>
+                </div>
+                <input id="sim-w-ca" type="range" min="90.0" max="98.5" step="0.1" value="96.5" />
+                <div class="slider-bounds mono"><span>90.0% (高导电剂功率型)</span><span>98.5% (极限高能量型)</span></div>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-label-line">
+                  <label for="sim-cw-ca"><span class="mono">CW_ca</span> 正极涂布面密度</label>
+                  <output id="val-cw-ca" class="slider-val mono" for="sim-cw-ca">21.5 mg/cm²</output>
+                </div>
+                <input id="sim-cw-ca" type="range" min="8.0" max="32.0" step="0.1" value="21.5" />
+                <div class="slider-bounds mono">
+                  <span id="range-min-cw-ca">8.0 mg/cm² (薄涂高倍率)</span>
+                  <span id="range-max-cw-ca">32.0 mg/cm² (厚涂储能高比能)</span>
+                </div>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-label-line">
+                  <label for="sim-pd-ca"><span class="mono">PD_ca</span> 正极辊压压实密度</label>
+                  <output id="val-pd-ca" class="slider-val mono" for="sim-pd-ca">2.45 g/cm³</output>
+                </div>
+                <input id="sim-pd-ca" type="range" min="1.80" max="3.90" step="0.01" value="2.45" />
+                <div class="slider-bounds mono"><span>1.80 g/cm³</span><span>3.90 g/cm³</span></div>
+              </div>
+            </div>
+
+            <!-- Anode & Process Tolerance Controls -->
+            <div class="electrode-box anode-box">
+              <div class="electrode-box-head">
+                <span class="electrode-tag an-tag mono">ANODE &amp; TOLERANCE · 负极与涂布公差</span>
+                <span id="an-fixed-meta" class="electrode-fixed-meta mono">w_act 95.5% · ρ_true 2.22 g/cm³</span>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-label-line">
+                  <label for="sim-qs-an"><span class="mono">q_s,an</span> 负极克容量 (石墨 → 硅碳复合)</label>
+                  <output id="val-qs-an" class="slider-val mono" for="sim-qs-an">355 mAh/g</output>
+                </div>
+                <input id="sim-qs-an" type="range" min="310" max="650" step="1" value="355" />
+                <div class="slider-bounds mono"><span>310 mAh/g (快充人造石墨)</span><span>650 mAh/g (高硅掺杂硅碳)</span></div>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-label-line">
+                  <label for="sim-cw-an"><span class="mono">CW_an</span> 负极涂布面密度</label>
+                  <output id="val-cw-an" class="slider-val mono" for="sim-cw-an">10.8 mg/cm²</output>
+                </div>
+                <input id="sim-cw-an" type="range" min="4.0" max="22.0" step="0.1" value="10.8" />
+                <div class="slider-bounds mono">
+                  <span id="range-min-cw-an">4.0 mg/cm²</span>
+                  <span id="range-max-cw-an">22.0 mg/cm²</span>
+                </div>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-label-line">
+                  <label for="sim-pd-an"><span class="mono">PD_an</span> 负极辊压压实密度</label>
+                  <output id="val-pd-an" class="slider-val mono" for="sim-pd-an">1.55 g/cm³</output>
+                </div>
+                <input id="sim-pd-an" type="range" min="1.20" max="1.85" step="0.01" value="1.55" />
+                <div class="slider-bounds mono"><span>1.20 g/cm³ (高孔隙快充)</span><span>1.85 g/cm³ (石墨过压极限)</span></div>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-label-line">
+                  <label for="sim-delta"><span class="mono">±δ</span> 涂布面密度闭环波动公差</label>
+                  <output id="val-delta" class="slider-val mono" for="sim-delta">±1.5%</output>
+                </div>
+                <input id="sim-delta" type="range" min="0.5" max="5.0" step="0.1" value="1.5" />
+                <div class="slider-bounds mono"><span>±0.5% (精密狭缝+β/X射线闭环)</span><span>±5.0% (宽公差失控)</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Live Telemetry & Diagnostic Readouts -->
+          <div class="sim-telemetry-col">
+            <!-- Primary KPI Cards -->
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">名义 N/P 与最恶局部下限</div>
+                <div class="kpi-value-row mono">
+                  <span id="out-np" class="kpi-big">1.12</span>
+                  <span id="out-np-min" class="kpi-sub">N/P_min 1.08</span>
+                </div>
+                <div class="np-ruler-wrap" aria-hidden="true">
+                  <div class="np-ruler-track">
+                    <span class="np-zone np-zone-danger" title="析锂红线区 (<1.02)"></span>
+                    <span class="np-zone np-zone-safe" title="安全设计窗口 (1.02–1.20)"></span>
+                    <span class="np-zone np-zone-warn" title="冗余偏高区 (>1.20)"></span>
+                    <span id="np-marker-min" class="np-marker np-marker-min" title="局部最恶 N/P_min"></span>
+                    <span id="np-marker-nom" class="np-marker np-marker-nom" title="名义 N/P"></span>
+                  </div>
+                  <div class="np-ruler-ticks mono">
+                    <span>0.95</span>
+                    <span>1.02 红线</span>
+                    <span>1.12</span>
+                    <span>1.20</span>
+                    <span>1.30</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-label">叠片单元推演电芯级估算</div>
+                <div class="kpi-value-row mono">
+                  <span id="out-wh-kg" class="kpi-big">189 <small>Wh/kg</small></span>
+                  <span id="out-wh-l" class="kpi-sub">415 Wh/L</span>
+                </div>
+                <div id="out-areal-e" class="kpi-footnote mono">双面单元面能量 21.0 mWh/cm² (含集流体/隔膜/注液/15%壳体与18%空间冗余)</div>
+              </div>
+            </div>
+
+            <!-- Detailed Dual-Electrode Coupled Matrix -->
+            <div class="coupled-table-card">
+              <div class="coupled-table-head mono">
+                <span>耦合解算物理量</span>
+                <span>正极 (Cathode)</span>
+                <span>负极 (Anode)</span>
+              </div>
+              <div class="coupled-table-row">
+                <span class="ct-name">单面面容量 <code class="mono">Q_area</code></span>
+                <span id="out-q-ca" class="mono">3.28 mAh/cm²</span>
+                <span id="out-q-an" class="mono">3.66 mAh/cm²</span>
+              </div>
+              <div class="coupled-table-row">
+                <span class="ct-name">单面涂厚 <code class="mono">L = 10·CW/PD</code></span>
+                <span id="out-l-ca" class="mono">87.8 μm</span>
+                <span id="out-l-an" class="mono">69.7 μm</span>
+              </div>
+              <div class="coupled-table-row">
+                <span class="ct-name">双面极片总厚 (含 Al 13 / Cu 6 μm)</span>
+                <span id="out-h-ca" class="mono">188.5 μm</span>
+                <span id="out-h-an" class="mono">145.4 μm</span>
+              </div>
+              <div class="coupled-table-row">
+                <span class="ct-name">孔隙率 <code class="mono">ε = 1 − PD/ρ_true</code></span>
+                <span id="out-eps-ca" class="mono">30.0%</span>
+                <span id="out-eps-an" class="mono">30.2%</span>
+              </div>
+              <div class="coupled-table-row">
+                <span class="ct-name">迂曲度 <code class="mono">τ</code> · 有效液相电导保留 <code class="mono">κ_eff/κ_0</code></span>
+                <span id="out-tau-ca" class="mono">τ 1.83 · 16.4%</span>
+                <span id="out-tau-an" class="mono">τ 1.82 · 16.6%</span>
+              </div>
+            </div>
+
+            <!-- Proportional Stack Unit Cross-Section Thickness Gauge -->
+            <div class="stack-gauge-card">
+              <div class="stack-gauge-head">
+                <span class="mono">REPEATING STACK UNIT · 最小双面叠片重复单元厚度构成</span>
+                <strong id="stack-total-h" class="mono">357.9 μm</strong>
+              </div>
+              <div id="stack-bar-visual" class="stack-bar-visual" aria-label="叠片单元厚度比例条"></div>
+              <div class="stack-bar-legend mono">
+                <span><i class="sw-al"></i>Al箔 13μm</span>
+                <span><i class="sw-ca"></i>2×正极涂层</span>
+                <span><i class="sw-sep"></i>2×隔膜 24μm</span>
+                <span><i class="sw-an"></i>2×负极涂层</span>
+                <span><i class="sw-cu"></i>Cu箔 6μm</span>
+              </div>
+            </div>
+
+            <!-- Live Diagnostic Alert Banners -->
+            <div id="sim-diagnostics" class="sim-diagnostics" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 2 (#anatomy): MULTI-LAYER CELL CROSS-SECTION & ARCHITECTURES
+         =================================================================== -->
+    <section id="anatomy" class="codex-section" aria-labelledby="anatomy-heading">
+      <header class="section-head">
+        <div>
+          <div class="section-kicker mono">02 · CELL ANATOMY &amp; MATERIAL ARCHITECTURES</div>
+          <h2 id="anatomy-heading" class="section-title">电芯九层微观横截面解剖、化学体系与结构形态</h2>
+        </div>
+        <div id="anatomy-tabs" class="seg-group" role="tablist" aria-label="电芯解剖与体系切换">
+          <button class="seg-btn is-active" type="button" role="tab" aria-selected="true" data-anatomy-tab="blueprint">微观横截面解剖</button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-anatomy-tab="chemistries">主材化学体系对比</button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-anatomy-tab="formfactors">电芯形态与 CTP/CTB 成组</button>
+        </div>
+      </header>
+
+      <!-- Sub-tab 1: Interactive Multi-Layer Cross-Section Blueprint SVG -->
+      <div id="panel-blueprint" class="anatomy-panel">
+        <div class="blueprint-layout">
+          <div class="blueprint-stage-card">
+            <div class="blueprint-toolbar">
+              <div class="bp-hint">点击图中任意结构层或下方编号标签，探查微观尺度与失效机理</div>
+              <div id="charge-mode-toggle" class="seg-group compact" role="group" aria-label="充放电离子电子流向切换">
+                <button class="seg-btn is-active" type="button" data-flow-mode="charge">⚡ 充电态 (Charge)</button>
+                <button class="seg-btn" type="button" data-flow-mode="discharge">🔋 放电态 (Discharge)</button>
+              </div>
+            </div>
+
+            <div id="flow-mode-caption" class="flow-mode-caption mono">
+              充电态：外电源泵送 e⁻ 流向铜箔，内电路 Li⁺ 自正极脱嵌 → 穿隔膜与 SEI → 嵌入负极石墨层间
+            </div>
+
+            <!-- Precision Multi-Layer Cell Cross-Section Blueprint SVG -->
+            <div class="blueprint-svg-wrap">
+              <svg
+                id="cell-blueprint-svg"
+                class="cell-blueprint-svg"
+                viewBox="0 0 760 400"
+                role="img"
+                aria-label="锂离子电芯微观九层横截面与边缘 Overhang 阶梯解剖图"
+              >
+                <defs>
+                  <pattern id="bp-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--bp-grid-line)" stroke-width="0.6" />
+                  </pattern>
+                  <marker id="arrow-cobalt" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent)" />
+                  </marker>
+                  <marker id="arrow-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--warn-text)" />
+                  </marker>
+                </defs>
+
+                <!-- Blueprint Grid Background -->
+                <rect x="12" y="10" width="736" height="380" rx="14" fill="var(--bp-canvas)" stroke="var(--border)" />
+                <rect x="12" y="10" width="736" height="380" rx="14" fill="url(#bp-grid)" />
+
+                <!-- External Circuit Wire & e- Shuttle (Top y=28) -->
+                <g class="bp-external-circuit" pointer-events="none">
+                  <path d="M 116 120 L 116 32 L 326 32" fill="none" stroke="var(--ink-subtle)" stroke-width="1.8" stroke-dasharray="4 3" />
+                  <path d="M 434 32 L 642 32 L 642 102" fill="none" stroke="var(--ink-subtle)" stroke-width="1.8" stroke-dasharray="4 3" />
+                  <rect x="326" y="17" width="108" height="30" rx="15" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.4" />
+                  <text id="svg-circuit-device" x="380" y="36" text-anchor="middle" class="bp-mono-sm" fill="var(--ink)">恒流恒压充电机</text>
+
+                  <!-- Dynamic External Electron Arrows (JS toggles direction) -->
+                  <g id="svg-electron-flow">
+                    <line id="svg-e-left" x1="158" y1="24" x2="292" y2="24" stroke="var(--warn-text)" stroke-width="2" marker-end="url(#arrow-amber)" />
+                    <line id="svg-e-right" x1="468" y1="24" x2="602" y2="24" stroke="var(--warn-text)" stroke-width="2" marker-end="url(#arrow-amber)" />
+                    <text id="svg-e-label" x="225" y="19" text-anchor="middle" class="bp-mono-xs" fill="var(--warn-text)">外电路电子流 e⁻ →</text>
+                  </g>
+                </g>
+
+                <!-- 1. Housing / Pouch Al-Plastic Enclosure -->
+                <g class="bp-layer" data-layer="housing" tabindex="0" role="button" aria-label="1. 外壳与铝塑膜封装层">
+                  <path
+                    d="M 44 62 H 90 V 358 H 670 V 62 H 716 V 376 H 44 Z"
+                    class="bp-fill-housing"
+                  />
+                  <text x="67" y="224" text-anchor="middle" transform="rotate(-90 67 224)" class="bp-layer-tag">01 · 外壳 / 铝塑膜封装层</text>
+                  <text x="693" y="224" text-anchor="middle" transform="rotate(90 693 224)" class="bp-layer-tag">防潮阻氧 · 机械约束</text>
+                </g>
+
+                <!-- 2. Cathode Current Collector: Al Foil (y=122..350) -->
+                <g class="bp-layer" data-layer="al-foil" tabindex="0" role="button" aria-label="2. 正极集流体铝箔 Al">
+                  <rect x="96" y="122" width="42" height="228" rx="4" class="bp-fill-al" />
+                  <text x="117" y="144" text-anchor="middle" class="bp-mono-xs" fill="var(--ink)">Al</text>
+                  <text x="117" y="246" text-anchor="middle" transform="rotate(-90 117 246)" class="bp-layer-tag">02 · 正极铝箔 (12–15 μm)</text>
+                </g>
+
+                <!-- 3. Cathode Composite Coating (y=122..350, shortest height -> stepped inside anode!) -->
+                <g class="bp-layer" data-layer="cathode" tabindex="0" role="button" aria-label="3. 正极复合涂层">
+                  <rect x="140" y="122" width="150" height="228" rx="4" class="bp-fill-cathode" />
+                  <!-- Cathode Active Secondary Particles + Conductive Carbon Network -->
+                  <g class="bp-particles-ca" pointer-events="none">
+                    <circle cx="176" cy="164" r="19" />
+                    <circle cx="222" cy="158" r="16" />
+                    <circle cx="262" cy="174" r="18" />
+                    <circle cx="168" cy="214" r="17" />
+                    <circle cx="214" cy="208" r="21" />
+                    <circle cx="260" cy="222" r="16" />
+                    <circle cx="180" cy="264" r="20" />
+                    <circle cx="228" cy="262" r="17" />
+                    <circle cx="266" cy="272" r="17" />
+                    <circle cx="172" cy="312" r="16" />
+                    <circle cx="216" cy="310" r="19" />
+                    <circle cx="262" cy="316" r="15" />
+                    <!-- Conductive SP/CNT bridges -->
+                    <path d="M 140 164 L 157 164 M 195 162 L 206 159 M 238 162 L 245 170 M 140 214 L 151 214 M 185 212 L 193 210 M 235 212 L 244 218 M 140 264 L 160 264 M 200 264 L 211 263 M 245 266 L 249 270" class="bp-cnt-net" />
+                  </g>
+                  <text x="215" y="140" text-anchor="middle" class="bp-title-xs">03 · 正极复合涂层</text>
+                  <text x="215" y="342" text-anchor="middle" class="bp-mono-xs">LFP/NCM + SP/CNT + PVDF</text>
+                </g>
+
+                <!-- 4. CEI Interface Film (y=122..350) -->
+                <g class="bp-layer" data-layer="cei" tabindex="0" role="button" aria-label="4. 正极电解质界面膜 CEI">
+                  <rect x="292" y="122" width="24" height="228" rx="3" class="bp-fill-cei" />
+                  <text x="304" y="238" text-anchor="middle" transform="rotate(-90 304 238)" class="bp-layer-tag">04 · CEI 正极界面膜 (nm级放大)</text>
+                </g>
+
+                <!-- 5. Microporous Ceramic-Coated Separator (y=74..354, tallest height!) -->
+                <g class="bp-layer" data-layer="separator" tabindex="0" role="button" aria-label="5. 微孔陶瓷涂覆隔膜">
+                  <rect x="318" y="74" width="104" height="280" rx="5" class="bp-fill-sep" />
+                  <!-- Ceramic coating dots & tortuous pore channels -->
+                  <line x1="334" y1="78" x2="334" y2="350" stroke="var(--border-strong)" stroke-dasharray="3 4" />
+                  <line x1="406" y1="78" x2="406" y2="350" stroke="var(--border-strong)" stroke-dasharray="3 4" />
+                  <path d="M 320 156 Q 348 148, 370 158 T 420 154" fill="none" stroke="var(--accent)" stroke-opacity="0.32" stroke-width="2" />
+                  <path d="M 320 218 Q 350 228, 372 216 T 420 220" fill="none" stroke="var(--accent)" stroke-opacity="0.32" stroke-width="2" />
+                  <path d="M 320 284 Q 346 276, 374 286 T 420 280" fill="none" stroke="var(--accent)" stroke-opacity="0.32" stroke-width="2" />
+                  <text x="370" y="92" text-anchor="middle" class="bp-title-xs">05 · 涂覆隔膜</text>
+                  <text x="370" y="342" text-anchor="middle" class="bp-mono-xs">PE/PP + Al₂O₃ 导离子阻电子</text>
+                </g>
+
+                <!-- 6. SEI Solid Electrolyte Interphase (y=98..350, matches anode height) -->
+                <g class="bp-layer" data-layer="sei" tabindex="0" role="button" aria-label="6. 负极固体电解质界面膜 SEI">
+                  <rect x="424" y="98" width="28" height="252" rx="3" class="bp-fill-sei" />
+                  <line x1="438" y1="102" x2="438" y2="346" stroke="var(--accent)" stroke-opacity="0.35" stroke-dasharray="2 3" />
+                  <text x="438" y="230" text-anchor="middle" transform="rotate(-90 438 230)" class="bp-layer-tag">06 · SEI 双层界面膜 (LiF内层/有机外层)</text>
+                </g>
+
+                <!-- 7. Anode Composite Coating (y=98..350, overhangs cathode by +1.0~2.0 mm!) -->
+                <g class="bp-layer" data-layer="anode" tabindex="0" role="button" aria-label="7. 负极复合涂层">
+                  <rect x="454" y="98" width="164" height="252" rx="4" class="bp-fill-anode" />
+                  <!-- Layered Graphite Graphene Sheets + Si-C Spheres -->
+                  <g class="bp-particles-an" pointer-events="none">
+                    <!-- Graphite lamellar blocks -->
+                    <g transform="translate(472,148)">
+                      <rect x="0" y="0" width="52" height="28" rx="5" />
+                      <line x1="6" y1="9" x2="46" y2="9" />
+                      <line x1="6" y1="19" x2="46" y2="19" />
+                    </g>
+                    <g transform="translate(544,144)">
+                      <rect x="0" y="0" width="54" height="28" rx="5" />
+                      <line x1="6" y1="9" x2="48" y2="9" />
+                      <line x1="6" y1="19" x2="48" y2="19" />
+                    </g>
+                    <g transform="translate(476,204)">
+                      <rect x="0" y="0" width="56" height="28" rx="5" />
+                      <line x1="6" y1="9" x2="50" y2="9" />
+                      <line x1="6" y1="19" x2="50" y2="19" />
+                    </g>
+                    <g transform="translate(548,218)">
+                      <rect x="0" y="0" width="50" height="28" rx="5" />
+                      <line x1="6" y1="9" x2="44" y2="9" />
+                      <line x1="6" y1="19" x2="44" y2="19" />
+                    </g>
+                    <g transform="translate(472,272)">
+                      <rect x="0" y="0" width="54" height="28" rx="5" />
+                      <line x1="6" y1="9" x2="48" y2="9" />
+                      <line x1="6" y1="19" x2="48" y2="19" />
+                    </g>
+                    <g transform="translate(544,276)">
+                      <rect x="0" y="0" width="54" height="28" rx="5" />
+                      <line x1="6" y1="9" x2="48" y2="9" />
+                      <line x1="6" y1="19" x2="48" y2="19" />
+                    </g>
+                    <!-- Dispersed Si-C high-capacity spheres -->
+                    <circle cx="536" cy="192" r="9" class="bp-sic-dot" />
+                    <circle cx="534" cy="258" r="9" class="bp-sic-dot" />
+                  </g>
+                  <text x="536" y="116" text-anchor="middle" class="bp-title-xs">07 · 负极复合涂层</text>
+                  <text x="536" y="342" text-anchor="middle" class="bp-mono-xs">层状石墨 / Si-C + CMC/SBR</text>
+                </g>
+
+                <!-- 8. Anode Current Collector: Cu Foil (y=98..350) -->
+                <g class="bp-layer" data-layer="cu-foil" tabindex="0" role="button" aria-label="8. 负极集流体铜箔 Cu">
+                  <rect x="620" y="98" width="42" height="252" rx="4" class="bp-fill-cu" />
+                  <text x="641" y="120" text-anchor="middle" class="bp-mono-xs" fill="var(--ink)">Cu</text>
+                  <text x="641" y="236" text-anchor="middle" transform="rotate(90 641 236)" class="bp-layer-tag">08 · 负极铜箔 (4.5–8 μm)</text>
+                </g>
+
+                <!-- 9. Stepped Edge Overhang Callout Zone (y=60..124, showing Sep > Anode > Cathode!) -->
+                <g class="bp-layer is-selected" data-layer="overhang" tabindex="0" role="button" aria-label="9. 边缘 Overhang 阶梯尺寸包覆区">
+                  <rect x="136" y="56" width="486" height="66" rx="8" class="bp-fill-overhang" />
+                  <!-- Dimension step lines illustrating Separator (y=74) > Anode (y=98) > Cathode (y=122) -->
+                  <line x1="142" y1="122" x2="296" y2="122" stroke="var(--err-text)" stroke-width="2" />
+                  <line x1="450" y1="98" x2="616" y2="98" stroke="var(--ok-text)" stroke-width="2" />
+                  <line x1="318" y1="74" x2="422" y2="74" stroke="var(--accent)" stroke-width="2" />
+                  <!-- Vertical dimension arrows -->
+                  <line x1="215" y1="98" x2="215" y2="121" stroke="var(--accent)" stroke-width="1.5" />
+                  <line x1="150" y1="98" x2="452" y2="98" stroke="var(--ok-text)" stroke-width="1.1" stroke-dasharray="3 3" />
+                  <text x="218" y="73" text-anchor="middle" class="bp-overhang-title">09 · Overhang 边缘阶梯包覆区</text>
+                  <text x="218" y="90" text-anchor="middle" class="bp-mono-xs" fill="var(--accent)">负极超出正极 +1.0~2.0 mm (防边缘析锂)</text>
+                  <text x="534" y="84" text-anchor="middle" class="bp-mono-xs" fill="var(--ink-muted)">隔膜最高包覆 &gt; 负极边缘 &gt; 正极边缘</text>
+                </g>
+
+                <!-- Internal Li+ Shuttle Arrows across Cathode <-> Separator <-> Anode -->
+                <g id="svg-ion-flow" pointer-events="none">
+                  <line id="svg-li-arrow-1" x1="252" y1="192" x2="496" y2="192" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#arrow-cobalt)" />
+                  <line id="svg-li-arrow-2" x1="252" y1="252" x2="496" y2="252" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#arrow-cobalt)" />
+                  <g transform="translate(370, 192)">
+                    <circle r="11" fill="var(--accent)" />
+                    <text y="3.5" text-anchor="middle" class="bp-li-badge">Li⁺</text>
+                  </g>
+                  <g transform="translate(370, 252)">
+                    <circle r="11" fill="var(--accent)" />
+                    <text y="3.5" text-anchor="middle" class="bp-li-badge">Li⁺</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Accessible Quick-Select Layer Pill Bar -->
+            <div id="layer-pill-bar" class="layer-pill-bar" role="group" aria-label="九层解剖区域快速切换"></div>
+          </div>
+
+          <!-- Right-hand Layer Inspector -->
+          <aside id="anatomy-inspector" class="anatomy-inspector" aria-live="polite">
+            <div class="ai-top">
+              <span id="ai-badge" class="badge-chip mono">LAYER 09 · GEOMETRIC SAFETY</span>
+              <h3 id="ai-title" class="ai-title">边缘 Overhang 阶梯尺寸包覆区</h3>
+              <div id="ai-en" class="ai-en mono">Anode-to-Cathode Overhang &amp; Separator Margin</div>
+            </div>
+
+            <div class="ai-block">
+              <div class="ai-label mono">典型物理尺度</div>
+              <p id="ai-scale" class="ai-text mono"></p>
+            </div>
+
+            <div class="ai-block">
+              <div class="ai-label mono">核心电化学职责</div>
+              <p id="ai-role" class="ai-text"></p>
+            </div>
+
+            <div class="ai-block ai-risk-block">
+              <div class="ai-label mono">失控与失效风险</div>
+              <p id="ai-risk" class="ai-text"></p>
+            </div>
+
+            <div class="ai-foot">
+              <div class="ai-label mono">关联百科词条直达</div>
+              <div id="ai-cards" class="ai-card-links"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Sub-tab 2: Chemistries Comparison Matrix -->
+      <div id="panel-chemistries" class="anatomy-panel" hidden>
+        <div id="chemistry-grid" class="arch-grid"></div>
+      </div>
+
+      <!-- Sub-tab 3: Form Factors & CTP/CTB Packaging -->
+      <div id="panel-formfactors" class="anatomy-panel" hidden>
+        <div id="formfactor-grid" class="arch-grid formfactor-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 3 (#pipeline): 10-STEP MANUFACTURING PIPELINE
+         =================================================================== -->
+    <section id="pipeline" class="codex-section" aria-labelledby="pipeline-heading">
+      <header class="section-head">
+        <div>
+          <div class="section-kicker mono">03 · TEN-STEP CELL MANUFACTURING PIPELINE</div>
+          <h2 id="pipeline-heading" class="section-title">十道工序全链路控制：从浆料分散到化成定标</h2>
+        </div>
+        <p class="section-lead">
+          电芯的每一项电化学指标都在特定工序被永久「锁定」。点击任意工序节点，查看核心工艺旋钮、锁定的物理参数芯片与典型缺陷传导链。
+        </p>
+      </header>
+
+      <div class="pipeline-layout">
+        <div id="pipeline-lanes" class="pipeline-lanes"></div>
+
+        <aside id="pipeline-inspector" class="pipeline-inspector" aria-live="polite">
+          <div class="pi-nav-top">
+            <div class="pi-badges">
+              <span id="pi-step-badge" class="badge-chip mono">STEP 01</span>
+              <span id="pi-phase-badge" class="badge-chip subtle mono">前段 · 极片制造</span>
+            </div>
+            <div class="pi-step-arrows">
+              <button id="pi-prev-btn" class="pill-btn mono" type="button" aria-label="上一道工序">←</button>
+              <button id="pi-next-btn" class="pill-btn mono" type="button" aria-label="下一道工序">→</button>
+            </div>
+          </div>
+
+          <h3 id="pi-title" class="pi-title">合浆搅拌</h3>
+          <div id="pi-en" class="pi-en mono">Slurry Mixing &amp; Dispersion</div>
+
+          <div class="pi-block">
+            <div class="pi-label mono">工序物理使命</div>
+            <p id="pi-summary" class="pi-text"></p>
+          </div>
+
+          <div class="pi-block">
+            <div class="pi-label mono">核心工艺控制旋钮</div>
+            <p id="pi-control" class="pi-text"></p>
+          </div>
+
+          <div class="pi-block">
+            <div class="pi-label mono">本道工序锁定的关键指标 (点击跳转词条)</div>
+            <div id="pi-metrics" class="pi-metric-chips"></div>
+          </div>
+
+          <div class="pi-block pi-risk-box">
+            <div class="pi-label mono">典型制造缺陷与失效隐患</div>
+            <p id="pi-risks" class="pi-text"></p>
+          </div>
+
+          <button id="pi-card-btn" class="action-btn primary full-w" type="button">打开该工序完整百科词条 ↓</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 4 (#codex): SEARCHABLE 8-MODULE ENGINEERING ENCYCLOPEDIA
+         =================================================================== -->
+    <section id="codex" class="codex-section" aria-labelledby="codex-heading">
+      <header class="section-head">
+        <div>
+          <div class="section-kicker mono">04 · EIGHT-MODULE ENGINEERING CODEX</div>
+          <h2 id="codex-heading" class="section-title">八大模块工程检索词典</h2>
+        </div>
+        <div class="codex-status-bar">
+          <span id="codex-status-text" class="mono">正在载入词条库…</span>
+          <button id="codex-reset-btn" class="pill-btn mono" type="button" hidden>清除筛选条件 ×</button>
+        </div>
+      </header>
+
+      <!-- Sticky 8-Module Filter Bar -->
+      <div class="codex-filter-sticky">
+        <div id="codex-module-tabs" class="module-tabs" role="tablist" aria-label="按八大知识模块筛选词条"></div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="codex-loading" class="codex-loading mono">LOADING BATTERY CODEX DATA…</div>
+
+      <!-- Empty State -->
+      <div id="codex-empty-state" class="codex-empty-state" hidden>
+        <div class="empty-kicker mono">NO MATCHING ENTRIES · 未检索到匹配词条</div>
+        <h3 class="empty-title">没有找到同时满足当前检索词与模块筛选的词条</h3>
+        <p class="empty-desc">尝试缩短关键词、切换至「全部模块」，或直接点击下方高频工程缩写重新检索：</p>
+        <div class="empty-suggestions">
+          <button class="chip-btn mono" type="button" data-suggest-q="CW">CW 面密度</button>
+          <button class="chip-btn mono" type="button" data-suggest-q="PD">PD 压实密度</button>
+          <button class="chip-btn mono" type="button" data-suggest-q="N/P">N/P 配比</button>
+          <button class="chip-btn mono" type="button" data-suggest-q="SEI">SEI 界面膜</button>
+          <button class="chip-btn mono" type="button" data-suggest-q="DCR">DCR 直流内阻</button>
+          <button class="chip-btn mono" type="button" data-suggest-q="EIS">EIS 阻抗谱</button>
+          <button class="chip-btn mono" type="button" data-suggest-q="析锂">析锂机理</button>
+        </div>
+        <button id="empty-reset-btn" class="action-btn primary" type="button">重置全部筛选条件</button>
+      </div>
+
+      <!-- Codex Cards Grid -->
+      <div id="codex-grid" class="codex-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="codex-footer">
+    <div class="footer-inner">
+      <div class="mono">ALUSI LAB · BATTERY ENGINEERING CODEX · 公开电化学教材与工程标准机理库</div>
+      <div class="footer-links">
+        <a href="/">返回主页</a>
+        <a href="/learn/">互动课堂</a>
+        <a href="/read/">精读馆</a>
+        <a href="#workbench">回到顶部 ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/sync-state.js?v=b5e1a564"></script>
+  <script type="module" src="/battery.js?v=4d1be35f"></script>
+</body>
+</html>
