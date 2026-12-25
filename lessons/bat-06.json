@@ -77,6 +77,13 @@
       }
     }
   ],
+  "readingLink": {
+    "badge": "BATTERY ENGINEERING CODEX · 老化表征与 BMS 系统防护",
+    "title": "电池百科：SEI/析锂、dQ/dV & EIS 无损判读与 BMS 阶梯快充 Map",
+    "description": "深入检索 LLI/LAM 退化分离、热失控 T1/T2/T3 链式温区、P2D 机理仿真以及 BMS 主被动均衡与无析锂快充标定词条。",
+    "cta": "打开老化与 BMS 词典 →",
+    "href": "/battery/#knee-point"
+  },
   "quiz": [
     {
       "q": "正常工况下，扩散受限的 SEI 膜生长为什么前期容量掉得稍快、中期却越来越平缓（近似符合 √t 规律）？",

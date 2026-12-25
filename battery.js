@@ -621,6 +621,22 @@ function computeSimulatorPhysics() {
 
 function syncSimulatorControlsUI() {
   const s = state.sim;
+  // Physically constrain cathode PD slider below composite true density (PD <= ~0.85 * rho_true)
+  const pdCaSlider = document.getElementById("sim-pd-ca");
+  if (pdCaSlider) {
+    const isLfpLike = s.rhoCa <= 3.75;
+    const minPd = isLfpLike ? 1.80 : 2.40;
+    const maxPd = Number((s.rhoCa * 0.85).toFixed(2));
+    pdCaSlider.min = minPd.toFixed(2);
+    pdCaSlider.max = maxPd.toFixed(2);
+    if (s.pdCa > maxPd) s.pdCa = maxPd;
+    if (s.pdCa < minPd) s.pdCa = minPd;
+    const bounds = pdCaSlider.nextElementSibling;
+    if (bounds && bounds.classList.contains("slider-bounds")) {
+      bounds.innerHTML = `<span>${minPd.toFixed(2)} g/cm³ (低轧高孔隙)</span><span>${maxPd.toFixed(2)} g/cm³ (逼近 ρ_true 过压极限)</span>`;
+    }
+  }
+
   const setVal = (id, v) => {
     const el = document.getElementById(id);
     if (el) el.value = String(v);
@@ -1625,7 +1641,29 @@ function jumpToCard(rawId, updateHash = true) {
   return true;
 }
 
-function handleInitialOrChangedHash() {
+function handleInitialOrChangedHash(applyQueryParams = false) {
+  if (applyQueryParams) {
+    const params = new URLSearchParams(location.search);
+    const qParam = (params.get("q") || "").trim();
+    const modParam = (params.get("mod") || "").trim().toLowerCase();
+    let changed = false;
+    if (modParam && state.moduleMap.has(modParam)) {
+      state.activeModule = modParam;
+      changed = true;
+    }
+    if (qParam) {
+      state.searchQuery = qParam;
+      state.activeQuestionId = null;
+      const input = document.getElementById("codex-search");
+      if (input) input.value = qParam;
+      changed = true;
+    }
+    if (changed) {
+      renderQuickQuestions();
+      renderCodexCards();
+    }
+  }
+
   const raw = decodeURIComponent(location.hash || "").replace(/^#/, "").trim();
   if (!raw) return;
   if (["workbench", "anatomy", "pipeline", "codex"].includes(raw)) {
@@ -1919,10 +1957,10 @@ async function init() {
     updatePipelineInspector();
     renderCodexCards();
 
-    // Resolve deep-link hash (#cw, #pd, #np-ratio, etc.) on page load
+    // Resolve ?q= / ?mod= query params & deep-link hash (#cw, #pd, #np-ratio) on page load
     requestAnimationFrame(() => {
       drawCausalEdges();
-      handleInitialOrChangedHash();
+      handleInitialOrChangedHash(true);
     });
   } catch (err) {
     const loadingEl = document.getElementById("codex-loading");

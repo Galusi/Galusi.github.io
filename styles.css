@@ -207,15 +207,23 @@ select option {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-links::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-links a {
-  padding: 6px 13px;
+  padding: 6px 11px;
   border-radius: var(--r-pill);
   text-decoration: none;
   font-size: 13.5px;
   font-weight: 500;
+  white-space: nowrap;
   color: var(--ink-muted);
   transition: color 0.16s ease, background-color 0.16s ease;
 }

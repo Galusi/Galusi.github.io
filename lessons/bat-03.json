@@ -85,6 +85,13 @@
       }
     }
   ],
+  "readingLink": {
+    "badge": "BATTERY ENGINEERING CODEX · 电性能与 BMS 状态词典",
+    "title": "电池百科：三大极化、DCR/ACIR、HPPC 脉冲与 SOP 功率脉谱",
+    "description": "系统检索 1 kHz ACIR 与脉冲 DCR 的物理分野、库仑效率复利公式，以及 BMS 如何协同 EKF 与 SOP 包络管理可用功率。",
+    "cta": "检索 DCR 与极化词条 →",
+    "href": "/battery/#dcr-acir"
+  },
   "quiz": [
     {
       "q": "当一颗电芯的放电倍率从 1C 提高到 3C（假设直流内阻 DCIR 近似不变），电芯内部的瞬时欧姆焦耳发热功率会变成原来的几倍？",

@@ -79,6 +79,13 @@
       }
     }
   ],
+  "readingLink": {
+    "badge": "BATTERY ENGINEERING CODEX · 四大主材与成组矩阵",
+    "title": "电池百科：LFP / LMFP / 三元正极、硅碳负极与电芯形态全表",
+    "description": "横向对比六大主材体系的实测克容量、真密度、典型压实密度 PD，以及圆柱全极耳、方形铝壳、软包与 CTP/CTB 成组取舍。",
+    "cta": "查阅材料与结构百科 →",
+    "href": "/battery/#lfp-lmfp"
+  },
   "quiz": [
     {
       "q": "磷酸铁锂（LFP）相比高镍三元（NCM811）热稳定性更高的最核心微观原因是？",

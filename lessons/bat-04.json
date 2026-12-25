@@ -79,6 +79,13 @@
       }
     }
   ],
+  "readingLink": {
+    "badge": "BATTERY ENGINEERING CODEX · 双电极耦合推演台",
+    "title": "电池百科：克容量 q_s · 涂布 CW · 压实 PD 因果图谱与实时仿真器",
+    "description": "支持 mg/cm² ⇄ g/m² 与单/双面口径无损换算，交互推演四级因果节点、孔隙迂曲度、涂布公差局部最恶 N/P_min 与叠片比能量。",
+    "cta": "进入极片耦合推演台 →",
+    "href": "/battery/#workbench"
+  },
   "quiz": [
     {
       "q": "当极片压实密度提高导致孔隙率 ε 从 35% 下降到 20% 时，根据 Bruggeman 关系 κ_eff / κ_0 = ε^1.5，孔隙内电解液的有效离子电导率大约会如何变化？",

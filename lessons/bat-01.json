@@ -82,6 +82,13 @@
       }
     }
   ],
+  "readingLink": {
+    "badge": "BATTERY ENGINEERING CODEX · 配套交互解剖与检索",
+    "title": "电池百科：九层微观横截面解剖与充放电穿梭蓝图",
+    "description": "在交互式电芯横截面 SVG 中逐层点击探查铝箔、正极涂层、CEI/SEI、涂覆隔膜、铜箔及边缘 Overhang 包覆几何，并检索克容量与 OCV 核心词条。",
+    "cta": "打开电芯解剖蓝图 →",
+    "href": "/battery/#anatomy"
+  },
   "quiz": [
     {
       "q": "在锂离子电池内部，隔膜与电解液的组合必须同时满足哪两个关键物理属性？",
