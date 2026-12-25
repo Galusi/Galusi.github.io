@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>动力电池工程知识站 — ALUSI LAB</title>
-  <meta name="description" content="从克容量、涂布面密度 CW 与压实密度 PD 的手算直觉，到电芯九层结构、十道制造工序与 BMS 管理的系统知识站。" />
+  <meta name="description" content="可触摸的动力电池物理图解与工程检索站：极片涂布 CW 与压实 PD 微观动态截面、LFP vs 三元电压平台误差仪、dQ/dV & EIS 老化示波器及 68 词条分级词典。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
   <script>
     (function () {
@@ -14,11 +14,11 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/battery.css?v=b60f480c" />
+  <link rel="stylesheet" href="/battery.css?v=da23edd4" />
   <link rel="preload" as="fetch" crossorigin="anonymous" href="/battery-codex.json" />
 </head>
 <body class="bat-body">
-  <!-- Top Navigation Bar -->
+  <!-- Sticky Topbar -->
   <header class="bat-topbar">
     <div class="tb-left">
       <button id="rail-toggle-btn" class="icon-btn mobile-only" type="button" aria-label="展开知识目录" aria-expanded="false">
@@ -74,22 +74,25 @@
     </div>
   </header>
 
-  <!-- Two-Column Knowledge Workspace -->
+  <!-- Main Workspace -->
   <div class="bat-workspace">
     <!-- Left Persistent Knowledge Tree Rail -->
     <aside id="knowledge-rail" class="knowledge-rail" aria-label="动力电池知识目录树">
       <div class="rail-inner">
         <div class="rail-group">
-          <div class="rail-group-title">全局与主线导读</div>
-          <nav id="rail-guides-nav" class="rail-nav" aria-label="核心主线导读"></nav>
+          <div class="rail-group-title">主线物理图解导读</div>
+          <nav id="rail-guides-nav" class="rail-nav" aria-label="主线物理图解导读"></nav>
         </div>
 
         <div class="rail-divider" role="separator"></div>
 
         <div class="rail-group">
           <div class="rail-group-head">
-            <span class="rail-group-title">八大模块速查词典</span>
-            <button id="rail-all-dict-btn" class="rail-text-action mono" type="button">全部 68</button>
+            <span class="rail-group-title">分级速查词典</span>
+            <div style="display:flex;gap:4px;">
+              <button id="rail-core-dict-btn" class="rail-text-action mono" type="button" title="新手先看最核心的 16 个基础参数">必懂 16</button>
+              <button id="rail-all-dict-btn" class="rail-text-action mono" type="button">全 68</button>
+            </div>
           </div>
           <nav id="rail-modules-nav" class="rail-tree" aria-label="八大模块词条索引"></nav>
         </div>
@@ -101,12 +104,30 @@
     <!-- Right Focused Editorial & Interactive Stage -->
     <main id="main-stage" class="main-stage" tabindex="-1">
       <div id="stage-content" class="stage-content">
-        <div class="stage-loading">正在载入动力电池知识库…</div>
+        <div class="stage-loading">正在载入动力电池物理图解与词典…</div>
       </div>
     </main>
   </div>
 
+  <!-- Non-Disruptive Right-Side Term Peek Drawer (keeps reading scroll position intact!) -->
+  <div id="peek-scrim" class="peek-scrim" hidden></div>
+  <aside id="peek-drawer" class="peek-drawer" aria-label="词条速览抽屉" aria-hidden="true">
+    <header class="peek-header">
+      <div id="peek-tier-wrap" class="peek-tier-wrap"></div>
+      <div class="peek-header-actions">
+        <button id="peek-expand-btn" class="quiet-btn mono" type="button" title="切换为独立全屏词条页">全屏阅读 ↗</button>
+        <button id="peek-note-btn" class="quiet-btn" type="button" title="摘录至随手记">摘录</button>
+        <button id="peek-close-btn" class="peek-close-btn" type="button" aria-label="关闭速览抽屉">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div id="peek-body" class="peek-body"></div>
+  </aside>
+
   <script src="/sync-state.js?v=b5e1a564"></script>
-  <script type="module" src="/battery.js?v=1050c96b"></script>
+  <script type="module" src="/battery.js?v=b3b60fa0"></script>
 </body>
 </html>
