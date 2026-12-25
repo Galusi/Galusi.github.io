@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2026-12-24T03:02:07.222Z",
+  "updatedAt": "2026-12-25T03:02:30.000Z",
   "issues": [
+    {
+      "date": "2026-12-25",
+      "title": "GitHub 精选 · 2026-12-25",
+      "items": [
+        {
+          "repo": "stablyai/orca",
+          "url": "https://github.com/stablyai/orca",
+          "stars": "211.2k",
+          "gain": "今日 +3,035",
+          "category": "AI AGENT / 效率工具",
+          "summary": "支持使用个人订阅（Claude Code、Grok、Agy、Codex 等）并发调度多智能体编排的开源平台，覆盖桌面、移动端与远程运行时，适合跨设备统筹多 Agent 编码与自动化任务。"
+        },
+        {
+          "repo": "anthropics/sandbox-runtime",
+          "url": "https://github.com/anthropics/sandbox-runtime",
+          "stars": "8.4k",
+          "gain": "今日 +435",
+          "category": "AI AGENT / 安全沙箱",
+          "summary": "Anthropic 开源的轻量级 OS 级沙箱运行时，无需容器即可对任意进程强制实施文件系统与网络访问限制，非常适合用于 AI Agent 工具执行权限隔离与平台安全防护。"
+        },
+        {
+          "repo": "zhangzjn/ADer",
+          "url": "https://github.com/zhangzjn/ADer",
+          "stars": "352",
+          "gain": "日均 +0.3",
+          "category": "工业视觉 / 缺陷检测",
+          "summary": "ICCV ADFM'25 开源的 PyTorch 工业视觉异常检测综合工具箱，统一集成多种主流工业数据集与 SOTA 检测/定位算法，方便在极片与焊点缺陷质检中快速开展基线对比与选型。"
+        },
+        {
+          "repo": "meta-pytorch/botorch",
+          "url": "https://github.com/meta-pytorch/botorch",
+          "stars": "3.7k",
+          "gain": "日均 +1.2",
+          "category": "科学计算 / 贝叶斯优化",
+          "summary": "Meta 开源的 PyTorch 贝叶斯优化核心框架，支持高维多目标、复杂工艺约束与 GPU 加速代理模型寻优，可直接服务于电芯多因子耦合参数优化与自动化实验迭代。"
+        },
+        {
+          "repo": "louislam/dockge",
+          "url": "https://github.com/louislam/dockge",
+          "stars": "25.0k",
+          "gain": "日均 +21.6",
+          "category": "HOMELAB / 树莓派",
+          "summary": "Uptime Kuma 作者打造的轻量级自托管 docker compose.yaml 栈管理面板，响应迅速且保留磁盘原生 YAML 配置不绑架结构，非常适合在树莓派 5（8GB + NVMe）上日常编排容器。"
+        }
+      ]
+    },
     {
       "date": "2026-12-24",
       "title": "GitHub 精选 · 2026-12-24",
