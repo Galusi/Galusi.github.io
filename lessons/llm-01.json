@@ -99,6 +99,13 @@
       }
     }
   ],
+  "readingLink": {
+    "badge": "AI CHRONICLE · 2017→2026 八大能力交互星图",
+    "title": "AI 图鉴：2017→2026 五大代际拐点 × 八大工程能力演进矩阵",
+    "description": "在二维时间与能力坐标系中点亮每一代技术突破、现役基石与早期过渡方案，一站式检索 GRPO、MCP、Skills、Computer Use 与沙盒评测。",
+    "cta": "打开 AI 能力演进星图 →",
+    "href": "/ai/#overview"
+  },
   "quiz": [
     {
       "q": "根据 Chinchilla Scaling Law，当预训练总算力预算 C 固定时，以下哪种做法最符合算力利用最优原则？",

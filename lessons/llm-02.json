@@ -99,6 +99,13 @@
       }
     }
   ],
+  "readingLink": {
+    "badge": "AI CHRONICLE · 200K 上下文预算与慢思考仿真仪",
+    "title": "AI 图鉴：上下文腐烂（Context Rot）、前缀缓存跳崖与慢思考预算推演台",
+    "description": "亲手拨动工具挂载量、历史轮数与思考预算滑块，实时观察 200K 窗口信噪比衰减、Prefix Cache 命中率与首字延迟（TTFT）跳变。",
+    "cta": "打开上下文与推理仿真仪 →",
+    "href": "/ai/#context-simulator"
+  },
   "quiz": [
     {
       "q": "为什么推理大模型（如 DeepSeek-R1 等）在 SFT 之后，还要对数学和代码任务引入 GRPO 等可验证奖励的强化学习（RLVR）？",

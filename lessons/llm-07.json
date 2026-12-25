@@ -96,6 +96,13 @@
       }
     }
   ],
+  "readingLink": {
+    "badge": "AI CHRONICLE · 编排决策、微沙盒与真实环境评测",
+    "title": "AI 图鉴：Workflow vs 自主 Agent 选型仪、OS 微沙盒与 SWE-bench / Pass^k 闭环评测",
+    "description": "交互式推演单次成功率 p 在连续 k 次交付下的 Pass^k 衰减曲线，并对比 LangGraph、OpenAI Agents SDK、Promptfoo 与 Inspect AI 开源栈。",
+    "cta": "打开编排与评测仿真台 →",
+    "href": "/ai/#harness-evals"
+  },
   "quiz": [
     {
       "q": "以下哪种场景最应该拆分为多 Agent（如 Orchestrator-Worker），而不是勉强塞进单 Agent？",

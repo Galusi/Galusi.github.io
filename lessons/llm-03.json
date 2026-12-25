@@ -97,6 +97,13 @@
       }
     }
   ],
+  "readingLink": {
+    "badge": "AI CHRONICLE · 四层记忆架构与开源记忆栈横评",
+    "title": "AI 图鉴：从朴素 RAG、Karpathy LLM Wiki 到四层记忆与开源选型（Mem0 / Letta / Graphiti）",
+    "description": "横向对比向量切片、混合重排、知识图谱与文件化编译记忆的适用边界，并查阅主流开源记忆框架选型表。",
+    "cta": "查阅记忆与知识架构图鉴 →",
+    "href": "/ai/#memory-tooling"
+  },
   "quiz": [
     {
       "q": "面对“某故障的根因组件由谁维护？”这类跨文档多跳问题，传统单次向量 RAG 为什么经常检索失败？",

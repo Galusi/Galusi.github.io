@@ -547,10 +547,25 @@
       .catch(() => {});
     return batteryIndexPromise;
   }
+
+  let allAiCards = [];
+  let aiIndexPromise = null;
+  function ensureAiIndex() {
+    if (aiIndexPromise) return aiIndexPromise;
+    aiIndexPromise = fetch("/ai-codex.json")
+      .then((r) => (r.ok ? r.json() : { cards: [] }))
+      .then((data) => {
+        allAiCards = data.cards || [];
+        if (cmdModal && !cmdModal.hidden) renderCmds(cmdInput.value);
+      })
+      .catch(() => {});
+    return aiIndexPromise;
+  }
+
   if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(() => ensureBatteryIndex(), { timeout: 3000 });
+    window.requestIdleCallback(() => { ensureBatteryIndex(); ensureAiIndex(); }, { timeout: 3000 });
   } else {
-    setTimeout(ensureBatteryIndex, 1800);
+    setTimeout(() => { ensureBatteryIndex(); ensureAiIndex(); }, 1800);
   }
 
   // 5. Command Palette (/ or Cmd+K)
@@ -567,6 +582,9 @@
       { label: "切换实验台：05 无监督聚类（K-Means vs DBSCAN）", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("cluster"); location.hash = "#lab"; } },
       { label: "切换实验台：06 一维高斯过程与贝叶斯优化（GP + UCB）", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("bo"); location.hash = "#lab"; } },
       { label: "进入互动课堂（4 门系统机理课 + 真 Python 沙盒）", tag: "LEARN", run: () => { location.href = "/learn/"; } },
+      { label: "进入 AI 演进与能力图鉴（2017→2026 时间轴 × 八大能力星图 + 64 词条）", tag: "AI", run: () => { location.href = "/ai/"; } },
+      { label: "AI 图鉴：200K 上下文预算、Prefix Cache 与 Context Rot 仿真仪", tag: "AI", run: () => { location.href = "/ai/#context-simulator"; } },
+      { label: "AI 图鉴：Computer Use 四代环境交互对比沙盒（Vision Pixel vs AXTree vs CLI/MCP）", tag: "AI", run: () => { location.href = "/ai/#cua-sandbox"; } },
       { label: "进入电池工程百科（CW/PD/NP 极片耦合推演台 + 电芯剖面 + 系统检索）", tag: "BATTERY", run: () => { location.href = "/battery/"; } },
       { label: "电池百科：极片-电芯参数耦合实时推演台（克容量 / CW / PD / 孔隙率 / N/P）", tag: "BATTERY", run: () => { location.href = "/battery/#workbench"; } },
       { label: "进入交互式知识图谱（机器学习 / 大数据 / 工业视觉 / 动力电池）", tag: "ATLAS", run: () => { window.open("https://galusi.github.io/atlas/", "_blank", "noopener,noreferrer"); } },
@@ -602,6 +620,16 @@
     }
     for (const n of allNotes) {
       base.push({ label: `阅读 NO.${n.issue} · ${n.title}`, tag: "NOTE", run: () => openReader(n) });
+    }
+    for (const ac of allAiCards) {
+      const aliasStr = Array.isArray(ac.aliases) && ac.aliases.length ? ` (${ac.aliases.slice(0, 2).join(" / ")})` : "";
+      base.push({
+        label: `AI 图鉴 [${ac.abbr}] · ${ac.titleZh} — ${ac.titleEn}${aliasStr}`,
+        searchText: `${ac.id} ${ac.abbr} ${ac.titleZh} ${ac.titleEn} ${(ac.aliases || []).join(" ")} ${ac.intuition || ""} ${ac.casesAndRepos || ""}`.toLowerCase(),
+        hideOnEmpty: true,
+        tag: "AI",
+        run: () => { location.href = `/ai/#${encodeURIComponent(ac.id)}`; },
+      });
     }
     for (const bc of allBatteryCards) {
       const aliasStr = Array.isArray(bc.aliases) && bc.aliases.length ? ` (${bc.aliases.slice(0, 2).join(" / ")})` : "";
@@ -640,6 +668,7 @@
 
   function openCmd() {
     ensureBatteryIndex();
+    ensureAiIndex();
     cmdModal.hidden = false;
     cmdInput.value = "";
     renderCmds("");

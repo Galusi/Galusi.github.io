@@ -92,6 +92,13 @@
       }
     }
   ],
+  "readingLink": {
+    "badge": "AI CHRONICLE · 工具协议与渐进式披露解剖",
+    "title": "AI 图鉴：Tool Call、MCP 总线、Skills 三级按需加载与 CodeAct 防呆设计",
+    "description": "交互式拆解为什么急切挂载 50 个 MCP 工具会撑爆上下文，以及 Skills 三级渐进披露如何把常驻开销压到百余 Token。",
+    "cta": "打开 MCP 与 Skills 交互导读 →",
+    "href": "/ai/#memory-tooling"
+  },
   "quiz": [
     {
       "q": "关于大模型 Function Calling / Tool Use 的底层机制，以下哪项描述是准确的？",
