@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2026-12-25T03:02:30.000Z",
+  "updatedAt": "2026-12-26T03:03:00.000Z",
   "issues": [
+    {
+      "date": "2026-12-26",
+      "title": "GitHub 精选 · 2026-12-26",
+      "items": [
+        {
+          "repo": "pydantic/monty",
+          "url": "https://github.com/pydantic/monty",
+          "stars": "10.3k",
+          "gain": "今日 +294",
+          "category": "AI AGENT / 安全沙箱",
+          "summary": "Pydantic 团队用 Rust 编写的安全 Python 沙箱，专为隔离执行 AI Agent 生成的代码而设计；毫秒级启动且免容器开销，适合纳入 Agent 工具执行隔离与平台安全防护链路。"
+        },
+        {
+          "repo": "thesysdev/openui",
+          "url": "https://github.com/thesysdev/openui",
+          "stars": "26.1k",
+          "gain": "今日 +354",
+          "category": "AI AGENT / 生成式 UI",
+          "summary": "开源的生成式 UI（Generative UI）开放标准与组件渲染协议，支持让大模型直接输出结构化交互看板、表单与图表组件，非常契合 AI 平台自定义工作台的动态界面生成场景。"
+        },
+        {
+          "repo": "luow23/INP-Former",
+          "url": "https://github.com/luow23/INP-Former",
+          "stars": "338",
+          "gain": "日均 +0.5",
+          "category": "工业视觉 / 缺陷检测",
+          "summary": "CVPR 2025 开源的通用工业异常检测框架，直接从单张待测图像内部提取固有正常原型进行对比定位，无需重度依赖外部正常样本库，适合迁移至极片与焊点小样本表面缺陷质检。"
+        },
+        {
+          "repo": "wang-fujin/PINN4SOH",
+          "url": "https://github.com/wang-fujin/PINN4SOH",
+          "stars": "521",
+          "gain": "日均 +0.4",
+          "category": "电池研发 / 科学计算",
+          "summary": "基于物理信息神经网络（PINN）的锂电池健康状态（SOH）预测开源框架，将电化学衰减经验规律融入 PyTorch 损失约束，兼顾小样本泛化性与机理可解释性，契合电芯寿命与性能建模。"
+        },
+        {
+          "repo": "AdguardTeam/AdGuardHome",
+          "url": "https://github.com/AdguardTeam/AdGuardHome",
+          "stars": "39.6k",
+          "gain": "日均 +10.3",
+          "category": "HOMELAB / 软路由",
+          "summary": "Go 编写的轻量级全网广告拦截与加密 DNS（DoH/DoT）服务器，支持直观 Web 面板分设备审计与自定义过滤规则，非常适合直接跑在树莓派 5（8GB + NVMe）或 GL-MT3000 软路由上。"
+        }
+      ]
+    },
     {
       "date": "2026-12-25",
       "title": "GitHub 精选 · 2026-12-25",
