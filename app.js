@@ -13,21 +13,37 @@
     setTheme(cur === "ink" ? "paper" : "ink");
   });
 
-  // 2. Live Beijing Clock
-  const clockEl = document.getElementById("live-clock");
-  function updateClock() {
-    const now = new Date();
-    const fmt = new Intl.DateTimeFormat("zh-CN", {
-      timeZone: "Asia/Shanghai",
-      hour12: false,
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    }).format(now);
-    clockEl.textContent = fmt;
+  // 2. Mobile Navigation Drawer & Live Academy Progress Hydration
+  const mobileNavBtn = document.getElementById("mobile-nav-btn");
+  const mobileNavDrawer = document.getElementById("mobile-nav-drawer");
+  if (mobileNavBtn && mobileNavDrawer) {
+    mobileNavBtn.addEventListener("click", () => {
+      const nextOpen = mobileNavDrawer.hidden;
+      mobileNavDrawer.hidden = !nextOpen;
+      mobileNavBtn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+    });
+    mobileNavDrawer.addEventListener("click", (e) => {
+      if (e.target.closest("a")) {
+        mobileNavDrawer.hidden = true;
+        mobileNavBtn.setAttribute("aria-expanded", "false");
+      }
+    });
   }
-  updateClock();
-  setInterval(updateClock, 1000);
+
+  function refreshLocalLearnProgress(totalCount = 31) {
+    try {
+      const raw = localStorage.getItem("alusi-learn-done");
+      const doneArr = raw ? JSON.parse(raw) : [];
+      const doneCount = Array.isArray(doneArr) ? doneArr.length : 0;
+      const badge = document.getElementById("learn-progress-badge");
+      const heroSub = document.getElementById("hero-stat-lessons-sub");
+      if (doneCount > 0) {
+        if (badge) badge.textContent = `已掌握 ${doneCount}/${totalCount} 讲`;
+        if (heroSub) heroSub.textContent = `真 Python 互动课（已掌握 ${doneCount}/${totalCount}）`;
+      }
+    } catch {}
+  }
+  refreshLocalLearnProgress(31);
 
   // 3. Tool tabs
   const toolTabs = document.querySelectorAll(".tool-tab");
@@ -430,7 +446,7 @@
   let activeCat = "ALL";
   const notesList = document.getElementById("notes-list");
   const filterWrap = document.getElementById("note-filters");
-  const readingShelf = document.getElementById("reading-shelf");
+  const readingShelfList = document.getElementById("reading-shelf-list");
 
   const READ_BASE = window.ALUSI_READ_BASE || "/read/";
 
@@ -446,32 +462,17 @@
     .then((r) => (r.ok ? r.json() : { readings: [] }))
     .then((data) => {
       allReadings = data.readings || [];
-      if (!allReadings.length || !readingShelf) return;
-      readingShelf.hidden = false;
-      readingShelf.innerHTML = `
-        <div class="shelf-kicker mono">
-          <span>DEEP READING SHELF · 预设英文原文双语精读（${allReadings.length} 篇）</span>
-          <span>FULL-SCREEN · TUFTE NOTES</span>
-        </div>
-        <div class="shelf-grid">
-          ${allReadings
-            .map(
-              (r) => `
-            <a class="shelf-item" href="${READ_BASE}?id=${encodeURIComponent(r.id)}">
-              <div>
-                <div class="shelf-meta mono">NO.${escapeHtml(r.issue)} · ${escapeHtml(r.category)} · ${escapeHtml(r.publishedDate)}</div>
-                <h3 class="shelf-title-en">${escapeHtml(r.titleEn)}</h3>
-                <p class="shelf-title-zh">${escapeHtml(r.titleZh)}</p>
-              </div>
-              <div class="shelf-foot mono">
-                <span>${escapeHtml(r.author)} · ${escapeHtml(r.readTime)}</span>
-                <span>全屏精读 ↗</span>
-              </div>
-            </a>`
-            )
-            .join("")}
-        </div>
-      `;
+      if (!allReadings.length || !readingShelfList) return;
+      readingShelfList.innerHTML = allReadings
+        .map(
+          (r) => `
+          <a class="pillar-row-link" href="${READ_BASE}?id=${encodeURIComponent(r.id)}">
+            <span class="mono pillar-code">NO.${escapeHtml(r.issue)}</span>
+            <span>${escapeHtml(r.titleEn)}</span>
+            <span class="mono pillar-count">${escapeHtml((r.publishedDate || "").slice(0, 4))}</span>
+          </a>`
+        )
+        .join("");
     })
     .catch(() => {});
 
@@ -531,6 +532,8 @@
     .then((r) => (r.ok ? r.json() : { tracks: [] }))
     .then((data) => {
       allCourses = data.tracks || [];
+      const totalLessons = allCourses.reduce((acc, c) => acc + (c.stages || []).reduce((s, st) => s + (st.lessons || []).length, 0), 0);
+      if (totalLessons > 0) refreshLocalLearnProgress(totalLessons);
     })
     .catch(() => {});
 
@@ -666,19 +669,23 @@
     }
   }
 
-  function openCmd() {
+  function openCmd(initialQuery = "") {
     ensureBatteryIndex();
     ensureAiIndex();
     cmdModal.hidden = false;
-    cmdInput.value = "";
-    renderCmds("");
+    cmdInput.value = initialQuery;
+    renderCmds(initialQuery);
     setTimeout(() => cmdInput.focus(), 10);
   }
   function closeCmd() {
     cmdModal.hidden = true;
   }
 
-  document.getElementById("cmd-trigger").addEventListener("click", openCmd);
+  document.getElementById("cmd-trigger").addEventListener("click", () => openCmd(""));
+  document.getElementById("hero-search-trigger")?.addEventListener("click", () => openCmd(""));
+  document.querySelectorAll("[data-quick-cmd]").forEach((btn) => {
+    btn.addEventListener("click", () => openCmd(btn.dataset.quickCmd || ""));
+  });
   cmdInput.addEventListener("input", () => renderCmds(cmdInput.value));
   cmdModal.addEventListener("click", (e) => {
     if (e.target === cmdModal) closeCmd();
@@ -719,7 +726,7 @@
           <div class="radar-card-top">
             <span class="radar-cat mono">${escapeHtml(item.category || "TECH")}</span>
             <div class="radar-badges mono">
-              ${item.stars ? `<span class="star-badge">★ ${escapeHtml(item.stars)}</span>` : ""}
+              ${item.stars ? `<span class="star-badge"><svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:3px;"><path d="M8 1.5l1.95 4.08 4.5.62-3.27 3.14.79 4.46L8 11.68l-3.97 2.12.79-4.46L1.55 6.2l4.5-.62L8 1.5z"/></svg>${escapeHtml(item.stars)}</span>` : ""}
               ${item.gain ? `<span class="gain-badge">${escapeHtml(item.gain)}</span>` : ""}
             </div>
           </div>
@@ -728,7 +735,7 @@
         </div>
         <div class="radar-foot mono">
           <span>${escapeHtml(issue.date)}</span>
-          <span>GITHUB ↗</span>
+          <span>GitHub 仓库</span>
         </div>
       `;
       radarGrid.appendChild(a);
@@ -775,6 +782,6 @@
     const domainEl = document.getElementById("colophon-domain");
     const runtimeEl = document.getElementById("colophon-runtime");
     if (domainEl) domainEl.textContent = "galusi.github.io";
-    if (runtimeEl) runtimeEl.textContent = "MODERN RESEARCH STUDIO · GITHUB PAGES MIRROR";
+    if (runtimeEl) runtimeEl.textContent = "INTERACTIVE SYSTEMS & ENGINEERING LAB · GITHUB PAGES MIRROR";
   }
 })();

@@ -33,7 +33,7 @@
   let pointerDown = false;
 
   function isInk() {
-    return document.documentElement.getAttribute("data-theme") === "ink";
+    return Boolean(tileEl?.hasAttribute("data-dark-scope")) || document.documentElement.getAttribute("data-theme") === "ink";
   }
 
   function palette() {

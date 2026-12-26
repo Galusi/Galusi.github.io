@@ -3,108 +3,160 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ALUSI LAB — Modern Research Studio</title>
-  <meta name="description" content="ALUSI LAB — 4 门交互式系统机理课堂、6 合 1 算法与 AI 实验画布、双语原文精读馆与零上传本地极客工具箱。" />
+  <title>ALUSI LAB — 交互式工程机理与 AI 系统实验台</title>
+  <meta name="description" content="ALUSI LAB — 横向贯通 AI Agent 演进图鉴（64 词条 + 5 台仿真仪）与动力电池工程百科（68 词条 + 3 台电化学仪器），纵向配套 4 门真 Python 互动机理课、双语原文精读与本地极客工具。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/styles.css?v=756e525a" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("alusi-theme") || "paper";
+        document.documentElement.setAttribute("data-theme", t === "ink" ? "ink" : "paper");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css?v=4585ee7b" />
   <link rel="preload" as="fetch" crossorigin="anonymous" href="/notes.json" />
   <link rel="preload" as="fetch" crossorigin="anonymous" href="/readings-index.json" />
   <link rel="preload" as="fetch" crossorigin="anonymous" href="/lessons/curriculum.json" />
 </head>
 <body>
-  <!-- Floating Glass Pill Navigation -->
+  <!-- Sticky Top Navigation -->
   <div class="nav-dock-wrap">
     <header class="nav-pill">
-      <a href="#top" class="brand" aria-label="ALUSI LAB Home">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-name">ALUSI LAB</span>
-      </a>
+      <div class="nav-left">
+        <button id="mobile-nav-btn" class="icon-menu-btn" type="button" aria-label="展开站点导航" aria-expanded="false">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3 5.5H17M3 10H17M3 14.5H12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <a href="#top" class="brand" aria-label="ALUSI LAB 首页">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">ALUSI LAB</span>
+        </a>
+      </div>
 
       <nav class="nav-links" aria-label="主导航">
-        <a href="#lab">实验室</a>
-        <a href="#toolkit">工具箱</a>
-        <a href="#notes">拆解志</a>
-        <a href="#radar">雷达</a>
-        <a href="/learn/" class="nav-link-accent">互动课堂</a>
-        <a href="/ai/" class="nav-link-accent">AI 图鉴</a>
-        <a href="/battery/" class="nav-link-accent">电池百科</a>
-        <a href="/read/" class="nav-link-accent">精读馆</a>
-        <a href="https://galusi.github.io/atlas/" class="nav-link-accent" target="_blank" rel="noopener noreferrer">知识图谱</a>
-        <a href="/draft/">草稿本</a>
+        <a href="#systems">知识体系</a>
+        <a href="/ai/">AI 图鉴</a>
+        <a href="/battery/">电池百科</a>
+        <a href="/learn/">互动课堂</a>
+        <a href="#notes">拆解与雷达</a>
+        <a href="#toolkit">工具与草稿</a>
       </nav>
 
       <div class="nav-actions">
-        <button id="cmd-trigger" class="pill-btn" type="button" title="快捷键 / 或 ⌘K">
-          <span class="mono key-cap">⌘K</span>
-          <span class="hide-sm">搜索</span>
+        <button id="cmd-trigger" class="nav-search-btn" type="button" title="全局检索快捷键 / 或 ⌘K">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="8.75" cy="8.75" r="5.5" stroke="currentColor" stroke-width="1.7" />
+            <path d="M13 13L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <span class="nav-search-placeholder">搜 AI / 电池 / 课程…</span>
+          <kbd class="mono key-cap">⌘K</kbd>
         </button>
-        <button id="theme-toggle" class="pill-btn theme-btn" type="button" aria-label="切换浅色/深色主题">
+        <button id="theme-toggle" class="pill-btn theme-btn" type="button" aria-label="切换浅色与深色主题">
           <span class="theme-dot" aria-hidden="true"></span>
           <span id="theme-label" class="mono">INK</span>
         </button>
       </div>
     </header>
+
+    <!-- Mobile Dropdown Navigation -->
+    <nav id="mobile-nav-drawer" class="mobile-nav-drawer" aria-label="移动端导航" hidden>
+      <a href="#systems">知识与课堂全景</a>
+      <a href="/ai/">AI 演进与能力图鉴</a>
+      <a href="/battery/">动力电池工程百科</a>
+      <a href="/learn/">4 门互动机理课堂</a>
+      <a href="/read/">双语原文精读馆</a>
+      <a href="https://galusi.github.io/atlas/" target="_blank" rel="noopener noreferrer">学科知识图谱 Atlas</a>
+      <a href="#notes">技术拆解志与开源雷达</a>
+      <a href="#toolkit">本地极客工具箱</a>
+      <a href="/draft/">跨设备私密草稿本</a>
+    </nav>
   </div>
 
   <div class="page-frame">
     <main id="top">
-      <!-- Bento Grid Hero: Research Intro + Interactive Physics Studio -->
+      <!-- Section 1: Hero Bento (7 cols Editorial + Search + Telemetry | 5 cols Dark Precision Oscilloscope) -->
       <section id="lab" class="section hero-bento">
-        <!-- Main Bento Tile (7 cols) -->
         <div class="bento-tile bento-hero-copy">
           <div class="hero-copy-top">
             <h1 class="hero-title">
-              把想法拆成<br />可把玩的系统。
+              把复杂机理与工程，<br />拆成可把玩的系统。
             </h1>
             <p class="hero-lead">
-              一座克制的数字研究实验台：这里不放简历，只保留可把玩的算法与 AI 交互沙盒、完全在浏览器本地运行的口袋工具，以及从开源世界提炼出的双语精读与技术拆解志。
+              一座零追踪的数字工程研究台：横向贯通 <strong>AI Agent 能力演进图鉴</strong>与<strong>动力电池物理百科</strong>，纵向配套浏览器内真 Python 互动课堂、双语经典原文精读与纯本地工具箱。
             </p>
+
+            <!-- Prominent Whole-Site Search & Deep-Jump Deck -->
+            <div class="hero-search-deck">
+              <button id="hero-search-trigger" class="hero-search-bar" type="button" aria-label="唤起全站跨学科检索引擎">
+                <span class="hero-search-left">
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <circle cx="8.75" cy="8.75" r="5.5" stroke="currentColor" stroke-width="1.7" />
+                    <path d="M13 13L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                  </svg>
+                  <span>检索 132 张 AI / 锂电词条、31 节互动课与 34 个开源选型…</span>
+                </span>
+                <kbd class="mono hero-search-kbd">/ 或 ⌘K</kbd>
+              </button>
+              <div class="hero-hot-chips" aria-label="高频仿真直达">
+                <button type="button" class="hot-chip" data-quick-cmd="MCP">搜 MCP / Skills</button>
+                <a class="hot-chip" href="/ai/#context-simulator">200K Context Rot 仿真</a>
+                <a class="hot-chip" href="/ai/#cua-sandbox">Computer Use 四代沙盒</a>
+                <a class="hot-chip" href="/battery/#guide-01">CW·PD 极片微观压实</a>
+                <a class="hot-chip" href="/battery/#guide-02">LFP 电压平台误差仪</a>
+              </div>
+            </div>
+
+            <!-- Distilled 1 Primary + 2 Secondary CTAs -->
             <div class="hero-cta-row">
-              <a href="/learn/" class="cta-pill primary">
-                <span>进入互动课堂</span>
+              <a href="/ai/" class="cta-pill primary">
+                <span>AI 演进与能力图鉴</span>
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.75M11.5 4.5V10.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </a>
-              <a href="/ai/" class="cta-pill ghost">AI 演进图鉴</a>
-              <a href="/battery/" class="cta-pill ghost">电池工程百科</a>
-              <a href="https://galusi.github.io/atlas/" class="cta-pill ghost" target="_blank" rel="noopener noreferrer">知识图谱 Atlas ↗</a>
-              <a href="/read/" class="cta-pill ghost">双语精读馆</a>
-              <a href="#toolkit" class="cta-pill ghost">口袋工具箱</a>
+              <a href="/battery/" class="cta-pill ghost">动力电池工程百科</a>
+              <a href="/learn/" class="cta-pill ghost">互动机理课堂</a>
             </div>
           </div>
 
-          <dl class="hero-status-bar">
-            <div class="status-chip">
-              <dt class="chip-key mono">RUNTIME</dt>
-              <dd class="chip-val mono">
-                <span class="live-dot" aria-hidden="true"></span>
-                EDGE STATIC
-              </dd>
+          <!-- Real Engineering Asset Telemetry Ledger (Replaces Decorative Clock/Trackers) -->
+          <dl class="hero-ledger">
+            <div class="ledger-stat">
+              <dt class="ledger-num mono">132 张</dt>
+              <dd class="ledger-desc">AI 演进 &amp; 动力电池深度词条</dd>
             </div>
-            <div class="status-chip">
-              <dt class="chip-key mono">PRIVACY</dt>
-              <dd class="chip-val mono">0 TRACKERS</dd>
+            <div class="ledger-stat">
+              <dt id="hero-stat-lessons" class="ledger-num mono">31 讲</dt>
+              <dd id="hero-stat-lessons-sub" class="ledger-desc">真 Python 浏览器机理互动课</dd>
             </div>
-            <div class="status-chip">
-              <dt class="chip-key mono">CLOCK (CST)</dt>
-              <dd id="live-clock" class="chip-val mono">--:--:--</dd>
+            <div class="ledger-stat">
+              <dt class="ledger-num mono">14 台</dt>
+              <dd class="ledger-desc">60fps 物理与系统实时仿真仪</dd>
             </div>
           </dl>
         </div>
 
-        <!-- Interactive Algorithm & AI Lab Bento Tile (5 cols) -->
-        <div id="lab-tile" class="bento-tile bento-canvas-tile">
+        <!-- Right Tile: High-Contrast Dark Precision Algorithm & AI Oscilloscope -->
+        <div id="lab-tile" class="bento-tile bento-canvas-tile" data-dark-scope="true">
           <div class="plate-header">
             <div class="plate-title-wrap">
-              <strong id="canvas-mode-title" class="mono plate-mode-name">A* PATHFINDING</strong>
+              <div class="plate-title-row">
+                <span class="scope-led" aria-hidden="true"></span>
+                <strong id="canvas-mode-title" class="mono plate-mode-name">A* PATHFINDING</strong>
+              </div>
               <span id="canvas-hint" class="plate-hint">拖动画墙或移动起终点 · 点击算法对比探索效率</span>
             </div>
             <div class="plate-aux">
               <button id="canvas-run" class="ghost-mini-btn accent" type="button">运行</button>
               <button id="canvas-preset" class="ghost-mini-btn" type="button">随机</button>
               <button id="canvas-clear" class="ghost-mini-btn" type="button">清空</button>
-              <button id="canvas-expand" class="ghost-mini-btn mono" type="button" title="放大全屏把玩 (ESC 退出)">⤢</button>
+              <button id="canvas-expand" class="ghost-mini-btn mono" type="button" title="放大全屏实验台 (ESC 退出)" aria-label="全屏展开画布">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M10 2.5H13.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5L6.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
             </div>
           </div>
 
@@ -118,7 +170,7 @@
             <span id="canvas-metrics" class="mono insight-metrics">READY</span>
             <div class="insight-bottom">
               <span id="canvas-takeaway" class="insight-takeaway">启发式 f=g+h 直奔终点，大幅减少盲目探索</span>
-              <a id="canvas-lesson-link" class="canvas-lesson-pill mono" href="/learn/?id=py-02">机理课：数组与哈希搜索 →</a>
+              <a id="canvas-lesson-link" class="canvas-lesson-pill mono" href="/learn/?id=py-02">配套机理课</a>
             </div>
           </div>
 
@@ -136,12 +188,247 @@
         <div id="lab-scrim" class="lab-scrim" hidden></div>
       </section>
 
-      <!-- Pocket Toolkit -->
+      <!-- Section 2: Flagship Knowledge Stations & Interactive Learning Matrix -->
+      <section id="systems" class="section">
+        <div class="section-head">
+          <div class="section-head-main">
+            <h2 class="section-title">知识图鉴与交互学习体系</h2>
+            <p class="section-note">从直觉仿真仪切入，在右侧抽屉无损查阅公式与边界，再跨站进入代码课堂或英文原著精读。</p>
+          </div>
+        </div>
+
+        <!-- Top Tier: Dual Flagship Interactive Knowledge Stations -->
+        <div class="flagship-matrix">
+          <!-- Flagship 1: AI Chronicle (/ai/) -->
+          <article class="flagship-pane">
+            <div class="flagship-top">
+              <div class="flagship-badge-row">
+                <span class="domain-dot is-indigo" aria-hidden="true"></span>
+                <span class="mono flagship-domain">2017 → 2026 · 8 CAPABILITY DIMENSIONS</span>
+              </div>
+              <h3 class="flagship-title">
+                <a href="/ai/">AI 演进与 Agent 能力图鉴</a>
+              </h3>
+              <p class="flagship-desc">
+                以时间演进为横轴、八大工程能力为纵轴：完整讲透长上下文与 GRPO 慢思考、四层记忆与编译式 Wiki、MCP 与 Skills 渐进加载、Computer Use、微沙盒安全及真实闭环评测。
+              </p>
+            </div>
+
+            <div class="sim-jump-list" aria-label="AI 仿真仪直达">
+              <a class="sim-jump-row" href="/ai/#overview">
+                <span class="mono sim-jump-code">MATRIX</span>
+                <span class="sim-jump-name">2017→2026 五代际 × 八大能力二维演进星图</span>
+              </a>
+              <a class="sim-jump-row" href="/ai/#context-simulator">
+                <span class="mono sim-jump-code">SIM 01</span>
+                <span class="sim-jump-name">200K 上下文预算、前缀缓存跳崖与 Context Rot 仿真仪</span>
+              </a>
+              <a class="sim-jump-row" href="/ai/#memory-tooling">
+                <span class="mono sim-jump-code">SIM 02</span>
+                <span class="sim-jump-name">Skills 三级渐进披露 vs 全量 Eager MCP 内存解剖仪</span>
+              </a>
+              <a class="sim-jump-row" href="/ai/#cua-sandbox">
+                <span class="mono sim-jump-code">SIM 03</span>
+                <span class="sim-jump-name">Computer Use 四代环境交互视野沙盒 &amp; Pass^k 评测仪</span>
+              </a>
+            </div>
+
+            <div class="flagship-foot">
+              <div class="flagship-meta-links mono">
+                <a href="/ai/#core">必懂 16 基石</a>
+                <span>·</span>
+                <a href="/ai/#oss">34 开源选型表</a>
+                <span>·</span>
+                <a href="/ai/#dictionary">全 64 词典</a>
+              </div>
+              <a href="/ai/" class="flagship-enter">进入 AI 图鉴</a>
+            </div>
+          </article>
+
+          <!-- Flagship 2: Battery Engineering Codex (/battery/) -->
+          <article class="flagship-pane">
+            <div class="flagship-top">
+              <div class="flagship-badge-row">
+                <span class="domain-dot is-cobalt" aria-hidden="true"></span>
+                <span class="mono flagship-domain">MICRO-ELECTRODE → CELL → PROCESS → BMS</span>
+              </div>
+              <h3 class="flagship-title">
+                <a href="/battery/">动力电池工程知识站</a>
+              </h3>
+              <p class="flagship-desc">
+                从活性颗粒孔隙与迂曲度出发，手把手理清克容量、涂布重量 CW、压实密度 PD 与 N/P 比的刚性物理耦合，贯通四大化学体系、十道工序缺陷链与 BMS 状态估计。
+              </p>
+            </div>
+
+            <div class="sim-jump-list" aria-label="动力电池物理仪器直达">
+              <a class="sim-jump-row" href="/battery/#guide-01">
+                <span class="mono sim-jump-code">LAB 01</span>
+                <span class="sim-jump-name">克容量 · CW · PD 多孔极片微观压实与析锂动态截面</span>
+              </a>
+              <a class="sim-jump-row" href="/battery/#guide-02">
+                <span class="mono sim-jump-code">LAB 02</span>
+                <span class="sim-jump-name">九层电芯微观解剖 &amp; LFP vs 三元 V–SOC 电压平台误差仪</span>
+              </a>
+              <a class="sim-jump-row" href="/battery/#guide-03">
+                <span class="mono sim-jump-code">LAB 03</span>
+                <span class="sim-jump-name">十道制造工序流转台与漏箔 / 毛刺 / 褶皱失效因果链</span>
+              </a>
+              <a class="sim-jump-row" href="/battery/#guide-04">
+                <span class="mono sim-jump-code">LAB 04</span>
+                <span class="sim-jump-name">dQ/dV · EIS 老化无损 CT 与快充负极 0V 悬崖示波器</span>
+              </a>
+            </div>
+
+            <div class="flagship-foot">
+              <div class="flagship-meta-links mono">
+                <a href="/battery/#core">必懂 16 参数</a>
+                <span>·</span>
+                <a href="/battery/#dictionary">全 68 词典</a>
+              </div>
+              <a href="/battery/" class="flagship-enter">进入电池百科</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Second Tier: 3 Complementary Pillars (Academy + Deep Reading + Knowledge Graph/Draft) -->
+        <div class="pillar-trio">
+          <!-- Pillar 1: Interactive Academy (/learn/) -->
+          <article class="pillar-pane">
+            <div class="pillar-head">
+              <div>
+                <h3 class="pillar-title"><a href="/learn/">互动机理课堂</a></h3>
+                <p class="pillar-sub">自托管 MicroPython WASM，零后端在浏览器内真跑 NumPy 级验算代码。</p>
+              </div>
+              <span id="learn-progress-badge" class="mono pillar-badge">4 门 · 31 讲</span>
+            </div>
+            <div class="pillar-links">
+              <a class="pillar-row-link" href="/learn/?course=python">
+                <span class="mono pillar-code">01</span>
+                <span>Python 工程速通课</span>
+                <span class="mono pillar-count">8 讲</span>
+              </a>
+              <a class="pillar-row-link" href="/learn/?course=ml">
+                <span class="mono pillar-code">02</span>
+                <span>机器学习与深度学习机理课</span>
+                <span class="mono pillar-count">10 讲</span>
+              </a>
+              <a class="pillar-row-link" href="/learn/?course=llm">
+                <span class="mono pillar-code">03</span>
+                <span>大模型演进与 AI Agent 工程课</span>
+                <span class="mono pillar-count">7 讲</span>
+              </a>
+              <a class="pillar-row-link" href="/learn/?course=battery">
+                <span class="mono pillar-code">04</span>
+                <span>锂离子电池与电化学工程入门</span>
+                <span class="mono pillar-count">6 讲</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Pillar 2: Bilingual Deep Reading Room (/read/) -->
+          <article class="pillar-pane">
+            <div class="pillar-head">
+              <div>
+                <h3 class="pillar-title"><a href="/read/">双语原文精读馆</a></h3>
+                <p class="pillar-sub">经典论文与一线架构原文，配中文图解精译、Tufte 侧栏批注与离线划词。</p>
+              </div>
+              <a href="/read/" class="mono pillar-badge">全屏阅读</a>
+            </div>
+            <div id="reading-shelf-list" class="pillar-links">
+              <a class="pillar-row-link" href="/read/?id=attention-is-all-you-need">
+                <span class="mono pillar-code">NO.01</span>
+                <span>Attention Is All You Need</span>
+                <span class="mono pillar-count">2017</span>
+              </a>
+              <a class="pillar-row-link" href="/read/?id=anthropic-agent-memory">
+                <span class="mono pillar-code">NO.02</span>
+                <span>Anthropic Agent Memory 架构</span>
+                <span class="mono pillar-count">2026</span>
+              </a>
+              <a class="pillar-row-link" href="/read/?id=building-effective-agents">
+                <span class="mono pillar-code">NO.03</span>
+                <span>Building Effective Agents</span>
+                <span class="mono pillar-count">2024</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Pillar 3: Cross-Domain Knowledge Atlas & Synced Drafts -->
+          <article class="pillar-pane">
+            <div class="pillar-head">
+              <div>
+                <h3 class="pillar-title">学科知识图谱与工作台</h3>
+                <p class="pillar-sub">跨学科树状坐标全景与跨设备私有 Gist 同步随手记。</p>
+              </div>
+              <span class="mono pillar-badge">联动</span>
+            </div>
+            <div class="pillar-links">
+              <a class="pillar-row-link" href="https://galusi.github.io/atlas/" target="_blank" rel="noopener noreferrer">
+                <span class="mono pillar-code">ATLAS</span>
+                <span>交互式四大学科知识图谱（ML / 大数据 / 工业视觉 / 锂电）</span>
+                <span class="mono pillar-count">39 节点</span>
+              </a>
+              <a class="pillar-row-link" href="/draft/">
+                <span class="mono pillar-code">DRAFT</span>
+                <span>跨设备同步草稿本（接收课堂与图鉴一键摘录）</span>
+                <span class="mono pillar-count">Gist</span>
+              </a>
+              <a class="pillar-row-link" href="#toolkit">
+                <span class="mono pillar-code">TOOLS</span>
+                <span>纯前端本地极客工具箱（JSON / 编解码 / 电性能速算）</span>
+                <span class="mono pillar-count">5 工具</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 3: Technical Breakdown Journal -->
+      <section id="notes" class="section">
+        <div class="section-head">
+          <div class="section-head-main">
+            <h2 class="section-title">开源与技术拆解志</h2>
+            <p class="section-note">一线开源项目架构解剖与工程复盘笔记。</p>
+          </div>
+          <div class="notes-head-actions">
+            <div id="note-filters" class="filter-pills">
+              <button class="filter-pill active" data-cat="ALL" type="button">全部</button>
+            </div>
+            <a href="/read/" class="action-btn action-link">前往双语精读馆</a>
+          </div>
+        </div>
+
+        <div id="notes-list" class="journal-list" aria-live="polite">
+          <div class="journal-empty mono">正在载入技术拆解志…</div>
+        </div>
+      </section>
+
+      <!-- Section 4: Daily GitHub Radar -->
+      <section id="radar" class="section">
+        <div class="section-head">
+          <div class="section-head-main">
+            <h2 class="section-title">每日 GitHub 热门雷达</h2>
+            <span id="radar-updated" class="section-note mono">每日自动精选同步</span>
+          </div>
+          <div class="radar-meta-wrap">
+            <div id="radar-dates" class="filter-pills mono"></div>
+          </div>
+        </div>
+
+        <div id="radar-grid" class="radar-grid" aria-live="polite">
+          <div class="journal-empty mono">正在载入开源雷达…</div>
+        </div>
+      </section>
+
+      <!-- Section 5: Compact Local Pocket Toolkit -->
       <section id="toolkit" class="section">
         <div class="section-head">
           <div class="section-head-main">
-            <h2 class="section-title">纯前端极客工具箱</h2>
-            <p class="section-note">所有计算 100% 在本地浏览器完成，零数据上传，即开即用。</p>
+            <h2 class="section-title">纯前端本地工具箱</h2>
+            <p class="section-note">100% 浏览器本地内存计算，零网络上传，随开随用。</p>
+          </div>
+          <div class="notes-head-actions">
+            <a href="/draft/" class="action-btn action-link">打开跨设备草稿本</a>
           </div>
         </div>
 
@@ -166,7 +453,7 @@
                 <button id="json-copy" class="action-btn" type="button">复制结果</button>
               </div>
               <div class="tool-btn-group">
-                <a href="/learn/?id=py-06" class="text-btn mono">机理课：JSON 序列化 →</a>
+                <a href="/learn/?id=py-06" class="text-btn mono">配套课：JSON 序列化</a>
                 <span id="json-status" class="mono status-badge">READY</span>
               </div>
             </div>
@@ -278,8 +565,8 @@ def energy_wh(ah: float, voltage: float) -> float:
                 <div class="subcard-head">
                   <span class="mono subcard-label">ENERGY &amp; C-RATE</span>
                   <div class="tool-btn-group compact">
-                    <a href="/battery/#workbench" class="text-btn mono">极片耦合推演台 (CW/PD/NP) →</a>
-                    <a href="/learn/?id=bat-03" class="text-btn mono">机理课：容量与极化 →</a>
+                    <a href="/battery/#guide-01" class="text-btn mono">极片压实推演台 (CW/PD/NP)</a>
+                    <a href="/learn/?id=bat-03" class="text-btn mono">机理课：容量与极化</a>
                     <span class="mono formula-chip">Wh = Ah × V</span>
                   </div>
                 </div>
@@ -319,45 +606,6 @@ def energy_wh(ah: float, voltage: float) -> float:
           </div>
         </div>
       </section>
-
-      <!-- Lab Notes / Technical Journal & Deep Reading Shelf -->
-      <section id="notes" class="section">
-        <div class="section-head">
-          <div class="section-head-main">
-            <h2 class="section-title">开源与技术拆解志</h2>
-            <p class="section-note">长篇英文原文双语精读，以及一线工程源码与机制拆解。</p>
-          </div>
-          <div class="notes-head-actions">
-            <div id="note-filters" class="filter-pills">
-              <button class="filter-pill active" data-cat="ALL" type="button">全部</button>
-            </div>
-            <a href="/read/" class="action-btn primary action-link">进入全屏精读馆</a>
-          </div>
-        </div>
-
-        <div id="reading-shelf" class="reading-shelf" hidden></div>
-
-        <div id="notes-list" class="journal-list" aria-live="polite">
-          <div class="journal-empty mono">LOADING JOURNAL…</div>
-        </div>
-      </section>
-
-      <!-- Daily GitHub Radar -->
-      <section id="radar" class="section">
-        <div class="section-head">
-          <div class="section-head-main">
-            <h2 class="section-title">每日 GitHub 热门雷达</h2>
-            <span id="radar-updated" class="section-note mono">每日 11:00 自动更新</span>
-          </div>
-          <div class="radar-meta-wrap">
-            <div id="radar-dates" class="filter-pills mono"></div>
-          </div>
-        </div>
-
-        <div id="radar-grid" class="radar-grid" aria-live="polite">
-          <div class="journal-empty mono">LOADING RADAR…</div>
-        </div>
-      </section>
     </main>
 
     <!-- Studio Colophon -->
@@ -368,27 +616,27 @@ def energy_wh(ah: float, voltage: float) -> float:
         <span class="colophon-sep">·</span>
         <span id="colophon-domain" class="mono">alusi.cn</span>
       </div>
-      <div id="colophon-runtime" class="colophon-meta mono">MODERN RESEARCH STUDIO · CLOUDFLARE EDGE</div>
-      <div class="colophon-kbd">按 <kbd class="mono">/</kbd> 或 <kbd class="mono">⌘K</kbd> 唤起快捷面板</div>
+      <div id="colophon-runtime" class="colophon-meta mono">INTERACTIVE SYSTEMS &amp; ENGINEERING LAB · ZERO TRACKERS</div>
+      <div class="colophon-kbd">按 <kbd class="mono">/</kbd> 或 <kbd class="mono">⌘K</kbd> 跨站检索 180+ 节点</div>
     </footer>
   </div>
 
   <!-- Command Palette -->
   <div id="cmd-modal" class="modal-backdrop" hidden>
-    <div class="cmd-box" role="dialog" aria-modal="true" aria-label="快捷命令面板">
+    <div class="cmd-box" role="dialog" aria-modal="true" aria-label="跨站快捷检索引擎">
       <div class="cmd-input-row">
         <svg class="cmd-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/>
           <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
-        <input id="cmd-input" class="cmd-input" type="text" placeholder="搜索课程、实验台、工具或精读：注意力 / 贝叶斯 / RAG / 电池 / JSON…" autocomplete="off" />
+        <input id="cmd-input" class="cmd-input" type="text" placeholder="跨站搜 AI / 电池 / 课堂 / 工具：MCP、Skills、Context Rot、克容量、PD、贝叶斯…" autocomplete="off" />
         <kbd class="mono cmd-esc">ESC</kbd>
       </div>
       <div id="cmd-list" class="cmd-list"></div>
     </div>
   </div>
 
-  <script src="/lab-canvas.js?v=f1d7a2d7"></script>
-  <script src="/app.js?v=aaa60c40"></script>
+  <script src="/lab-canvas.js?v=90c5f454"></script>
+  <script src="/app.js?v=7872af33"></script>
 </body>
 </html>
