@@ -706,6 +706,8 @@ function buildOverviewHtml() {
         ["ncm-nca", "NCM 三元正极"],
         ["graphite-anode", "石墨负极"],
         ["silicon-anode", "硅碳负极"],
+        ["solid-state-battery", "半固态 / 全固态"],
+        ["sodium-ion-battery", "钠离子与硬碳"],
         ["separator", "涂覆隔膜"],
       ],
       guideId: "guide-02",

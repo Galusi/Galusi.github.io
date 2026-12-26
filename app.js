@@ -539,26 +539,51 @@
 
   let allBatteryCards = [];
   let batteryIndexPromise = null;
+  let allAiCards = [];
+  let allAiOssCount = 36;
+  let aiIndexPromise = null;
+
+  function syncHomepageDynamicCounts() {
+    const aiLen = allAiCards.length || 70;
+    const batLen = allBatteryCards.length || 70;
+    const totalCards = aiLen + batLen;
+    const statCardsEl = document.getElementById("hero-stat-cards");
+    if (statCardsEl) statCardsEl.textContent = `${totalCards} 张`;
+    const searchCountEl = document.getElementById("hero-search-count");
+    if (searchCountEl) {
+      searchCountEl.textContent = `检索 ${totalCards} 张 AI / 锂电词条、31 节互动课与 ${allAiOssCount} 个开源选型…`;
+    }
+    const aiOssEl = document.getElementById("ai-foot-oss");
+    if (aiOssEl) aiOssEl.textContent = `${allAiOssCount} 开源选型表`;
+    const aiDictEl = document.getElementById("ai-foot-dict");
+    if (aiDictEl) aiDictEl.textContent = `全 ${aiLen} 词典`;
+    const batDictEl = document.getElementById("bat-foot-dict");
+    if (batDictEl) batDictEl.textContent = `全 ${batLen} 词典`;
+  }
+
   function ensureBatteryIndex() {
     if (batteryIndexPromise) return batteryIndexPromise;
     batteryIndexPromise = fetch("/battery-codex.json")
       .then((r) => (r.ok ? r.json() : { cards: [] }))
       .then((data) => {
         allBatteryCards = data.cards || [];
+        syncHomepageDynamicCounts();
         if (cmdModal && !cmdModal.hidden) renderCmds(cmdInput.value);
       })
       .catch(() => {});
     return batteryIndexPromise;
   }
 
-  let allAiCards = [];
-  let aiIndexPromise = null;
   function ensureAiIndex() {
     if (aiIndexPromise) return aiIndexPromise;
     aiIndexPromise = fetch("/ai-codex.json")
       .then((r) => (r.ok ? r.json() : { cards: [] }))
       .then((data) => {
         allAiCards = data.cards || [];
+        if (Array.isArray(data.openSourceMatrix) && data.openSourceMatrix.length) {
+          allAiOssCount = data.openSourceMatrix.length;
+        }
+        syncHomepageDynamicCounts();
         if (cmdModal && !cmdModal.hidden) renderCmds(cmdInput.value);
       })
       .catch(() => {});
@@ -585,7 +610,8 @@
       { label: "切换实验台：05 无监督聚类（K-Means vs DBSCAN）", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("cluster"); location.hash = "#lab"; } },
       { label: "切换实验台：06 一维高斯过程与贝叶斯优化（GP + UCB）", tag: "LAB", run: () => { window.ALUSI_LAB_SET_MODE?.("bo"); location.hash = "#lab"; } },
       { label: "进入互动课堂（4 门系统机理课 + 真 Python 沙盒）", tag: "LEARN", run: () => { location.href = "/learn/"; } },
-      { label: "进入 AI 演进与能力图鉴（2017→2026 时间轴 × 八大能力星图 + 64 词条）", tag: "AI", run: () => { location.href = "/ai/"; } },
+      { label: "进入 AI 演进与能力图鉴（2017→2026 时间轴 × 八大能力星图 + 全量词条）", tag: "AI", run: () => { location.href = "/ai/"; } },
+      { label: "AI 图鉴：2017.06 → 2026 精确到月关键技术里程碑编年史时间轴", tag: "AI", run: () => { location.href = "/ai/#timeline"; } },
       { label: "AI 图鉴：200K 上下文预算、Prefix Cache 与 Context Rot 仿真仪", tag: "AI", run: () => { location.href = "/ai/#context-simulator"; } },
       { label: "AI 图鉴：Computer Use 四代环境交互对比沙盒（Vision Pixel vs AXTree vs CLI/MCP）", tag: "AI", run: () => { location.href = "/ai/#cua-sandbox"; } },
       { label: "进入电池工程百科（CW/PD/NP 极片耦合推演台 + 电芯剖面 + 系统检索）", tag: "BATTERY", run: () => { location.href = "/battery/"; } },

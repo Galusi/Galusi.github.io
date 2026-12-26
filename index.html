@@ -95,7 +95,7 @@
                     <circle cx="8.75" cy="8.75" r="5.5" stroke="currentColor" stroke-width="1.7" />
                     <path d="M13 13L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
                   </svg>
-                  <span>检索 132 张 AI / 锂电词条、31 节互动课与 34 个开源选型…</span>
+                  <span id="hero-search-count">检索 140 张 AI / 锂电词条、31 节互动课与 36 个开源选型…</span>
                 </span>
                 <kbd class="mono hero-search-kbd">/ 或 ⌘K</kbd>
               </button>
@@ -124,7 +124,7 @@
           <!-- Real Engineering Asset Telemetry Ledger (Replaces Decorative Clock/Trackers) -->
           <dl class="hero-ledger">
             <div class="ledger-stat">
-              <dt class="ledger-num mono">132 张</dt>
+              <dt id="hero-stat-cards" class="ledger-num mono">140 张</dt>
               <dd class="ledger-desc">AI 演进 &amp; 动力电池深度词条</dd>
             </div>
             <div class="ledger-stat">
@@ -215,9 +215,9 @@
             </div>
 
             <div class="sim-jump-list" aria-label="AI 仿真仪直达">
-              <a class="sim-jump-row" href="/ai/#overview">
-                <span class="mono sim-jump-code">MATRIX</span>
-                <span class="sim-jump-name">2017→2026 五代际 × 八大能力二维演进星图</span>
+              <a class="sim-jump-row" href="/ai/#timeline">
+                <span class="mono sim-jump-code">TIMELINE</span>
+                <span class="sim-jump-name">2017.06→2026 精确到月演进编年轴与五代际星图</span>
               </a>
               <a class="sim-jump-row" href="/ai/#context-simulator">
                 <span class="mono sim-jump-code">SIM 01</span>
@@ -237,9 +237,9 @@
               <div class="flagship-meta-links mono">
                 <a href="/ai/#core">必懂 16 基石</a>
                 <span>·</span>
-                <a href="/ai/#oss">34 开源选型表</a>
+                <a id="ai-foot-oss" href="/ai/#oss">36 开源选型表</a>
                 <span>·</span>
-                <a href="/ai/#dictionary">全 64 词典</a>
+                <a id="ai-foot-dict" href="/ai/#dictionary">全 70 词典</a>
               </div>
               <a href="/ai/" class="flagship-enter">进入 AI 图鉴</a>
             </div>
@@ -283,7 +283,7 @@
               <div class="flagship-meta-links mono">
                 <a href="/battery/#core">必懂 16 参数</a>
                 <span>·</span>
-                <a href="/battery/#dictionary">全 68 词典</a>
+                <a id="bat-foot-dict" href="/battery/#dictionary">全 70 词典</a>
               </div>
               <a href="/battery/" class="flagship-enter">进入电池百科</a>
             </div>
@@ -637,6 +637,6 @@ def energy_wh(ah: float, voltage: float) -> float:
   </div>
 
   <script src="/lab-canvas.js?v=90c5f454"></script>
-  <script src="/app.js?v=7872af33"></script>
+  <script src="/app.js?v=257fe4fa"></script>
 </body>
 </html>

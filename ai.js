@@ -36,6 +36,13 @@ const GUIDES = [
     desc: "在一张二维演化坐标系里串联从 Transformer 涌现到 2026 生产级 Agentic Harness 的全部关键拐点。",
   },
   {
+    id: "timeline",
+    step: "编年",
+    title: "2017.06→2026 里程碑时间轴",
+    simTag: "精确到月因果编年史",
+    desc: "按 YYYY.MM 严格时间顺序纵向穿透九年技术演进链，直观审视每一项技术如何解决上一代瓶颈及持续增量更新日志。",
+  },
+  {
     id: "guide-01",
     step: "01",
     title: "基座窗口预算与慢思考推理",
@@ -316,6 +323,7 @@ function renderRail() {
   guidesNav.innerHTML = GUIDES.map((g) => {
     const isActive =
       (g.id === "overview" && state.view.kind === "overview") ||
+      (g.id === "timeline" && state.view.kind === "timeline") ||
       (state.view.kind === "guide" && state.view.id === g.id);
     return `
       <button type="button" class="rail-guide-link ${isActive ? "is-active" : ""}" data-nav-guide="${escapeHtml(g.id)}">
@@ -326,12 +334,20 @@ function renderRail() {
   }).join("");
 
   if (coreBtn) coreBtn.classList.toggle("is-active", state.view.kind === "dict" && state.view.tier === "core");
-  if (ossBtn) ossBtn.classList.toggle("is-active", state.view.kind === "oss");
-  if (allBtn) allBtn.classList.toggle("is-active", state.view.kind === "dict" && state.view.tier === "all" && state.view.dim === "all");
+  if (ossBtn) {
+    ossBtn.textContent = `开源 ${(state.data.openSourceMatrix || []).length}`;
+    ossBtn.classList.toggle("is-active", state.view.kind === "oss");
+  }
+  if (allBtn) {
+    allBtn.textContent = `全 ${state.data.cards.length}`;
+    allBtn.classList.toggle("is-active", state.view.kind === "dict" && state.view.tier === "all" && state.view.dim === "all");
+  }
 
   dimsNav.innerHTML = state.data.dimensions
     .map((d) => {
-      const cards = state.data.cards.filter((c) => c.dimension === d.id);
+      const cards = state.data.cards
+        .filter((c) => c.dimension === d.id)
+        .sort((a, b) => String(a.milestoneDate || "").localeCompare(String(b.milestoneDate || "")));
       const isOpen = state.openDims.has(d.id) || (state.view.kind === "card" && state.cardMap.get(state.view.id)?.dimension === d.id);
       return `
         <details class="rail-dim" data-dim-id="${escapeHtml(d.id)}" ${isOpen ? "open" : ""}>
@@ -380,7 +396,8 @@ function navigateTo(nextView, { updateHash = true } = {}) {
 
   if (updateHash) {
     let hash = "#overview";
-    if (nextView.kind === "guide") hash = `#${nextView.id}`;
+    if (nextView.kind === "timeline") hash = "#timeline";
+    else if (nextView.kind === "guide") hash = `#${nextView.id}`;
     else if (nextView.kind === "oss") hash = "#oss";
     else if (nextView.kind === "dict") {
       if (nextView.tier === "core") hash = "#core";
@@ -407,6 +424,8 @@ function renderStage() {
   if (v.kind === "overview") {
     wrap.innerHTML = buildOverviewHtml();
     hydrateOverviewMatrix();
+  } else if (v.kind === "timeline") {
+    wrap.innerHTML = buildTimelineHtml(v);
   } else if (v.kind === "guide" && v.id === "guide-01") {
     wrap.innerHTML = buildGuide01Html();
     hydrateInstrument1ContextSim();
@@ -434,7 +453,7 @@ function buildOverviewHtml() {
   const coreCards = cards.filter((c) => CORE_CARD_IDS.has(c.id));
 
   const eraFilterPills = [
-    `<button type="button" class="scope-pill ${state.matrixFocus.type === "all" ? "is-active" : ""}" data-mtx-focus="all:all">全部坐标 (64)</button>`,
+    `<button type="button" class="scope-pill ${state.matrixFocus.type === "all" ? "is-active" : ""}" data-mtx-focus="all:all">全部坐标 (${cards.length})</button>`,
     ...eras.map(
       (e) =>
         `<button type="button" class="scope-pill ${state.matrixFocus.type === "era" && state.matrixFocus.id === e.id ? "is-active" : ""}" data-mtx-focus="era:${escapeHtml(e.id)}">${escapeHtml(e.code)}</button>`
@@ -457,7 +476,9 @@ function buildOverviewHtml() {
       const dimSelected = state.matrixFocus.type === "dim" && state.matrixFocus.id === d.id;
       const cells = eras
         .map((e) => {
-          const cellCards = cards.filter((c) => c.dimension === d.id && c.era === e.id);
+          const cellCards = cards
+            .filter((c) => c.dimension === d.id && c.era === e.id)
+            .sort((a, b) => String(a.milestoneDate || "").localeCompare(String(b.milestoneDate || "")));
           const isMatch =
             state.matrixFocus.type === "all" ||
             (state.matrixFocus.type === "era" && state.matrixFocus.id === e.id) ||
@@ -474,8 +495,9 @@ function buildOverviewHtml() {
               const stCls = getStatusClass(c.status2026);
               const coreCls = CORE_CARD_IDS.has(c.id) ? "is-core-node" : "";
               return `
-                <button type="button" class="evo-node-chip ${coreCls}" data-peek="${escapeHtml(c.id)}" title="${escapeHtml(c.titleZh)}（点击右侧抽屉速览）">
+                <button type="button" class="evo-node-chip ${coreCls}" data-peek="${escapeHtml(c.id)}" title="${escapeHtml(c.milestoneDate || "")} · ${escapeHtml(c.titleZh)}（点击右侧抽屉速览）">
                   <span class="evo-dot ${stCls}" aria-hidden="true"></span>
+                  <span class="evo-node-ym mono">${escapeHtml(c.milestoneDate || "")}</span>
                   <span>${escapeHtml(c.abbr)}</span>
                 </button>
               `;
@@ -505,11 +527,12 @@ function buildOverviewHtml() {
         以 <strong>2017 → 2026 五大技术代际</strong>为横轴、<strong>八大核心工程能力（基座上下文、慢思考推理、四层记忆、MCP/Skills、Computer Use、多 Agent Harness、微沙盒与闭环评测）</strong>为纵轴的系统工程地图。点击任意节点可在右侧无损速览机理与开源实现。
       </p>
       <div class="meta-strip">
-        <span class="meta-pill mono">5 个技术代际 × 8 大能力维度</span>
-        <span class="meta-pill mono">${cards.length} 张原理与范式词条</span>
+        <span class="meta-pill mono">${eras.length} 个技术代际 × ${dimensions.length} 大能力维度</span>
+        <span class="meta-pill mono">${cards.length} 张精确到月原理词条</span>
         <span class="meta-pill mono">${openSourceMatrix.length} 个主流开源项目横评</span>
-        <button type="button" class="quiet-btn mono" data-open-dict="core">先看必懂 16 基石</button>
-        <button type="button" class="quiet-btn mono" data-nav-oss="all">查阅开源选型总表</button>
+        <button type="button" class="quiet-btn mono" data-nav-guide="timeline">切换编年史时间轴 (2017.06→2026)</button>
+        <button type="button" class="quiet-btn mono" data-open-dict="core">必懂 16 基石</button>
+        <button type="button" class="quiet-btn mono" data-nav-oss="all">开源选型总表</button>
       </div>
     </header>
 
@@ -559,9 +582,9 @@ function buildOverviewHtml() {
     <!-- 4 Step-by-Step Interactive System Guides -->
     <section class="prose-section">
       <h2>四篇可交互系统仿真导读</h2>
-      <p>如果不想直接啃 64 个零散术语，建议按下面四条工程主线顺序走一遍——每篇都配有一台实时计算的暗色系统仿真仪，亲手拨动参数看清上下文腐烂、Skills 按需加载、Computer Use 四代视野差异与多步误差累积：</p>
+      <p>如果不想直接啃 ${cards.length} 个零散术语，建议按下面四条工程主线顺序走一遍——每篇都配有一台实时计算的暗色系统仿真仪，亲手拨动参数看清上下文腐烂、Skills 按需加载、Computer Use 四代视野差异与多步误差累积：</p>
       <div class="guide-ledger">
-        ${GUIDES.slice(1)
+        ${GUIDES.filter((g) => g.id.startsWith("guide-"))
           .map(
             (g) => `
           <button type="button" class="guide-ledger-item" data-nav-guide="${escapeHtml(g.id)}">
@@ -762,7 +785,7 @@ function buildGuide01Html() {
       </p>
       <ul class="prose-list">
         <li><strong>位置外推墙</strong>：${peekBtn("rope-long-context", "RoPE 旋转位置编码")} 在复平面用相对旋转角表达词距，配合 NTK-Aware / YaRN 高低频分治插值，让短窗口预训练模型平滑扩窗至 128K–1M。</li>
-        <li><strong>HBM 显存容量与带宽墙</strong>：逐词解码（Decode）阶段卡在显存带宽而非算力。模型架构侧用 ${peekBtn("kv-cache-gqa-mla", "GQA 与 DeepSeek MLA 潜空间压缩")} 将 KV Cache 体积砍掉 75%~93%，结合 ${peekBtn("moe-sparse-scaling", "MoE 混合专家稀疏激活")} 在百亿激活参数下容纳六千亿总知识；推理引擎侧靠 ${peekBtn("flash-paged-attention", "FlashAttention SRAM 分块与 vLLM PagedAttention")} 消灭了显存碎片。</li>
+        <li><strong>HBM 显存容量与带宽墙</strong>：逐词解码（Decode）阶段卡在显存带宽而非算力。模型架构侧用 ${peekBtn("kv-cache-gqa-mla", "GQA 与 DeepSeek MLA 潜空间压缩")} 将 KV Cache 体积砍掉 75%~93%，结合 ${peekBtn("moe-sparse-scaling", "MoE 混合专家稀疏激活")} 在百亿激活参数下容纳六千亿总知识；推理引擎侧靠 ${peekBtn("flash-paged-attention", "FlashAttention SRAM 分块与 vLLM PagedAttention")} 消灭显存碎片，再叠加 ${peekBtn("quantization-speculative", "FP8 / AWQ 量化与投机采样（Speculative Decoding）")} 将吐字速度无损翻倍。</li>
         <li><strong>注意力信噪比墙（最易被业务开发者忽视）</strong>：即便显存装得下 200K，Softmax 分母里的数万个无关噪声 Token 依然会摊薄关键约束的注意力权重，形成首尾清楚、中间塌陷的 U 型遗忘曲线——即 ${peekBtn("context-rot", "Context Rot 上下文腐烂")}。<strong>上下文窗口是宝贵的 CPU L1 缓存，绝不是垃圾桶。</strong></li>
       </ul>
 
@@ -775,9 +798,9 @@ function buildGuide01Html() {
     </section>
 
     <section class="prose-section">
-      <h2>二、推理范式跃迁：从手写 CoT 提示词到 RLVR / GRPO 慢思考涌现</h2>
+      <h2>二、推理范式跃迁：从 Scaling Laws 涌现、CoT 到 RLVR / GRPO 慢思考</h2>
       <p>
-        2022 年人们发现加一句“Let's think step by step”就能触发 ${peekBtn("cot-prompting", "CoT 思维链")}，配合 ${peekBtn("sft-rlhf-dpo", "SFT 与 RLHF/DPO 对齐")} 造就了第一代对话大模型；2023 年又尝试在外部套壳 ${peekBtn("tot-mcts-search", "ToT 思维树与多分支搜索")}，但多倍调用延迟过高。
+        2020 年 ${peekBtn("icl-scaling-laws", "Scaling Laws 幂律与 GPT-3 上下文学习（ICL）")} 首次证明预训练规模跨越临界点即可免微调学会新任务；2022 年人们发现加一句“Let's think step by step”就能激发 ${peekBtn("cot-prompting", "CoT 思维链")}，配合 ${peekBtn("sft-rlhf-dpo", "SFT 与 RLHF/DPO 对齐")} 造就了第一代对话大模型；2023–2024 年又探索了外部 ${peekBtn("tot-mcts-search", "ToT 思维树搜索")} 与打破人类自然语料枯竭墙的 ${peekBtn("synthetic-data-rlaif", "验证器拒绝采样合成数据飞轮（Synthetic Data & RLAIF）")}。
       </p>
       <p>
         真正的代际质变发生在 2024–2025 年：OpenAI o1 与 DeepSeek-R1 证明了 ${peekBtn("test-time-compute", "Test-Time Compute 推理时计算缩放")} 与 ${peekBtn("rlvr-grpo", "RLVR 可验证奖励强化学习 + GRPO")}。不再强迫模型模仿人类手写的固定解题模板，而是直接用<strong>编译器通过率、单元测试真值、数学符号验算结果</strong>作为客观奖励信号，在群体采样相对优势（无需庞大 Critic 价值网络）驱动下，模型自主涌现出了<strong>假设检验、发现矛盾、推翻重来（Backtracking）</strong>的内化慢思考能力。
@@ -1067,7 +1090,7 @@ function buildGuide02Html() {
     <section class="prose-section">
       <h2>一、记忆能力演进：从粗暴切片 RAG 到「四层记忆 + 编译式 LLM Wiki」</h2>
       <p>
-        2023 年几乎所有团队都在搭 ${peekBtn("naive-vector-rag", "朴素固定窗口向量 RAG")}：把 PDF 按 500 字硬切塞进向量库，提问时捞 Top-5 切片。结果一遇上<strong>跨文档多跳追问</strong>、<strong>新架构文档废止旧配置</strong>或<strong>代码库全局调用链</strong>，碎块检索就频繁断章取义。随后三年记忆与检索分化出了三条清晰互补的技术路线：
+        自 2018–2019 年 ${peekBtn("pretrain-dense-embedding", "BERT 与稠密语义向量（Dense Embedding）")} 开启连续几何空间语义召回后，2023 年几乎所有团队都在搭 ${peekBtn("naive-vector-rag", "朴素固定窗口向量 RAG")}：把 PDF 按 500 字硬切塞进向量库，提问时捞 Top-5 切片。结果一遇上<strong>跨文档多跳追问</strong>、<strong>新架构文档废止旧配置</strong>或<strong>代码库全局调用链</strong>，碎块检索就频繁断章取义。随后三年记忆与检索分化出了三条清晰互补的技术路线：
       </p>
       <ul class="prose-list">
         <li><strong>大规模独立原文档案 → 升级混合检索与图谱</strong>：面对百万级客服工单、合同池与法规原文，采用 ${peekBtn("hybrid-rag-rerank", "Hybrid RAG（BM25 关键词 + 稠密向量 + Cross-Encoder 重排）")} 保住精确专有名词；面对跨多篇报告的关系推理，引入 ${peekBtn("graph-rag", "GraphRAG / LightRAG / 时序图谱 Graphiti")} 显式维护实体边与事实生效起止时间。</li>
@@ -1329,7 +1352,7 @@ function buildGuide03Html() {
     <section class="prose-section">
       <h2>一、为什么纯视觉截图点击很惊艳，生产落地却不能“一把梭”？</h2>
       <p>
-        2024 年底 Anthropic Computer Use 与随后的 OpenAI Operator / CUA、开源 ${peekBtn("gui-grounding-models", "UI-TARS 与 OmniParser")} 第一次让大模型像人一样“看屏幕截图 → 算 <code>(x, y)</code> 像素坐标 → 移动虚拟鼠标点击”。它最大的历史贡献是<strong>彻底抹平了无 API 老旧桌面软件、PDF 阅读器与 WebGL/Canvas 画布的自动化死角</strong>。
+        依托 2021 年以来 ${peekBtn("clip-vlm-perception", "CLIP 跨模态图文对齐与 VLM 视觉编码器")} 赋予大模型的“视觉眼睛”，2024 年底 Anthropic Computer Use 与随后的 OpenAI Operator / CUA、开源 ${peekBtn("gui-grounding-models", "UI-TARS 与 OmniParser")} 第一次让大模型像人一样“看屏幕截图 → 算 <code>(x, y)</code> 像素坐标 → 移动虚拟鼠标点击”。它最大的历史贡献是<strong>彻底抹平了无 API 老旧桌面软件、PDF 阅读器与 WebGL/Canvas 画布的自动化死角</strong>。
       </p>
       <p>
         但在严肃生产环境里，如果连查个订单、改个配置也走纯视觉像素循环，会立刻撞上三堵墙：① <strong>Token 与延迟高昂</strong>（每步传一张高清截图并等待视觉推理，15 步表单要跑 45~60 秒）；② <strong>像素坐标抖动</strong>（DPI 缩放、滚动条偏移或突然弹出的 Toast 极易导致点偏）；③ <strong>长会话图像缓存雪崩</strong>（多张历史大图堆积迅速击穿上下文上限）。
@@ -1346,9 +1369,9 @@ function buildGuide03Html() {
     </section>
 
     <section class="prose-section">
-      <h2>二、从“Agent 替人点屏幕”到“人机共驾 UI 协议”（AG-UI & MCP Apps）</h2>
+      <h2>二、从“Agent 替人点屏幕”到“实时音视频流与人机共驾 UI”（Omni & AG-UI）</h2>
       <p>
-        Computer Use 的另一半演进发生在<strong>面向人类的交互界面</strong>。纯文本 Markdown 聊天框并不是复杂任务的最优载体：当 Agent 要修改 12 个文件、调整一组物理参数或申请高危发布权限时，${peekBtn("ag-ui-mcp-apps", "AG-UI 协议与内嵌式 MCP Apps")} 让 Agent 直接在对话流或侧边栏渲染出<strong>共享状态树、实时交互控件与结构化审批卡片</strong>——人机在同一块可视化画布上双向共驾，而非盲盒式干等几分钟纯文字回复。
+        环境交互的另一半进化发生在<strong>多模态全双工感知与面向人类的交互界面</strong>：一方面，${peekBtn("native-omni-streaming", "原生 Omni 多模态与 WebRTC 实时音视频流")} 消除了传统 ASR→LLM→TTS 级联的三秒延迟，支持 300ms 级随时打断（Barge-in）与实时共享屏幕导览；另一方面，当 Agent 要修改 12 个文件或申请高危发布权限时，${peekBtn("ag-ui-mcp-apps", "AG-UI 协议与内嵌式 MCP Apps")} 直接在对话流或侧边栏渲染出<strong>共享状态树、实时交互控件与结构化审批卡片</strong>——实现真正的人机同屏双向共驾。
       </p>
     </section>
 
@@ -1893,7 +1916,134 @@ function buildOssMatrixHtml(activeDim) {
   `;
 }
 
-/* ---------- View 6 & 7: Multi-Filter 64-Card Dictionary & Full Single-Entry Sheet ---------- */
+/* ---------- Chronological Timeline View (#timeline) ---------- */
+function buildTimelineHtml(v) {
+  const dim = v.dim || "all";
+  const order = v.order || "asc";
+  const { eras, dimensions, cards, updateBatches, updatedAt } = state.data;
+
+  const orderedEras = order === "desc" ? [...eras].reverse() : [...eras];
+  const filteredTotal = cards.filter((c) => dim === "all" || c.dimension === dim).length;
+
+  const eraBlocks = orderedEras
+    .map((e) => {
+      const eraCards = cards
+        .filter((c) => c.era === e.id && (dim === "all" || c.dimension === dim))
+        .sort((a, b) => {
+          const cmp = String(a.milestoneDate || "").localeCompare(String(b.milestoneDate || ""));
+          return order === "desc" ? -cmp : cmp;
+        });
+      if (!eraCards.length) return "";
+
+      return `
+        <section class="timeline-era-block">
+          <div class="timeline-era-banner">
+            <div class="timeline-era-title">
+              <span class="timeline-era-code mono">${escapeHtml(e.code)}</span>
+              <span>${escapeHtml(e.name)}</span>
+            </div>
+            <span class="mono" style="font-size:12px;color:var(--ink-muted);">${eraCards.length} 个关键里程碑</span>
+          </div>
+          <div class="timeline-spine">
+            ${eraCards
+              .map((c) => {
+                const dObj = state.dimMap.get(c.dimension);
+                return `
+                  <article class="timeline-row">
+                    <div>
+                      <div class="timeline-ym mono">${escapeHtml(c.milestoneDate || c.eraYear)}</div>
+                      <span class="timeline-dim-sub mono">${escapeHtml(dObj ? `${dObj.code} · ${dObj.title}` : c.dimension)}</span>
+                    </div>
+                    <div>
+                      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                        <button type="button" class="entry-title-btn" data-open-card="${escapeHtml(c.id)}">${escapeHtml(c.abbr)} · ${escapeHtml(c.titleZh)}</button>
+                        ${renderTierBadge(c)}
+                        ${renderStatusBadge(c.status2026)}
+                      </div>
+                      <div class="entry-en">${escapeHtml(c.titleEn)}</div>
+                      <p class="entry-intuition">${escapeHtml(c.intuition)}</p>
+                    </div>
+                    <div class="entry-actions">
+                      <button type="button" class="quiet-btn" data-peek="${escapeHtml(c.id)}">速览</button>
+                      <button type="button" class="quiet-btn mono" data-open-card="${escapeHtml(c.id)}">全文</button>
+                    </div>
+                  </article>
+                `;
+              })
+              .join("")}
+          </div>
+        </section>
+      `;
+    })
+    .join("");
+
+  const batchesHtml =
+    Array.isArray(updateBatches) && updateBatches.length
+      ? updateBatches
+          .map(
+            (b) => `
+          <tr>
+            <td class="mono">${escapeHtml(b.date)}</td>
+            <td class="mono">${escapeHtml(b.file)}</td>
+            <td>${escapeHtml(b.note || "增量扩充更新")}</td>
+            <td class="mono">+${b.cardsAddedOrPatched} 词条 / +${b.ossAddedOrPatched} 开源库</td>
+          </tr>
+        `
+          )
+          .join("")
+      : "";
+
+  return `
+    <header class="page-header">
+      <h1 class="page-title">2017.06 → 2026 AI 与 Agent 关键节点编年史</h1>
+      <p class="page-lead">
+        按精确到月的首次发表或开源引爆时间（<code>YYYY.MM</code>）纵向串联全部 ${cards.length} 个技术里程碑——清晰看懂上一代的遗留瓶颈如何直接催生下一代的架构突破。
+      </p>
+      <div class="meta-strip">
+        <span class="meta-pill mono">最近编译同步：${escapeHtml(updatedAt || "")}</span>
+        <span class="meta-pill mono">增量热更新目录：content/ai/updates/*.json</span>
+        <button type="button" class="quiet-btn mono" data-nav-guide="overview">返回二维星图矩阵</button>
+      </div>
+    </header>
+
+    <div class="filter-bar" aria-label="时间排序与能力维度筛选">
+      <button type="button" class="filter-chip mono ${order === "asc" ? "is-active" : ""}" data-tl-order="asc">2017 → 2026 正序演进</button>
+      <button type="button" class="filter-chip mono ${order === "desc" ? "is-active" : ""}" data-tl-order="desc">2026 → 2017 倒序溯源</button>
+      <button type="button" class="filter-chip ${dim === "all" ? "is-active" : ""}" data-tl-dim="all">全维度 (${cards.length})</button>
+      ${dimensions
+        .map(
+          (d) =>
+            `<button type="button" class="filter-chip ${dim === d.id ? "is-active" : ""}" data-tl-dim="${escapeHtml(d.id)}">${escapeHtml(d.code)} · ${escapeHtml(d.title)}</button>`
+        )
+        .join("")}
+    </div>
+
+    <div class="mono" style="font-size:12.5px;color:var(--ink-muted);margin-bottom:8px;">当前时间轴展示 ${filteredTotal} 个里程碑节点</div>
+
+    ${eraBlocks}
+
+    ${
+      batchesHtml
+        ? `
+      <section class="prose-section">
+        <h2>图鉴持续演进与增量更新记录</h2>
+        <p>本站点采用基础库与增量包解耦编译架构（<code>content/ai/updates/*.json</code> 按 ID 自动合并覆盖，支持随时追加新词条、新开源标杆、状态演进或未来新代际，全站计数与检索索引自动同步）：</p>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>更新日期</th><th>增量包文件</th><th>演进补完说明</th><th>变更规模</th></tr>
+            </thead>
+            <tbody>${batchesHtml}</tbody>
+          </table>
+        </div>
+      </section>
+    `
+        : ""
+    }
+  `;
+}
+
+/* ---------- View 6 & 7: Multi-Filter Dictionary & Full Single-Entry Sheet ---------- */
 function renderEntryRowHtml(c) {
   const dim = state.dimMap.get(c.dimension);
   return `
@@ -1962,7 +2112,7 @@ function buildDictionaryHtml(v) {
     </div>
 
     <div class="filter-bar" aria-label="八大能力维度筛选">
-      <button type="button" class="filter-chip ${dim === "all" ? "is-active" : ""}" data-dict-filter="dim:all">全维度 (64)</button>
+      <button type="button" class="filter-chip ${dim === "all" ? "is-active" : ""}" data-dict-filter="dim:all">全维度 (${state.data.cards.length})</button>
       ${state.data.dimensions
         .map(
           (d) =>
@@ -2112,7 +2262,7 @@ function buildCardSheetHtml(cardId) {
       ${
         nextCard
           ? `<button type="button" class="pager-btn" data-open-card="${escapeHtml(nextCard.id)}">下一词条：${escapeHtml(nextCard.abbr)} · ${escapeHtml(nextCard.titleZh)}</button>`
-          : `<button type="button" class="pager-btn" data-nav-oss="all">查阅 34 大开源标杆矩阵</button>`
+          : `<button type="button" class="pager-btn" data-nav-oss="all">查阅 ${(state.data.openSourceMatrix || []).length} 大开源标杆矩阵</button>`
       }
     </div>
   `;
@@ -2214,6 +2364,10 @@ function resolveUrlRoute() {
   const raw = decodeURIComponent((location.hash || "").replace(/^#/, "").trim());
   if (!raw || raw === "overview") {
     navigateTo({ kind: "overview" }, { updateHash: false });
+    return;
+  }
+  if (raw === "timeline" || raw === "chronology") {
+    navigateTo({ kind: "timeline", dim: "all", order: "asc" }, { updateHash: false });
     return;
   }
   const ALIAS_TO_GUIDE = {
@@ -2418,7 +2572,21 @@ function wireGlobalEvents() {
     const guideEl = e.target.closest("[data-nav-guide]");
     if (guideEl) {
       const gid = guideEl.dataset.navGuide;
-      navigateTo(gid === "overview" ? { kind: "overview" } : { kind: "guide", id: gid });
+      if (gid === "overview") navigateTo({ kind: "overview" });
+      else if (gid === "timeline") navigateTo({ kind: "timeline", dim: "all", order: "asc" });
+      else navigateTo({ kind: "guide", id: gid });
+      return;
+    }
+
+    const tlDimEl = e.target.closest("[data-tl-dim]");
+    if (tlDimEl && state.view.kind === "timeline") {
+      navigateTo({ ...state.view, dim: tlDimEl.dataset.tlDim }, { updateHash: false });
+      return;
+    }
+
+    const tlOrderEl = e.target.closest("[data-tl-order]");
+    if (tlOrderEl && state.view.kind === "timeline") {
+      navigateTo({ ...state.view, order: tlOrderEl.dataset.tlOrder }, { updateHash: false });
       return;
     }
 
