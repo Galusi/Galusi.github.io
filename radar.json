@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2026-12-26T03:03:00.000Z",
+  "updatedAt": "2026-12-27T03:02:00.499Z",
   "issues": [
+    {
+      "date": "2026-12-27",
+      "title": "GitHub 精选 · 2026-12-27",
+      "items": [
+        {
+          "repo": "future-agi/future-agi",
+          "url": "https://github.com/future-agi/future-agi",
+          "stars": "6.5k",
+          "gain": "今日 +906",
+          "category": "AI AGENT / 可观测与评测",
+          "summary": "开源端到端 LLM 与 AI Agent 评测和可观测平台，集成 Tracing、Evals、仿真测试、Gateway 与安全护栏（Guardrails）并支持自托管（Apache 2.0），非常适合用于构建 Agent 工作流质量评估与安全防护体系。"
+        },
+        {
+          "repo": "opendatalab/MinerU",
+          "url": "https://github.com/opendatalab/MinerU",
+          "stars": "86.4k",
+          "gain": "今日 +71",
+          "category": "AI AGENT / 文档解析",
+          "summary": "高精度文档解析开源工具，可将复杂 PDF 与 Office 文档转换为 LLM 就绪的 Markdown/JSON 格式，非常契合电芯研发文档/参数表提取以及 Obsidian 知识库自动化沉淀工作流。"
+        },
+        {
+          "repo": "MaticFuc/AnomalyVFM",
+          "url": "https://github.com/MaticFuc/AnomalyVFM",
+          "stars": "84",
+          "gain": "日均 +0.3",
+          "category": "工业视觉 / 缺陷检测",
+          "summary": "CVPR 2026 开源的零样本工业视觉异常检测框架，将视觉基础模型（VFM）直接改造为无需大量缺陷样本的异常识别与定位器，适合迁移至极片与焊点小样本/零样本表面缺陷质检。"
+        },
+        {
+          "repo": "microsoft/BatteryML",
+          "url": "https://github.com/microsoft/BatteryML",
+          "stars": "790",
+          "gain": "日均 +0.6",
+          "category": "电池研发 / 科学计算",
+          "summary": "微软开源的锂电池衰降机器学习综合框架，集成公开电池循环数据集、电化学特征工程与统一基准建模流水线，非常适合支撑电芯设计参数定量化、多因子耦合分析与寿命预测建模。"
+        },
+        {
+          "repo": "louislam/uptime-kuma",
+          "url": "https://github.com/louislam/uptime-kuma",
+          "stars": "96.0k",
+          "gain": "日均 +47.9",
+          "category": "HOMELAB / 树莓派",
+          "summary": "轻量美观的自托管服务可用性监控面板，支持 HTTP/TCP/Docker 容器状态巡检、延迟历史曲线与多渠道告警通知，非常适合部署在树莓派 5（8GB + NVMe）长期看护 HomeLab 与自建服务。"
+        }
+      ]
+    },
     {
       "date": "2026-12-26",
       "title": "GitHub 精选 · 2026-12-26",
