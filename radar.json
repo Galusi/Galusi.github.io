@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2026-12-27T03:02:00.499Z",
+  "updatedAt": "2026-12-28T03:02:27.049Z",
   "issues": [
+    {
+      "date": "2026-12-28",
+      "title": "GitHub 精选 · 2026-12-28",
+      "items": [
+        {
+          "repo": "Panniantong/Agent-Reach",
+          "url": "https://github.com/Panniantong/Agent-Reach",
+          "stars": "127.0k",
+          "gain": "今日 +1,913",
+          "category": "AI AGENT / 信息检索",
+          "summary": "零 API 费用的 AI Agent 全网信息检索与读取 CLI，统一支持 GitHub、Twitter/X、Reddit、YouTube、Bilibili 与小红书等 13+ 平台并内建健康自检（doctor），非常适合封装为 Agent 信息采集 Skill。"
+        },
+        {
+          "repo": "NVIDIA/garak",
+          "url": "https://github.com/NVIDIA/garak",
+          "stars": "13.5k",
+          "gain": "本周 +2,921",
+          "category": "AI AGENT / 安全评测",
+          "summary": "NVIDIA 开源的 LLM 漏洞扫描与红队测试框架，内置 190+ 探针覆盖 Prompt 注入、越狱、PII 泄露与幻觉风险，支持 Ollama 本地模型与 LangChain/Guardrails 集成，契合 Agent 平台安全护栏测试。"
+        },
+        {
+          "repo": "FantasticGNU/UniVAD",
+          "url": "https://github.com/FantasticGNU/UniVAD",
+          "stars": "232",
+          "gain": "日均 +0.4",
+          "category": "工业视觉 / 缺陷检测",
+          "summary": "CVPR 2025 开源的免训练统一少样本工业视觉异常检测框架，仅需极少量正常参考样本即可跨类别完成表面缺陷识别与像素级定位分割，非常适合迁移至极片与焊点少样本缺陷质检。"
+        },
+        {
+          "repo": "NVIDIA/warp",
+          "url": "https://github.com/NVIDIA/warp",
+          "stars": "8.1k",
+          "gain": "今日 +230",
+          "category": "科学计算 / GPU 仿真",
+          "summary": "NVIDIA 开源的 Python GPU 加速物理仿真与可微编程框架，可将 Python 函数 JIT 编译为高效 CUDA/CPU 内核并支持自动微分无缝对接 PyTorch/JAX，适合机器人控制及电芯物理建模计算。"
+        },
+        {
+          "repo": "gethomepage/homepage",
+          "url": "https://github.com/gethomepage/homepage",
+          "stars": "34.3k",
+          "gain": "日均 +21.6",
+          "category": "HOMELAB / 树莓派",
+          "summary": "轻量且高度可定制的自托管 HomeLab 统一导航看板，纯 YAML 驱动并原生集成 Docker 容器状态与 AdGuardHome、Uptime Kuma、Immich 等服务 Widget，非常适合部署在树莓派 5（8GB + NVMe）。"
+        }
+      ]
+    },
     {
       "date": "2026-12-27",
       "title": "GitHub 精选 · 2026-12-27",
