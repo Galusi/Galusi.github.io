@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ITER — ALUSI LAB</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBFF'/%3E%3Crect x='8' y='8' width='48' height='48' rx='12' fill='none' stroke='%230B1220' stroke-opacity='0.14' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%232563EB'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css?v=4585ee7b" />
+  <link rel="stylesheet" href="/iter.css?v=15c72989" />
+</head>
+<body>
+  <div class="iter-shell">
+    <header class="iter-nav">
+      <div class="iter-nav-left">
+        <a href="/" class="iter-brand">
+          <span class="iter-brand-dot" aria-hidden="true"></span>
+          <span>ALUSI LAB</span>
+        </a>
+        <span class="iter-nav-meta mono">PRIVATE · ITERATION CONSOLE</span>
+      </div>
+
+      <div class="iter-nav-right">
+        <a href="/" class="iter-pill mono">← 主页</a>
+        <a href="/draft/" class="iter-pill">草稿本</a>
+        <button id="lock-btn" class="iter-pill mono" type="button" hidden>锁定</button>
+        <button id="theme-toggle" class="iter-pill mono" type="button">
+          <span id="theme-label">INK</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Access Gate (zero-secret static shell; shares token with /draft/) -->
+      <section id="gate-view" class="gate-card">
+        <div class="gate-kicker mono">PRIVATE GIST SYNC</div>
+        <h1 class="gate-title">课题迭代工作台</h1>
+        <p class="gate-desc">输入仅限 <code>gist</code> 权限的访问密钥即可解锁你的私有课题版本库（与 <code>/draft/</code> 共用同一把密钥，本页面不内置任何工作内容）。</p>
+        <div class="gate-row">
+          <input id="key-input" class="iter-input mono" type="password" placeholder="粘贴 GitHub Gist Token…" autocomplete="current-password" />
+          <button id="unlock-btn" class="iter-btn primary" type="button">解锁</button>
+        </div>
+        <label class="checkbox-row mono">
+          <input id="remember-key" type="checkbox" checked />
+          <span>在此设备保持登录（公共/共享终端请取消）</span>
+        </label>
+        <div id="gate-err" class="status-badge err mono" style="margin-top:12px;" hidden></div>
+      </section>
+
+      <!-- Main Iteration Console -->
+      <section id="iter-view" hidden>
+        <!-- Top Project Bar -->
+        <div class="iter-topbar">
+          <div class="iter-project-bar">
+            <label class="iter-label mono" for="project-select">课题</label>
+            <select id="project-select" class="iter-select"></select>
+            <button id="new-project-btn" class="iter-btn sm" type="button">+ 新课题</button>
+            <span id="project-subtitle" class="iter-subtitle"></span>
+          </div>
+          <div class="iter-topbar-actions">
+            <button id="refresh-btn" class="iter-btn sm" type="button">刷新同步</button>
+            <span id="global-status" class="status-badge mono">READY</span>
+          </div>
+        </div>
+
+        <!-- Inline New Project Creator -->
+        <div id="new-project-panel" class="inline-panel" hidden>
+          <div class="inline-panel-row">
+            <input id="np-name" class="iter-input" type="text" placeholder="新课题名称（例如：参考逻辑相似度算法）" />
+            <input id="np-sub" class="iter-input" type="text" placeholder="一句话说明（选填）" />
+            <button id="np-create-btn" class="iter-btn primary sm" type="button">创建课题</button>
+            <button id="np-cancel-btn" class="iter-btn sm" type="button">取消</button>
+          </div>
+        </div>
+
+        <!-- 2-Column Workspace -->
+        <div class="iter-layout">
+          <!-- Left Sidebar: Versions + Pitfalls -->
+          <aside class="iter-sidebar">
+            <div class="sidebar-section">
+              <div class="sidebar-head">
+                <span class="sidebar-kicker mono">VERSIONS · 版本演进</span>
+                <button id="new-version-btn" class="mini-btn" type="button" title="手动新建草稿版本">+ 新版</button>
+              </div>
+              <div id="version-list" class="version-list"></div>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-section">
+              <button id="pitfalls-nav-btn" class="pitfall-nav-btn" type="button">
+                <span class="pitfall-nav-left">
+                  <span aria-hidden="true">📌</span>
+                  <span>避坑红线墙</span>
+                </span>
+                <span id="pitfall-count" class="count-pill mono">0</span>
+              </button>
+              <p class="sidebar-hint">记录已证伪或跑偏过的路线，防止迭代重走老弯路。</p>
+            </div>
+          </aside>
+
+          <!-- Right Content Area -->
+          <div class="iter-main">
+            <!-- Mode 1: Version Detail (Spec + Feedback) -->
+            <div id="version-detail-pane">
+              <!-- Panel A: Spec Viewer / Editor -->
+              <article class="panel-card spec-panel">
+                <div class="panel-head">
+                  <div class="spec-meta-left">
+                    <span id="ver-badge" class="ver-badge mono">v1.1</span>
+                    <div>
+                      <h2 id="ver-title" class="panel-title">—</h2>
+                      <div id="ver-submeta" class="panel-submeta mono"></div>
+                    </div>
+                  </div>
+                  <div class="panel-actions">
+                    <button id="copy-prompt-btn" class="iter-btn primary sm" type="button">⚡ 复制启动 Prompt</button>
+                    <button id="copy-spec-btn" class="iter-btn sm" type="button">📋 复制完整方案</button>
+                    <button id="toggle-edit-spec-btn" class="iter-btn sm" type="button">编辑源码</button>
+                  </div>
+                </div>
+
+                <div id="ver-summary-bar" class="ver-summary-bar" hidden></div>
+
+                <!-- Rendered Markdown View -->
+                <div id="spec-rendered" class="md-body"></div>
+
+                <!-- Raw Spec Editor (hidden by default) -->
+                <div id="spec-editor-wrap" class="spec-editor-wrap" hidden>
+                  <div class="editor-field">
+                    <label class="editor-label mono">版本标题</label>
+                    <input id="edit-ver-title" class="iter-input" type="text" />
+                  </div>
+                  <div class="editor-field">
+                    <label class="editor-label mono">版本状态</label>
+                    <select id="edit-ver-status" class="iter-select">
+                      <option value="testing">待实测</option>
+                      <option value="reported">已回传 · 待迭代</option>
+                      <option value="archived">已归档</option>
+                      <option value="baseline">历史基线</option>
+                    </select>
+                  </div>
+                  <div class="editor-field">
+                    <label class="editor-label mono">一句话版本变更摘要</label>
+                    <input id="edit-ver-summary" class="iter-input" type="text" />
+                  </div>
+                  <div class="editor-field">
+                    <label class="editor-label mono">一键复制区：给公司模型的本阶段启动 Prompt</label>
+                    <textarea id="edit-ver-prompt" class="iter-textarea mono" rows="6"></textarea>
+                  </div>
+                  <div class="editor-field">
+                    <label class="editor-label mono">方案正文（Markdown）</label>
+                    <textarea id="edit-ver-spec" class="iter-textarea mono" rows="16"></textarea>
+                  </div>
+                  <div class="editor-actions">
+                    <button id="save-spec-btn" class="iter-btn primary sm" type="button">💾 保存方案修改</button>
+                    <button id="cancel-spec-btn" class="iter-btn sm" type="button">取消</button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Panel B: Test Feedback & Handoff Report -->
+              <article class="panel-card feedback-panel">
+                <div class="panel-head">
+                  <div>
+                    <div class="gate-kicker mono" style="margin-bottom:4px;">TEST FEEDBACK · 战报回传</div>
+                    <h3 id="fb-heading" class="panel-title sm">本轮实测反馈</h3>
+                  </div>
+                  <span id="fb-saved-meta" class="panel-submeta mono">尚未回传</span>
+                </div>
+
+                <div class="fb-body">
+                  <div class="fb-hint">
+                    在公司跑完后，选择命中分支码并粘贴脱敏战报（<strong>请勿粘贴电芯编号、配方或原图</strong>）；保存后下次对话直接让我读取即可生成下一版。
+                  </div>
+
+                  <div class="chip-group">
+                    <span class="chip-label mono">诊断分支码（可多选）：</span>
+                    <div id="branch-chips" class="chips"></div>
+                  </div>
+
+                  <div class="editor-field">
+                    <label class="editor-label mono" for="fb-metrics">一句话指标速记（选填）</label>
+                    <input id="fb-metrics" class="iter-input mono" type="text" placeholder="例：mIoU 0.78 | 面积MAE 2.1% | 边缘紫斑召回 92% | 反光误报偏高" />
+                  </div>
+
+                  <div class="editor-field">
+                    <label class="editor-label mono" for="fb-report">脱敏战报 / 现象与想法粘贴区</label>
+                    <textarea id="fb-report" class="iter-textarea mono" rows="10" placeholder="把公司 GLM-5.3 输出的 20 行 handoff_report.md，或者你的实际踩坑与观察粘贴到这里…"></textarea>
+                  </div>
+
+                  <div class="fb-foot">
+                    <label class="checkbox-row mono" style="margin-top:0;">
+                      <input id="fb-mark-reported" type="checkbox" checked />
+                      <span>保存时将本版本标记为「已回传 · 待迭代」</span>
+                    </label>
+                    <div class="fb-foot-btns">
+                      <button id="copy-fb-btn" class="iter-btn sm" type="button">复制战报</button>
+                      <button id="save-fb-btn" class="iter-btn primary" type="button">💾 保存回传 (⌘S)</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Mode 2: Pitfalls Wall -->
+            <div id="pitfalls-pane" hidden>
+              <article class="panel-card">
+                <div class="panel-head">
+                  <div>
+                    <div class="gate-kicker mono" style="margin-bottom:4px;">LESSONS LEARNED · RED LINES</div>
+                    <h2 class="panel-title">避坑红线墙（已证伪 / 跑偏过的路）</h2>
+                  </div>
+                  <button id="add-pitfall-toggle" class="iter-btn primary sm" type="button">+ 新增避坑记录</button>
+                </div>
+
+                <div id="add-pitfall-form" class="pitfall-form" hidden>
+                  <div class="inline-panel-row">
+                    <input id="pf-tag" class="iter-input mono" type="text" value="已踩坑" style="max-width:130px;" placeholder="标签" />
+                    <input id="pf-ver" class="iter-input mono" type="text" value="v1.1" style="max-width:100px;" placeholder="版本" />
+                    <input id="pf-title" class="iter-input" type="text" placeholder="踩坑标题（一句话概括什么路走不通）" />
+                  </div>
+                  <textarea id="pf-detail" class="iter-textarea" rows="3" placeholder="现象与结论：为什么走不通？以后什么条件下才考虑重开？"></textarea>
+                  <div class="editor-actions">
+                    <button id="pf-save-btn" class="iter-btn primary sm" type="button">保存进红线墙</button>
+                    <button id="pf-cancel-btn" class="iter-btn sm" type="button">取消</button>
+                  </div>
+                </div>
+
+                <div id="pitfalls-list" class="pitfalls-list"></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="iter-toast mono" hidden></div>
+  <script src="/iter.js?v=6d9cdfd7"></script>
+</body>
+</html>
