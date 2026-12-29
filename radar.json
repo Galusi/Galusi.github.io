@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2026-12-28T03:02:27.049Z",
+  "updatedAt": "2026-12-29T03:02:21.103Z",
   "issues": [
+    {
+      "date": "2026-12-29",
+      "title": "GitHub 精选 · 2026-12-29",
+      "items": [
+        {
+          "repo": "Thysrael/Horizon",
+          "url": "https://github.com/Thysrael/Horizon",
+          "stars": "22.8k",
+          "gain": "今日 +1,853",
+          "category": "AI AGENT / 信息雷达",
+          "summary": "AI 驱动的开源个人新闻与技术信息雷达（Python），可聚合 GitHub、RSS、X、Reddit 与 Telegram 等多源动态，按自定义偏好评分去重并生成中英文简报，内置 MCP 接口，适合搭建自动化情报采集与 Agent 技能。"
+        },
+        {
+          "repo": "thisnick/agent-wechat",
+          "url": "https://github.com/thisnick/agent-wechat",
+          "stars": "3.9k",
+          "gain": "今日 +841",
+          "category": "AI AGENT / CLI 工具链",
+          "summary": "Rust 编写的开源微信客户端替代方案，提供桌面端、CLI、HTTP API 及 AI Agent（原生适配 OpenClaw）接入能力，无需挂起官方桌面客户端即可通过命令行与 API 收发消息，适合打通个人 Agent 通信链路。"
+        },
+        {
+          "repo": "zqhang/AnomalyCLIP",
+          "url": "https://github.com/zqhang/AnomalyCLIP",
+          "stars": "689",
+          "gain": "日均 +0.6",
+          "category": "工业视觉 / 缺陷检测",
+          "summary": "ICLR 2024 开源的零样本工业视觉异常检测框架，通过学习对象无关（object-agnostic）提示词将 CLIP 泛化至未见工业品类的表面缺陷识别与像素级分割，适合迁移至极片与焊点冷启动质检场景。"
+        },
+        {
+          "repo": "pybamm-team/liionpack",
+          "url": "https://github.com/pybamm-team/liionpack",
+          "stars": "121",
+          "gain": "日均 +0.1",
+          "category": "电池研发 / 科学计算",
+          "summary": "PyBaMM 官方生态下的锂电池模组/电池包仿真工具，支持基于电化学单细胞机理模型或等效电路进行串并联大规模电池包电-热耦合求解，将电芯级仿真延伸至 Pack 级性能与热管理定量分析。"
+        },
+        {
+          "repo": "wg-easy/wg-easy",
+          "url": "https://github.com/wg-easy/wg-easy",
+          "stars": "27.9k",
+          "gain": "日均 +13.6",
+          "category": "HOMELAB / 软路由",
+          "summary": "集成 WireGuard VPN 与可视化 Web 管理界面的轻量容器方案，支持一键增删设备、扫码配置与实时流量统计，原生支持 ARM64 架构，非常适合部署在树莓派 5 或配合 GL-MT3000 软路由实现安全远程回连内网。"
+        }
+      ]
+    },
     {
       "date": "2026-12-28",
       "title": "GitHub 精选 · 2026-12-28",
