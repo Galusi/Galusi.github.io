@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2026-12-29T03:02:21.103Z",
+  "updatedAt": "2026-12-30T03:03:04.518Z",
   "issues": [
+    {
+      "date": "2026-12-30",
+      "title": "GitHub 精选 · 2026-12-30",
+      "items": [
+        {
+          "repo": "infiniflow/ragflow",
+          "url": "https://github.com/infiniflow/ragflow",
+          "stars": "96.8k",
+          "gain": "今日 +280",
+          "category": "AI AGENT / 上下文引擎",
+          "summary": "Agent 原生检索增强与上下文基础设施引擎（Go + Python），深度解析 PDF/Word/Excel 复杂表格与图表，支持可视化切片溯源、混合检索及 Agent 工作流模板，非常适合电芯工程文档/参数表解析与 Agent 知识库编排。"
+        },
+        {
+          "repo": "mlflow/mlflow",
+          "url": "https://github.com/mlflow/mlflow",
+          "stars": "30.9k",
+          "gain": "本周 +1,505",
+          "category": "AI AGENT / ML 工程平台",
+          "summary": "开源 AI 工程平台，同时覆盖传统 ML 实验追踪与 LLM/Agent 全链路 Tracing、自动评估（Evals）、Prompt 版本管理与成本监控；既可支撑电芯数据建模实验对比，也契合赛博智能 Agent 平台的质量评测与可观测建设。"
+        },
+        {
+          "repo": "fengyan-cv/WPFormer",
+          "url": "https://github.com/fengyan-cv/WPFormer",
+          "stars": "113",
+          "gain": "日均 +0.2",
+          "category": "工业视觉 / 缺陷检测",
+          "summary": "CVPR 2025 开源的像素级表面缺陷检测 Transformer 框架，结合高低频小波交叉注意力与空间元原型增强弱缺陷与复杂背景下的分割精度，可直接输出像素级缺陷掩码与面积，适合迁移至极片与焊点缺陷量化检测。"
+        },
+        {
+          "repo": "ImperialCollegeLondon/PyProBE",
+          "url": "https://github.com/ImperialCollegeLondon/PyProBE",
+          "stars": "59",
+          "gain": "日均 +0.1",
+          "category": "电池研发 / 科学计算",
+          "summary": "帝国理工学院开源的锂电池实验数据处理 Python 库，统一解析循环测试数据并内置增量容量分析（ICA）与微分热伏安法（DTV），支持与 PyBaMM 双向联动，非常适合电芯测试数据提取与单/多因子性能定量分析。"
+        },
+        {
+          "repo": "fosrl/pangolin",
+          "url": "https://github.com/fosrl/pangolin",
+          "stars": "24.4k",
+          "gain": "日均 +29.7",
+          "category": "HOMELAB / 软路由",
+          "summary": "基于 WireGuard 的开源零信任反向代理与内网穿透方案（Cloudflare Tunnel 的自托管替代），支持自动签发 TLS 证书与身份鉴权，无需路由器开放端口即可安全访问树莓派 5 与家庭内网服务及私有 AI 接口。"
+        }
+      ]
+    },
     {
       "date": "2026-12-29",
       "title": "GitHub 精选 · 2026-12-29",
