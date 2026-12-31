@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2026-12-30T03:03:04.518Z",
+  "updatedAt": "2026-12-31T03:03:04.734Z",
   "issues": [
+    {
+      "date": "2026-12-31",
+      "title": "GitHub 精选 · 2026-12-31",
+      "items": [
+        {
+          "repo": "firecrawl/firecrawl",
+          "url": "https://github.com/firecrawl/firecrawl",
+          "stars": "226.5k",
+          "gain": "今日 +515",
+          "category": "AI AGENT / 知识基础设施",
+          "summary": "面向 AI Agent 的开源网页抓取与知识基础设施（TypeScript），可将整站与动态页面转为结构化 Markdown/JSON 并原生提供 MCP Server，适合作为 Agent 外部检索、技术资料入库与自动化信息采集底座。"
+        },
+        {
+          "repo": "obra/superpowers",
+          "url": "https://github.com/obra/superpowers",
+          "stars": "346.2k",
+          "gain": "今日 +541",
+          "category": "AI AGENT / SKILL 框架",
+          "summary": "开源 Agentic Skills 工程化开发框架，将需求澄清、架构规划、TDD 测试与代码审查拆解为可组合的标准 Skill 工作流，非常值得参考其 Skill 编排范式与能力中心模块化设计。"
+        },
+        {
+          "repo": "HUST-SLOW/MuSc-V2",
+          "url": "https://github.com/HUST-SLOW/MuSc-V2",
+          "stars": "324",
+          "gain": "日均 +0.8",
+          "category": "工业视觉 / 缺陷检测",
+          "summary": "华中科技大学发表于 TPAMI 2026 的零样本多模态工业异常检测与分割框架，利用未标注样本间的互评分机制直接定位表面缺陷并输出像素级掩码，适合迁移至极片与焊点缺陷检测及面积量化场景。"
+        },
+        {
+          "repo": "TRI-AMDD/beep",
+          "url": "https://github.com/TRI-AMDD/beep",
+          "stars": "164",
+          "gain": "日均 +0.1",
+          "category": "电池研发 / 科学计算",
+          "summary": "丰田研究院（TRI）开源的锂电池循环测试评估与早期寿命预测 Python 库，支持解析主流测试仪原始数据、提取电化学衰减特征并构建 ML 预测流水线，契合电芯测试数据提取与单/多因子性能定量分析。"
+        },
+        {
+          "repo": "juanfont/headscale",
+          "url": "https://github.com/juanfont/headscale",
+          "stars": "47.6k",
+          "gain": "日均 +20.0",
+          "category": "HOMELAB / 软路由",
+          "summary": "Go 编写的开源自托管 Tailscale 控制平面服务器，轻量单二进制且原生支持 ARM64，可搭配树莓派 5 与 GL-MT3000 软路由构建零配置私有 Mesh VPN，实现 Mac、iPhone 与内网服务的跨网安全直连。"
+        }
+      ]
+    },
     {
       "date": "2026-12-30",
       "title": "GitHub 精选 · 2026-12-30",
