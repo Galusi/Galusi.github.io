@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2026-12-31T03:03:04.734Z",
+  "updatedAt": "2027-01-01T03:02:48.251Z",
   "issues": [
+    {
+      "date": "2027-01-01",
+      "title": "GitHub 精选 · 2027-01-01",
+      "items": [
+        {
+          "repo": "bytedance/deer-flow",
+          "url": "https://github.com/bytedance/deer-flow",
+          "stars": "88.3k",
+          "gain": "今日 +376",
+          "category": "AI AGENT / 工作流编排",
+          "summary": "字节跳动开源的长周期 SuperAgent 框架（Python），集成沙箱、长期记忆、工具与 Skill 体系、子智能体协同及消息网关，可编排分钟至小时级复杂研究与编码任务，架构高度契合赛博智能平台的 Skill 串联与流程代理设计。"
+        },
+        {
+          "repo": "ccch1mneyyy/dsh-Go",
+          "url": "https://github.com/ccch1mneyyy/dsh-Go",
+          "stars": "87.5k",
+          "gain": "本周 +13,294",
+          "category": "AI AGENT / 移动终端",
+          "summary": "开源跨平台移动终端客户端（Flutter/Dart），可将 DeepSeek Harness、Claude Code、Codex 与 Antigravity 等编程智能体装进口袋，支持手机本地运行或通过 SSH 遥控电脑端 Agent 团队与定时任务，适配多端协同开发。"
+        },
+        {
+          "repo": "boschresearch/MultiADS",
+          "url": "https://github.com/boschresearch/MultiADS",
+          "stars": "72",
+          "gain": "日均 +0.1",
+          "category": "工业视觉 / 缺陷检测",
+          "summary": "博世研究院（Bosch Research）开源的 ICCV 2025 零样本多类别工业异常检测与分割框架，突破传统二分类局限，可同时实现表面异常定位与多缺陷类型细分标注，非常契合电芯极片与焊点多类缺陷质检场景。"
+        },
+        {
+          "repo": "lululxvi/deepxde",
+          "url": "https://github.com/lululxvi/deepxde",
+          "stars": "4.5k",
+          "gain": "日均 +1.6",
+          "category": "科学计算 / 物理信息 ML",
+          "summary": "开源物理信息神经网络（PINN）与科学机器学习核心 Python 库，支持将偏微分方程与物理机理约束嵌入 PyTorch/JAX 神经网络求解正反问题，适合支撑电芯机理+数据双驱动建模与多因子性能定量分析。"
+        },
+        {
+          "repo": "daeuniverse/dae",
+          "url": "https://github.com/daeuniverse/dae",
+          "stars": "6.6k",
+          "gain": "日均 +4.6",
+          "category": "HOMELAB / 软路由",
+          "summary": "基于 eBPF 的 Linux 高性能透明代理方案（Go），直接在内核态实现流量分流与直连加速，内存占用极低且免复杂 iptables 规则，非常适合部署在树莓派 5（8GB + NVMe）或 Linux 软路由打造轻量高速家庭网关。"
+        }
+      ]
+    },
     {
       "date": "2026-12-31",
       "title": "GitHub 精选 · 2026-12-31",
