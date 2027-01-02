@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2027-01-01T03:02:48.251Z",
+  "updatedAt": "2027-01-02T03:03:30.631Z",
   "issues": [
+    {
+      "date": "2027-01-02",
+      "title": "GitHub 精选 · 2027-01-02",
+      "items": [
+        {
+          "repo": "NVIDIA/SkillEvaluator",
+          "url": "https://github.com/NVIDIA/SkillEvaluator",
+          "stars": "5.9k",
+          "gain": "今日 +177",
+          "category": "AI AGENT / SKILL 评测",
+          "summary": "NVIDIA 开源的 AI Agent Skill 与插件多层评估框架（Python），内置质量门禁、安全扫描、Harness 兼容性校验、语义重叠检测与合成数据集生成，并提供可复用 CI 模板，非常适合支撑赛博智能能力中心的 Skill 上架审核与行为评测。"
+        },
+        {
+          "repo": "hatchet-dev/hatchet",
+          "url": "https://github.com/hatchet-dev/hatchet",
+          "stars": "9.2k",
+          "gain": "今日 +309",
+          "category": "AI AGENT / 工作流编排",
+          "summary": "Go 编写的开源分布式任务与持久化工作流编排引擎，专为后台任务、AI Agent 与长周期流水线设计，支持并发调度、状态持久化与失败重试，适合承接电芯数据分析、BMS 参数表自动提取等复杂代理编排任务。"
+        },
+        {
+          "repo": "xcyao00/ADPretrain",
+          "url": "https://github.com/xcyao00/ADPretrain",
+          "stars": "81",
+          "gain": "日均 +0.2",
+          "category": "工业视觉 / 缺陷检测",
+          "summary": "NeurIPS 2025 开源的工业视觉异常检测预训练框架（PyTorch），针对工业图像与 ImageNet 的域偏移问题设计异常表征对比预训练，提升复杂工业数据集上的缺陷识别与定位泛化力，适合迁移至电芯极片与焊点缺陷质检。"
+        },
+        {
+          "repo": "meta/Ax",
+          "url": "https://github.com/meta/Ax",
+          "stars": "2.9k",
+          "gain": "日均 +1.0",
+          "category": "科学计算 / 贝叶斯优化",
+          "summary": "Meta 开源的自适应实验与多目标贝叶斯优化平台（Python，基于 BoTorch），原生支持高维参数空间探索、工艺约束条件与可视化分析，非常适合服务电芯多因子耦合寻优、仿真参数标定与自动化实验设计。"
+        },
+        {
+          "repo": "t8y2/motty",
+          "url": "https://github.com/t8y2/motty",
+          "stars": "7.0k",
+          "gain": "今日 +124",
+          "category": "HOMELAB / MCP 终端",
+          "summary": "Go 编写的轻量跨平台原生远程终端工具（无 WebView，亦支持 Docker 网页运行），集成 SSH、SFTP、端口转发、VNC/RDP、AI 助手与 MCP 接口，非常适合在 Mac 上统一运维树莓派 5 与 HomeLab 内网服务。"
+        }
+      ]
+    },
     {
       "date": "2027-01-01",
       "title": "GitHub 精选 · 2027-01-01",
